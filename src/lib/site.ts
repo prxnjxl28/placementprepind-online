@@ -43,25 +43,18 @@ export const SITE_CONFIG = {
 
   team: [
     {
-      name: "Arshit Anand",
-      enrollment: "e23cseu0649",
+      name: "Sai Raj",
+      enrollment: "e23cseu1976",
       role: "Project Lead & Full-Stack Developer",
       contribution:
         "Architecture, prototype implementation, technology selection",
     },
     {
-      name: "Pranjal Kumar",
-      enrollment: "e23cseu0636",
+      name: "Aashutosh Augustya",
+      enrollment: "e23cseu1962",
       role: "Requirements & Research Lead",
       contribution:
         "Problem statement, SDG mapping, literature review, gap analysis, stakeholder & requirements analysis",
-    },
-    {
-      name: "Sumit Yadav",
-      enrollment: "e23cseu0812",
-      role: "Feasibility, Risk & Quality Lead",
-      contribution:
-        "Economic, legal & operational feasibility, risk register, test & validation plan, timeline & KPIs",
     },
   ],
 } as const;
