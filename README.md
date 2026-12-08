@@ -65,7 +65,7 @@ Copy `.env.example` to `.env.local` and optionally set:
 2. Zip the contents of `out/` (including `.htaccess`, `index.html`, `sitemap.xml`, `robots.txt` and all folders).
 3. In cPanel File Manager, upload and extract into `public_html/`, and make sure SSL/HTTPS is enabled.
 
-## SEO verification checklist
+## Verification checklist
 
 1. Add the Search Console and GA4 values in `.env.local`.
 2. Submit `https://placementprepind.online/sitemap.xml` in Google Search Console.
@@ -79,4 +79,4 @@ Copy `.env.example` to `.env.local` and optionally set:
 | Arshit Anand | Project lead, full-stack developer |
 | Pranjal Kumar | Requirements and research lead, presentation coordinator |
 
-Capstone roadmap: Milestone 1 (Oct 2026, submitted), Milestone 2 (Dec 2026, in progress), Milestone 3 (Feb 2027), Milestone 4 (Apr–May 2027).
+Capstone roadmap: Milestone 1 (Oct 2026, submitted), Milestone 2 (Dec 2026, in progress)
