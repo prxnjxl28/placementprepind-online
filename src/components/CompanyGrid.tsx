@@ -23,7 +23,7 @@ export default function CompanyGrid() {
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {list.map((c) => (
-          <article key={c.slug} className="flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft">
+          <article key={c.slug} className="flex flex-col justify-between tile-lift rounded-2xl border border-border bg-white p-6 shadow-soft">
             <div>
               <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-800">{c.category}</span>
               <h2 className="mt-3 text-xl font-extrabold text-ink">
