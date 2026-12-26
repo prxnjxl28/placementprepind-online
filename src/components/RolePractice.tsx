@@ -53,7 +53,7 @@ export default function RolePractice({ slug, questions }: { slug: string; questi
               </div>
               <h3 className="mt-2 font-bold text-ink">{i + 1}. {item.q}</h3>
               {open === i && <p className="mt-2 text-sm text-ink-muted">Hint: {item.hint}</p>}
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={() => setOpen(open === i ? null : i)} className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-brand-50">
                   {open === i ? "Hide hint" : "Show hint"}
                 </button>

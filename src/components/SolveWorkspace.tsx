@@ -1,5 +1,10 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Play, Pause, RotateCcw, Maximize, ShieldCheck, ShieldAlert,
+  FileCode2, PenLine, ListChecks, Eye, EyeOff, Copy, Trash2,
+  Check, X, Timer, TerminalSquare, ChevronDown,
+} from "lucide-react";
 
 export type SolveMode = "answer" | "code" | "mcq";
 
@@ -20,19 +25,10 @@ interface Draft {
 }
 
 const emptyDraft = (mode: SolveMode): Draft => ({
-  mode,
-  answer: "",
-  code: "",
-  language: "Python",
-  approach: "",
-  testInput: "",
-  expected: "",
-  complexity: "",
-  options: ["", "", "", ""],
-  selected: null,
-  reasoning: "",
-  verdict: "",
-  revealed: false,
+  mode, answer: "", code: "", language: "Python", approach: "",
+  testInput: "", expected: "", complexity: "",
+  options: ["", "", "", ""], selected: null, reasoning: "",
+  verdict: "", revealed: false,
 });
 
 /** Pick the workspace that matches how this question is actually tested. */
@@ -52,29 +48,98 @@ function hash(value: string) {
   return Math.abs(h).toString(36);
 }
 
-const inputCls =
-  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
-const labelCls = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-subtle";
+const LANG_EXT: Record<string, string> = {
+  Python: "py", JavaScript: "js", TypeScript: "ts", Java: "java",
+  "C++": "cpp", SQL: "sql", Pseudocode: "txt",
+};
+const RUNNABLE = new Set(["Python", "JavaScript"]);
+
+type RunState =
+  | { kind: "idle" }
+  | { kind: "running"; note: string }
+  | { kind: "done"; stdout: string; error: string; ms: number; pass: boolean | null };
+
+/** Run JavaScript in a throwaway Worker: real execution, hard 3s timeout. */
+function runJavaScript(code: string, stdin: string): Promise<{ stdout: string; error: string }> {
+  return new Promise((resolve) => {
+    const src = `
+      const lines = ${JSON.stringify(stdin)}.split("\\n"); let li = 0;
+      const out = [];
+      const fmt = (v) => typeof v === "string" ? v : JSON.stringify(v);
+      console.log = (...a) => out.push(a.map(fmt).join(" "));
+      console.error = console.log;
+      const stdin = ${JSON.stringify(stdin)};
+      const readline = () => (li < lines.length ? lines[li++] : "");
+      const input = readline;
+      try { eval(${JSON.stringify(code)}); postMessage({ stdout: out.join("\\n"), error: "" }); }
+      catch (e) { postMessage({ stdout: out.join("\\n"), error: String(e && e.message || e) }); }
+    `;
+    const worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    const timer = setTimeout(() => { worker.terminate(); resolve({ stdout: "", error: "Time limit exceeded (3s) — check for an infinite loop." }); }, 3000);
+    worker.onmessage = (e) => { clearTimeout(timer); worker.terminate(); resolve(e.data); };
+    worker.onerror = (e) => { clearTimeout(timer); worker.terminate(); resolve({ stdout: "", error: e.message || "Runtime error" }); };
+  });
+}
+
+interface PyodideLike {
+  setStdout(o: { batched: (t: string) => void }): void;
+  setStderr(o: { batched: (t: string) => void }): void;
+  setStdin(o: { stdin: () => string | null }): void;
+  runPythonAsync(code: string): Promise<unknown>;
+}
+declare global { interface Window { loadPyodide?: (opts: { indexURL: string }) => Promise<PyodideLike>; __ppPyodide?: Promise<PyodideLike> } }
+
+/** Run Python via Pyodide (CPython in WASM), lazy-loaded only on first Run. */
+async function runPython(code: string, stdin: string, onNote: (n: string) => void): Promise<{ stdout: string; error: string }> {
+  if (!window.__ppPyodide) {
+    onNote("Loading Python runtime (first run only)…");
+    await new Promise<void>((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      s.onload = () => res(); s.onerror = () => rej(new Error("Could not load the Python runtime. Check your connection."));
+      document.head.appendChild(s);
+    });
+    window.__ppPyodide = window.loadPyodide!({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+  }
+  const py = await window.__ppPyodide;
+  onNote("Running…");
+  let stdout = "";
+  py.setStdout({ batched: (t: string) => { stdout += t + "\n"; } });
+  py.setStderr({ batched: (t: string) => { stdout += t + "\n"; } });
+  const lines = stdin.split("\n"); let li = 0;
+  py.setStdin({ stdin: () => (li < lines.length ? lines[li++] + "\n" : null) });
+  try {
+    await py.runPythonAsync(code);
+    return { stdout: stdout.replace(/\n$/, ""), error: "" };
+  } catch (e) {
+    return { stdout: stdout.replace(/\n$/, ""), error: String(e instanceof Error ? e.message : e).trim().split("\n").slice(-3).join("\n") };
+  }
+}
 
 export default function SolveWorkspace({
-  storageKey,
-  question,
-  topic,
-  hint,
-  onSolved,
+  storageKey, question, topic, hint, onSolved,
 }: {
-  storageKey: string;
-  question: string;
-  topic: string;
-  hint: string;
-  onSolved?: () => void;
+  storageKey: string; question: string; topic: string; hint: string; onSolved?: () => void;
 }) {
   const detected = useMemo(() => detectSolveMode(question, topic), [question, topic]);
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(detected));
   const [loaded, setLoaded] = useState(false);
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
+  const [savedAt, setSavedAt] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [run, setRun] = useState<RunState>({ kind: "idle" });
+  const [cursor, setCursor] = useState({ ln: 1, col: 1 });
+  const [benchOpen, setBenchOpen] = useState(false);
+  // Exam clock: countdown, like the real test.
+  const [duration, setDuration] = useState(20 * 60);
+  const [left, setLeft] = useState(20 * 60);
+  const [running, setRunning] = useState(false);
+  // Integrity: paste blocks + tab switches while the clock runs.
+  const [pasteBlocks, setPasteBlocks] = useState(0);
+  const [tabSwitches, setTabSwitches] = useState(0);
+  const [notice, setNotice] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
   const key = `pp-solve-${storageKey}-${hash(question)}`;
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -91,26 +156,63 @@ export default function SolveWorkspace({
     if (!loaded) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      try { localStorage.setItem(key, JSON.stringify(draft)); } catch {}
-    }, 300);
+      try {
+        localStorage.setItem(key, JSON.stringify(draft));
+        setSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      } catch {}
+    }, 400);
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
   }, [draft, key, loaded]);
 
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    const id = setInterval(() => setLeft((s) => {
+      if (s <= 1) { setRunning(false); setNotice("Time up. Check your answer against the approach below."); return 0; }
+      return s - 1;
+    }), 1000);
     return () => clearInterval(id);
   }, [running]);
 
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden && running) {
+        setTabSwitches((n) => n + 1);
+        setNotice("Tab switch recorded — in the real test this can end your attempt.");
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [running]);
+
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
-  const attempted =
-    draft.answer.trim().length > 0 ||
-    draft.code.trim().length > 0 ||
-    draft.selected !== null ||
-    draft.reasoning.trim().length > 0;
+  const attempted = draft.answer.trim().length > 0 || draft.code.trim().length > 0 || draft.selected !== null;
   const wordCount = draft.answer.trim() ? draft.answer.trim().split(/\s+/).length : 0;
-  const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
-  const ss = String(seconds % 60).padStart(2, "0");
+  const clock = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+  const lineCount = Math.max(14, draft.code.split("\n").length);
+  const warnings = pasteBlocks + tabSwitches;
+
+  const blockPaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    setPasteBlocks((n) => n + 1);
+    setNotice("Paste is disabled in exam mode — type it like the real test.");
+  }, []);
+
+  const doRun = async () => {
+    if (!RUNNABLE.has(draft.language) || run.kind === "running") return;
+    const t0 = performance.now();
+    setRun({ kind: "running", note: "Running…" });
+    try {
+      const res = draft.language === "JavaScript"
+        ? await runJavaScript(draft.code, draft.testInput)
+        : await runPython(draft.code, draft.testInput, (note) => setRun({ kind: "running", note }));
+      const pass = draft.expected.trim()
+        ? res.stdout.trim() === draft.expected.trim() && !res.error
+        : null;
+      setRun({ kind: "done", stdout: res.stdout, error: res.error, ms: Math.round(performance.now() - t0), pass });
+    } catch (e) {
+      setRun({ kind: "done", stdout: "", error: String(e instanceof Error ? e.message : e), ms: Math.round(performance.now() - t0), pass: false });
+    }
+  };
 
   const copyWork = async () => {
     const parts = [
@@ -118,223 +220,305 @@ export default function SolveWorkspace({
       draft.approach.trim() && `Approach: ${draft.approach.trim()}`,
       draft.answer.trim() && `Answer:\n${draft.answer.trim()}`,
       draft.code.trim() && `Code (${draft.language}):\n${draft.code.trim()}`,
-      draft.selected !== null && `MCQ choice: ${"ABCD"[draft.selected]}${draft.options[draft.selected] ? ` — ${draft.options[draft.selected]}` : ""}`,
+      draft.selected !== null && `MCQ choice: ${"ABCD"[draft.selected]}`,
       draft.reasoning.trim() && `Reasoning: ${draft.reasoning.trim()}`,
       draft.complexity.trim() && `Complexity: ${draft.complexity.trim()}`,
     ].filter(Boolean);
     try {
       await navigator.clipboard.writeText(parts.join("\n\n"));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      setCopied(true); setTimeout(() => setCopied(false), 1600);
     } catch {}
   };
 
   const clear = () => {
-    setDraft(emptyDraft(detected));
-    setSeconds(0);
-    setRunning(false);
+    setDraft(emptyDraft(detected)); setRun({ kind: "idle" });
+    setLeft(duration); setRunning(false); setPasteBlocks(0); setTabSwitches(0); setNotice("");
     try { localStorage.removeItem(key); } catch {}
   };
 
-  const tabs: { id: SolveMode; label: string }[] = [
-    { id: "answer", label: "Write answer" },
-    { id: "code", label: "Code" },
-    { id: "mcq", label: "MCQ" },
+  const tabs: { id: SolveMode; label: string; icon: React.ReactNode }[] = [
+    { id: "answer", label: "Answer", icon: <PenLine size={14} /> },
+    { id: "code", label: "Code", icon: <FileCode2 size={14} /> },
+    { id: "mcq", label: "MCQ", icon: <ListChecks size={14} /> },
   ];
 
+  const fieldCls = "w-full bg-[#0D261B] px-3 py-2.5 text-sm text-ink placeholder:text-ink-subtle/70 focus:outline-none";
+  const microLabel = "text-[10px] font-bold uppercase tracking-[0.14em] text-ink-subtle";
+
   return (
-    <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold text-brand-200">
-          Solve here <span className="font-semibold text-ink-subtle">· draft auto-saves on this device</span>
-        </p>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="rounded-lg bg-surface px-2 py-1 font-mono font-bold text-ink ring-1 ring-border" aria-label="Elapsed time">
-            {mm}:{ss}
+    <div ref={rootRef} className="mt-4 overflow-hidden rounded-2xl border border-[#2A5540] bg-[#081A11] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)]">
+      {/* ── Exam chrome ─────────────────────────────────────────── */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#1E4231] bg-[#0B2117] px-3.5 py-2.5 sm:px-4">
+        <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D8B36A]">
+          <span className={`h-2 w-2 rounded-full ${running ? "animate-pulse bg-[#2FBF8F]" : "bg-[#D8B36A]"}`} />
+          Exam mode
+        </span>
+
+        <div className="ml-auto flex items-center gap-2">
+          <span className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums ${left === 0 ? "text-red-400" : left < 60 && running ? "text-[#D8B36A]" : "text-ink"}`} aria-label="Time remaining">
+            <Timer size={15} className="text-ink-subtle" />{clock}
           </span>
-          <button onClick={() => setRunning(!running)} className="rounded-lg border border-border bg-surface px-2.5 py-1 font-semibold hover:bg-brand-50">
-            {running ? "Pause" : seconds ? "Resume" : "Start timer"}
+          {!running && left === duration && (
+            <select aria-label="Exam duration" value={duration}
+              onChange={(e) => { const v = Number(e.target.value); setDuration(v); setLeft(v); }}
+              className="rounded-md border border-[#2A5540] bg-[#0D261B] px-1.5 py-1 text-xs font-semibold text-ink-muted">
+              {[10, 20, 30, 45].map((m) => <option key={m} value={m * 60}>{m} min</option>)}
+            </select>
+          )}
+          <button onClick={() => { if (left === 0) setLeft(duration); setRunning(!running); }}
+            className="flex items-center gap-1 rounded-md bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-brand-600">
+            {running ? <><Pause size={13} /> Pause</> : <><Play size={13} /> {left < duration && left > 0 ? "Resume" : "Start"}</>}
+          </button>
+          <button aria-label="Reset timer" onClick={() => { setRunning(false); setLeft(duration); }}
+            className="rounded-md border border-[#2A5540] p-1.5 text-ink-muted hover:bg-[#123528]">
+            <RotateCcw size={13} />
+          </button>
+          <button aria-label="Fullscreen exam" onClick={() => rootRef.current?.requestFullscreen?.().catch(() => {})}
+            className="hidden rounded-md border border-[#2A5540] p-1.5 text-ink-muted hover:bg-[#123528] sm:block">
+            <Maximize size={13} />
           </button>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Solve mode">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={draft.mode === t.id}
-            onClick={() => set({ mode: t.id })}
-            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${draft.mode === t.id ? "bg-brand-700 text-white" : "border border-border bg-surface hover:bg-brand-50"}`}
-          >
-            {t.label}
-            {detected === t.id && <span className="ml-1.5 text-[10px] font-bold uppercase opacity-80">fits this Q</span>}
-          </button>
-        ))}
+      {/* Integrity strip */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#1E4231] bg-[#0A1E15] px-3.5 py-1.5 text-[11px] font-semibold sm:px-4">
+        <span className={`flex items-center gap-1.5 ${warnings ? "text-[#D8B36A]" : "text-[#2FBF8F]"}`}>
+          {warnings ? <ShieldAlert size={13} /> : <ShieldCheck size={13} />}
+          {warnings ? `${warnings} integrity warning${warnings > 1 ? "s" : ""}` : "Integrity clean"}
+        </span>
+        <span className="text-ink-subtle">Paste off · tab switches counted</span>
+        {savedAt && <span className="ml-auto text-ink-subtle">Draft saved {savedAt}</span>}
       </div>
-
-      {draft.mode === "answer" && (
-        <div className="mt-3">
-          <label className={labelCls} htmlFor={`${key}-answer`}>Your answer — say it aloud, then write the structure</label>
-          <textarea
-            id={`${key}-answer`}
-            value={draft.answer}
-            onChange={(e) => set({ answer: e.target.value })}
-            rows={6}
-            placeholder={"Main point first…\n• Example / evidence\n• Trade-off or edge case\n• Closing line"}
-            className={inputCls}
-          />
-          <p className="mt-1 text-xs text-ink-subtle">{wordCount} words · interview answers land best at 60–150 words</p>
-        </div>
+      {notice && (
+        <p role="status" className="border-b border-[#1E4231] bg-[#2A2110] px-3.5 py-2 text-xs font-semibold text-[#E8CD8F] sm:px-4">{notice}</p>
       )}
 
-      {draft.mode === "code" && (
-        <div className="mt-3 space-y-3">
-          <div>
-            <label className={labelCls} htmlFor={`${key}-approach`}>Approach before code</label>
-            <input
-              id={`${key}-approach`}
-              value={draft.approach}
-              onChange={(e) => set({ approach: e.target.value })}
-              placeholder="Brute force → bottleneck → optimal idea in one line"
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <label className={`${labelCls} mb-0`} htmlFor={`${key}-code`}>Your code</label>
-              <select
-                aria-label="Language"
-                value={draft.language}
-                onChange={(e) => set({ language: e.target.value })}
-                className="rounded-lg border border-border bg-surface px-2 py-1 text-sm font-semibold"
-              >
-                {["Python", "Java", "C++", "JavaScript", "TypeScript", "SQL", "Pseudocode"].map((l) => (
-                  <option key={l}>{l}</option>
-                ))}
-              </select>
-            </div>
-            <textarea
-              id={`${key}-code`}
-              value={draft.code}
-              onChange={(e) => set({ code: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key !== "Tab") return;
-                e.preventDefault();
-                const el = e.currentTarget;
-                const next = draft.code.slice(0, el.selectionStart) + "  " + draft.code.slice(el.selectionEnd);
-                set({ code: next });
-                requestAnimationFrame(() => el.setSelectionRange(el.selectionStart + 2, el.selectionStart + 2));
-              }}
-              rows={10}
-              spellCheck={false}
-              placeholder="// Write it like the test: handle empty / single / duplicate inputs"
-              className={`${inputCls} bg-[#0B1F17] font-mono text-[#FAF7F1] placeholder:text-[#FAF7F1]/40`}
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className={labelCls} htmlFor={`${key}-input`}>Dry-run input</label>
-              <input id={`${key}-input`} value={draft.testInput} onChange={(e) => set({ testInput: e.target.value })} placeholder="e.g. [2,7,11], target 9" className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls} htmlFor={`${key}-expected`}>Expected output</label>
-              <input id={`${key}-expected`} value={draft.expected} onChange={(e) => set({ expected: e.target.value })} placeholder="e.g. [0,1]" className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls} htmlFor={`${key}-complexity`}>Complexity</label>
-              <input id={`${key}-complexity`} value={draft.complexity} onChange={(e) => set({ complexity: e.target.value })} placeholder="Time O(n) · Space O(n)" className={inputCls} />
-            </div>
-          </div>
-          <p className="text-xs text-ink-subtle">Trace your code on the dry-run input by hand — that is the check interviewers watch. No fake “run” button here.</p>
-        </div>
-      )}
-
-      {draft.mode === "mcq" && (
-        <div className="mt-3 space-y-2">
-          <p className="text-sm text-ink-muted">
-            Fill the options as they appear in your test pattern (or the choices you are torn between), pick one, then check yourself against the approach below.
-          </p>
-          {draft.options.map((option, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <button
-                onClick={() => set({ selected: i })}
-                aria-pressed={draft.selected === i}
-                aria-label={`Choose option ${"ABCD"[i]}`}
-                className={`h-9 w-9 shrink-0 rounded-full text-sm font-bold ${draft.selected === i ? "bg-brand-700 text-white" : "border border-border bg-surface hover:bg-brand-50"}`}
-              >
-                {"ABCD"[i]}
-              </button>
-              <input
-                value={option}
-                onChange={(e) => {
-                  const options = [...draft.options];
-                  options[i] = e.target.value;
-                  set({ options });
-                }}
-                placeholder={`Option ${"ABCD"[i]}`}
-                aria-label={`Option ${"ABCD"[i]} text`}
-                className={inputCls}
-              />
-            </div>
+      {/* ── Mode segmented control ──────────────────────────────── */}
+      <div className="px-3.5 pt-3 sm:px-4">
+        <div className="grid grid-cols-3 rounded-xl border border-[#2A5540] bg-[#0D261B] p-1" role="tablist" aria-label="Solve mode">
+          {tabs.map((t) => (
+            <button key={t.id} role="tab" aria-selected={draft.mode === t.id}
+              onClick={() => set({ mode: t.id })}
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold transition ${draft.mode === t.id ? "bg-brand-700 text-white shadow" : "text-ink-muted hover:text-ink"}`}>
+              {t.icon}{t.label}
+              {detected === t.id && <span className="hidden text-[9px] font-bold uppercase tracking-wider opacity-75 min-[420px]:inline">this Q</span>}
+            </button>
           ))}
-          <div>
-            <label className={labelCls} htmlFor={`${key}-reasoning`}>Why this option? (eliminate the others)</label>
-            <textarea
-              id={`${key}-reasoning`}
-              value={draft.reasoning}
-              onChange={(e) => set({ reasoning: e.target.value })}
-              rows={3}
-              placeholder="A is wrong because… B fits because…"
-              className={inputCls}
-            />
-          </div>
         </div>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          onClick={() => set({ revealed: !draft.revealed })}
-          className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
-        >
-          {draft.revealed ? "Hide approach" : attempted ? "Check against approach" : "Reveal approach"}
-        </button>
-        <button onClick={copyWork} className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-semibold hover:bg-brand-50">
-          {copied ? "Copied ✓" : "Copy my work"}
-        </button>
-        <button onClick={clear} className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-ink-muted hover:bg-brand-50">
-          Clear draft
-        </button>
       </div>
 
-      {draft.revealed && (
-        <div className="mt-3 rounded-xl bg-surface p-3 ring-1 ring-border">
-          <p className="text-sm text-ink"><span className="font-bold">Model approach:</span> {hint}</p>
-          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-ink-subtle">Honest self-check</p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {([
-              ["correct", "✓ Got it"],
-              ["partial", "◐ Partly"],
-              ["wrong", "✗ Missed it"],
-            ] as const).map(([value, label]) => (
-              <button
-                key={value}
-                onClick={() => {
-                  set({ verdict: value });
-                  if (value === "correct") onSolved?.();
-                }}
-                aria-pressed={draft.verdict === value}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${draft.verdict === value ? "bg-brand-700 text-white" : "border border-border hover:bg-brand-50"}`}
-              >
-                {label}
-              </button>
-            ))}
+      <div className="p-3.5 sm:p-4">
+        {/* ── Answer ────────────────────────────────────────────── */}
+        {draft.mode === "answer" && (
+          <div className="overflow-hidden rounded-xl border border-[#2A5540]">
+            <div className="flex items-center justify-between bg-[#0B2117] px-3.5 py-2">
+              <span className={microLabel}>Your answer</span>
+              <span className={`text-[11px] font-semibold ${wordCount >= 60 && wordCount <= 150 ? "text-[#2FBF8F]" : "text-ink-subtle"}`}>
+                {wordCount} words · target 60–150
+              </span>
+            </div>
+            <textarea value={draft.answer} onChange={(e) => set({ answer: e.target.value })} onPaste={blockPaste}
+              rows={8} aria-label="Your answer"
+              placeholder="Main point first. Then one example, one trade-off, closing line — like you'd say it to the panel."
+              className={`${fieldCls} resize-y leading-relaxed`} />
           </div>
-          {draft.verdict === "correct" && <p className="mt-2 text-sm font-semibold text-brand-200">Marked practised. Next question.</p>}
-          {draft.verdict === "partial" && <p className="mt-2 text-sm text-ink-muted">Rewrite the missing piece above, then check again.</p>}
-          {draft.verdict === "wrong" && <p className="mt-2 text-sm text-ink-muted">No mark yet — redo it from the approach, aloud, before moving on.</p>}
+        )}
+
+        {/* ── Code IDE ──────────────────────────────────────────── */}
+        {draft.mode === "code" && (
+          <div className="overflow-hidden rounded-xl border border-[#2A5540]">
+            {/* File tab bar */}
+            <div className="flex items-center gap-2 bg-[#0B2117] px-3 py-1.5">
+              <span className="flex items-center gap-1.5 rounded-t-md bg-[#0D261B] px-2.5 py-1 font-mono text-xs font-semibold text-ink">
+                <FileCode2 size={13} className="text-[#D8B36A]" />
+                solution.{LANG_EXT[draft.language] || "txt"}
+              </span>
+              <select aria-label="Language" value={draft.language}
+                onChange={(e) => { set({ language: e.target.value }); setRun({ kind: "idle" }); }}
+                className="ml-auto rounded-md border border-[#2A5540] bg-[#0D261B] px-2 py-1 text-xs font-bold text-ink">
+                {Object.keys(LANG_EXT).map((l) => <option key={l}>{l}</option>)}
+              </select>
+              <button onClick={doRun} disabled={!RUNNABLE.has(draft.language) || run.kind === "running"}
+                title={RUNNABLE.has(draft.language) ? "Run your code" : "In-browser execution: Python & JavaScript"}
+                className="flex items-center gap-1 rounded-md bg-[#D8B36A] px-3 py-1.5 text-xs font-black uppercase tracking-wide text-[#0A1E15] transition hover:bg-[#E8CD8F] disabled:cursor-not-allowed disabled:opacity-35">
+                <Play size={13} strokeWidth={3} /> Run
+              </button>
+            </div>
+
+            {/* Editor with line gutter */}
+            <div className="flex bg-[#0D261B]">
+              <div ref={gutterRef} aria-hidden
+                className="select-none overflow-hidden border-r border-[#1E4231] px-2 py-3 text-right font-mono text-[13px] leading-6 text-ink-subtle/50">
+                {Array.from({ length: lineCount }, (_, i) => <div key={i}>{i + 1}</div>)}
+              </div>
+              <textarea ref={editorRef} value={draft.code} spellCheck={false}
+                aria-label="Code editor"
+                onChange={(e) => set({ code: e.target.value })}
+                onPaste={blockPaste}
+                onScroll={(e) => { if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; }}
+                onSelect={(e) => {
+                  const upto = draft.code.slice(0, e.currentTarget.selectionStart);
+                  setCursor({ ln: upto.split("\n").length, col: upto.length - upto.lastIndexOf("\n") });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Tab") {
+                    e.preventDefault();
+                    const el = e.currentTarget, s = el.selectionStart;
+                    set({ code: draft.code.slice(0, s) + "    " + draft.code.slice(el.selectionEnd) });
+                    requestAnimationFrame(() => el.setSelectionRange(s + 4, s + 4));
+                  }
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); doRun(); }
+                }}
+                rows={14}
+                placeholder={draft.language === "Python"
+                  ? "# Read input with input(), print your answer.\n# Handle empty / single / duplicate cases."
+                  : "// Read input with readline(), print with console.log().\n// Handle empty / single / duplicate cases."}
+                className="min-w-0 flex-1 resize-y bg-transparent px-3 py-3 font-mono text-[13px] leading-6 text-[#EDE6D6] caret-[#D8B36A] placeholder:text-ink-subtle/60 focus:outline-none" />
+            </div>
+
+            {/* Status bar */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 bg-[#0B2117] px-3.5 py-1.5 font-mono text-[11px] text-ink-subtle">
+              <span>Ln {cursor.ln}, Col {cursor.col}</span>
+              <span>{draft.language}</span>
+              <span className="hidden sm:inline">Ctrl+Enter to run</span>
+              <span className="ml-auto">{RUNNABLE.has(draft.language) ? "Execution ready" : "Run: Python / JavaScript only"}</span>
+            </div>
+
+            {/* Test bench + console */}
+            <div className="border-t border-[#1E4231] bg-[#081A11]">
+              <button onClick={() => setBenchOpen(!benchOpen)} aria-expanded={benchOpen}
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-[0.14em] text-ink-muted hover:text-ink">
+                <TerminalSquare size={14} className="text-[#D8B36A]" /> Test bench &amp; console
+                {run.kind === "done" && run.pass !== null && (
+                  <span className={`ml-1 flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] ${run.pass ? "bg-[#123528] text-[#2FBF8F]" : "bg-[#33150F] text-red-400"}`}>
+                    {run.pass ? <Check size={11} /> : <X size={11} />}{run.pass ? "Test passed" : "Test failed"}
+                  </span>
+                )}
+                <ChevronDown size={14} className={`ml-auto transition ${benchOpen ? "rotate-180" : ""}`} />
+              </button>
+              {(benchOpen || run.kind !== "idle") && (
+                <div className="space-y-3 px-3.5 pb-3.5">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="overflow-hidden rounded-lg border border-[#2A5540]">
+                      <p className={`${microLabel} bg-[#0B2117] px-3 py-1.5`}>Stdin (test input)</p>
+                      <textarea value={draft.testInput} onChange={(e) => set({ testInput: e.target.value })}
+                        rows={3} aria-label="Test input" placeholder={"e.g.\n5\n2 7 11 15 3"}
+                        className={`${fieldCls} resize-y font-mono`} />
+                    </div>
+                    <div className="overflow-hidden rounded-lg border border-[#2A5540]">
+                      <p className={`${microLabel} bg-[#0B2117] px-3 py-1.5`}>Expected output</p>
+                      <textarea value={draft.expected} onChange={(e) => set({ expected: e.target.value })}
+                        rows={3} aria-label="Expected output" placeholder="What the correct output should be"
+                        className={`${fieldCls} resize-y font-mono`} />
+                    </div>
+                  </div>
+                  <div className="overflow-hidden rounded-lg border border-[#2A5540] bg-black/40">
+                    <p className={`${microLabel} flex items-center gap-2 bg-[#0B2117] px-3 py-1.5`}>
+                      Console
+                      {run.kind === "done" && <span className="normal-case tracking-normal">{run.ms} ms</span>}
+                    </p>
+                    <pre className="max-h-44 overflow-auto whitespace-pre-wrap px-3 py-2.5 font-mono text-[13px] leading-6">
+                      {run.kind === "idle" && <span className="text-ink-subtle/70">Press Run — output appears here.</span>}
+                      {run.kind === "running" && <span className="text-[#D8B36A]">{run.note}</span>}
+                      {run.kind === "done" && (
+                        <>
+                          {run.stdout && <span className="text-[#EDE6D6]">{run.stdout}{"\n"}</span>}
+                          {run.error && <span className="text-red-400">{run.error}</span>}
+                          {!run.stdout && !run.error && <span className="text-ink-subtle">(no output — did you print?)</span>}
+                        </>
+                      )}
+                    </pre>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── MCQ answer sheet ──────────────────────────────────── */}
+        {draft.mode === "mcq" && (
+          <div>
+            <p className="mb-2.5 text-xs font-semibold text-ink-subtle">
+              Answer sheet — tap your choice. Option text is optional, for when you want it on record.
+            </p>
+            <div className="space-y-2" role="radiogroup" aria-label="MCQ options">
+              {draft.options.map((option, i) => {
+                const active = draft.selected === i;
+                return (
+                  <div key={i} onClick={() => set({ selected: i })}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition ${active ? "border-[#D8B36A] bg-[#1A2E1A]" : "border-[#2A5540] bg-[#0D261B] hover:border-[#3A6B50]"}`}>
+                    <span role="radio" aria-checked={active} aria-label={`Option ${"ABCD"[i]}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${active ? "border-[#D8B36A] bg-[#D8B36A] text-[#0A1E15]" : "border-[#3A6B50] text-ink-muted"}`}>
+                      {"ABCD"[i]}
+                    </span>
+                    <input value={option} onClick={(e) => e.stopPropagation()} onPaste={blockPaste}
+                      onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; set({ options, selected: i }); }}
+                      placeholder={`Option ${"ABCD"[i]} (optional)`} aria-label={`Option ${"ABCD"[i]} text`}
+                      className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink placeholder:text-ink-subtle/60 focus:outline-none" />
+                    {active && <Check size={16} className="shrink-0 text-[#D8B36A]" />}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-3 overflow-hidden rounded-xl border border-[#2A5540]">
+              <p className={`${microLabel} bg-[#0B2117] px-3.5 py-2`}>Elimination — why the others are wrong</p>
+              <textarea value={draft.reasoning} onChange={(e) => set({ reasoning: e.target.value })} onPaste={blockPaste}
+                rows={3} aria-label="Elimination reasoning" placeholder="A is wrong because… C fits because…"
+                className={`${fieldCls} resize-y leading-relaxed`} />
+            </div>
+          </div>
+        )}
+
+        {/* Approach / complexity — quiet, collapsed */}
+        <details className="group mt-3 rounded-xl border border-[#2A5540] bg-[#0A1E15]">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+            Approach &amp; complexity <span className="font-semibold normal-case tracking-normal text-ink-subtle">(scratchpad)</span>
+            <ChevronDown size={14} className="ml-auto transition group-open:rotate-180" />
+          </summary>
+          <div className="grid gap-3 px-3.5 pb-3.5 sm:grid-cols-[1fr_180px]">
+            <input value={draft.approach} onChange={(e) => set({ approach: e.target.value })} onPaste={blockPaste}
+              aria-label="Approach" placeholder="Brute force → bottleneck → optimal idea, one line"
+              className="rounded-lg border border-[#2A5540] bg-[#0D261B] px-3 py-2.5 text-sm text-ink placeholder:text-ink-subtle/70 focus:outline-none" />
+            <input value={draft.complexity} onChange={(e) => set({ complexity: e.target.value })} onPaste={blockPaste}
+              aria-label="Complexity" placeholder="Time O(n) · Space O(n)"
+              className="rounded-lg border border-[#2A5540] bg-[#0D261B] px-3 py-2.5 font-mono text-sm text-ink placeholder:text-ink-subtle/70 focus:outline-none" />
+          </div>
+        </details>
+
+        {/* ── Action bar ────────────────────────────────────────── */}
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          <button onClick={() => set({ revealed: !draft.revealed })}
+            className="flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-bold text-white hover:bg-brand-600">
+            {draft.revealed ? <><EyeOff size={15} /> Hide approach</> : <><Eye size={15} /> {attempted ? "Check against approach" : "Reveal approach"}</>}
+          </button>
+          <button onClick={copyWork} className="flex items-center gap-1.5 rounded-lg border border-[#2A5540] px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-[#123528] hover:text-ink">
+            <Copy size={14} /> {copied ? "Copied" : "Copy work"}
+          </button>
+          <button onClick={clear} className="ml-auto flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-subtle hover:text-red-400">
+            <Trash2 size={14} /> Clear
+          </button>
         </div>
-      )}
+
+        {draft.revealed && (
+          <div className="mt-3 rounded-xl border border-[#D8B36A]/40 bg-[#141F10] p-3.5">
+            <p className={microLabel}>Model approach</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink">{hint}</p>
+            <p className={`${microLabel} mt-3.5`}>Honest self-check</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {([["correct", "Got it"], ["partial", "Partly"], ["wrong", "Missed it"]] as const).map(([value, label]) => (
+                <button key={value} aria-pressed={draft.verdict === value}
+                  onClick={() => { set({ verdict: value }); if (value === "correct") onSolved?.(); }}
+                  className={`rounded-lg px-2 py-2 text-sm font-bold transition ${draft.verdict === value ? "bg-brand-700 text-white" : "border border-[#2A5540] text-ink-muted hover:text-ink"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {draft.verdict === "correct" && <p className="mt-2.5 text-sm font-semibold text-[#2FBF8F]">Marked practised. Next question.</p>}
+            {draft.verdict === "partial" && <p className="mt-2.5 text-sm text-ink-muted">Rewrite the missing piece above, then check again.</p>}
+            {draft.verdict === "wrong" && <p className="mt-2.5 text-sm text-ink-muted">No mark yet — redo it from the approach, aloud, before moving on.</p>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
