@@ -24,6 +24,8 @@ import {
 import { JsonLd } from "@/components/JsonLd";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { MockInterviewSimulator } from "@/components/MockInterviewSimulator";
+import SampleScoreReport from "@/components/SampleScoreReport";
+import ProgressStrip from "@/components/ProgressStrip";
 
 export const metadata = buildPageMetadata({
   title: "Free Voice AI Mock Interviews for Indian Campus Placements | Powered by AcePrep",
@@ -40,7 +42,7 @@ export const metadata = buildPageMetadata({
 
 const KEY_STATS = [
   { value: "9 Tracks", label: "DSA, OS, CN, DBMS, Web, React, JS, Security & HR" },
-  { value: "~520 ms", label: "Measured mean LLM latency (Groq Llama 3.3 70B)" },
+  { value: "Fast", label: "Low-latency AI follow-ups, no waiting between questions" },
   { value: "0–10", label: "Schema-validated rubric (Accuracy, Depth, Clarity)" },
   { value: "₹0 Free", label: "Browser-only practice with typed-answer fallback" },
 ];
@@ -56,7 +58,7 @@ const THREE_GAPS = [
     title: "2. The Access Gap",
     problem: "Paid human mock interviews cost tens to hundreds of US dollars per session — out of reach for most college students.",
     solution:
-      "Browser speech APIs + ultra-fast Groq inference keep measured compute under US$0.011 per 5-question interview, making 24/7 rehearsal free for students.",
+      "Browser speech APIs + ultra-fast Groq inference keep compute costs low, making 24/7 rehearsal free for students.",
   },
   {
     title: "3. The Modality Gap",
@@ -117,8 +119,8 @@ export default function HomePage() {
             </div>
 
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl">
-              Master Spoken Technical &amp; HR Interviews{" "}
-              <span className="text-brand-700">Before Placement Day</span>
+              Practise your placement interview out loud.{" "}
+              <span className="text-brand-700">Free, in 2 minutes.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
@@ -134,7 +136,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 rounded-2xl bg-brand-700 px-6 py-3.5 text-sm font-bold text-white shadow-soft transition-colors hover:bg-brand-800 sm:text-base"
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
-                Try Free Mock Simulator
+                Start a free mock interview
               </Link>
               <a
                 href={SITE_CONFIG.appUrl}
@@ -173,6 +175,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <ProgressStrip />
+      <SampleScoreReport />
 
       {/* INTERACTIVE LIVE DEMO RIGHT ON HOME */}
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8" aria-labelledby="demo-heading">
