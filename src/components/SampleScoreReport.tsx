@@ -28,7 +28,7 @@ export default function SampleScoreReport() {
                 <span>{score}/10</span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-neutral-800 dark:bg-neutral-800">
-                <div className="h-2 rounded-full bg-emerald-9500" style={{ width: `${score * 10}%` }} />
+                <div className="h-2 rounded-full bg-emerald-400" style={{ width: `${score * 10}%` }} />
               </div>
               <p className="mt-1 text-sm text-neutral-500">{note}</p>
             </li>
