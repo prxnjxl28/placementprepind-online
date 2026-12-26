@@ -9,13 +9,13 @@ import {
 import { JsonLd } from "@/components/JsonLd";
 
 export const metadata = buildPageMetadata({
-  title: "Compare AI Mock Interview Platforms in India: AcePrep vs Alternatives",
+  title: "Compare AI Mock Interview Platforms in India: PlacementPrep vs Alternatives",
   description:
-    "Side-by-side comparison of PlacementPrep India (AcePrep) against LeetCode, Pramp, Interviewing.io, Exponent, Final Round AI, Yoodli, and ChatGPT across cost, rubric, voice, and resume awareness.",
+    "Side-by-side comparison of PlacementPrep India against LeetCode, Pramp, Interviewing.io, Exponent, Final Round AI, Yoodli, and ChatGPT across cost, rubric, voice, and resume awareness.",
   path: "/compare/",
   keywords: [
     "best AI mock interview platform India",
-    "AcePrep vs Pramp vs LeetCode",
+    "PlacementPrep vs Pramp vs LeetCode",
     "free alternative to Interviewing.io and Final Round AI",
   ],
 });
@@ -67,7 +67,7 @@ export default function ComparePage() {
             / <span className="text-ink">Platform Comparison</span>
           </nav>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
-            PlacementPrep India (AcePrep) vs. Existing Interview Tools
+            PlacementPrep India vs. Existing Interview Tools
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
             The gap is not that AI mock interviews do not exist — it is that there is no free,
@@ -90,7 +90,7 @@ export default function ComparePage() {
                 <th className="px-4 py-4">Consumer AI Tools</th>
                 <th className="px-4 py-4">General Assistants</th>
                 <th className="bg-brand-50 px-4 py-4 text-brand-900">
-                  PlacementPrep (AcePrep)
+                  PlacementPrep India
                 </th>
               </tr>
             </thead>
@@ -106,7 +106,7 @@ export default function ComparePage() {
                   <td className="bg-brand-50/50 px-4 py-3.5 font-semibold text-brand-900">
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-                      {row.aceprep}
+                      {row.placementprep}
                     </span>
                   </td>
                 </tr>
@@ -152,7 +152,7 @@ export default function ComparePage() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-6 py-3 text-sm font-bold text-white hover:bg-slate-800"
           >
-            Launch AcePrep Prototype <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            Launch Full App <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
       </section>
