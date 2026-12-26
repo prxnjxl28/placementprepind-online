@@ -7,6 +7,7 @@ import {
 } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { MockInterviewSimulator } from "@/components/MockInterviewSimulator";
+import MicSupportNotice from "@/components/MicSupportNotice";
 
 export const metadata = buildPageMetadata({
   title: "Free Online Voice & Text AI Mock Interview Simulator",
@@ -65,6 +66,7 @@ export default function MockInterviewPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
+        <MicSupportNotice />
         <MockInterviewSimulator />
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-6 sm:flex-row sm:items-center">
