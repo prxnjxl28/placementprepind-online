@@ -7,11 +7,11 @@ import { JsonLd } from "@/components/JsonLd";
 export const metadata = buildPageMetadata({
   title: "Privacy Policy, Data Flows & DPDP Act 2023 Safeguards",
   description:
-    "Transparent data-flow disclosures for PlacementPrep India and AcePrep, designed in line with India's Digital Personal Data Protection (DPDP) Act 2023 and GDPR principles. Zero audio or video stored.",
+    "Transparent data-flow disclosures for PlacementPrep India, designed in line with India's Digital Personal Data Protection (DPDP) Act 2023 and GDPR principles. Zero audio or video stored.",
   path: "/privacy/",
   keywords: [
     "DPDP Act 2023 AI interview privacy",
-    "AcePrep data flow disclosure",
+    "PlacementPrep data flow disclosure",
     "student mock interview privacy policy",
   ],
 });
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
             Privacy Policy &amp; Transparent Data-Flow Disclosure
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted">
-            PlacementPrep India and AcePrep are designed around the principles of India&apos;s{" "}
+            PlacementPrep India is designed around the principles of India&apos;s{" "}
             <strong>Digital Personal Data Protection Act, 2023</strong> (consent, purpose
             limitation, data minimization, and right to erasure) and GDPR-style practice. As an
             academic capstone platform, full independent legal audit has not yet been conducted and
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
               <tr className="border-b border-border bg-canvas text-xs font-bold uppercase tracking-wider text-ink-subtle">
                 <th className="px-4 py-3.5">Data Type</th>
                 <th className="px-4 py-3.5">Where It Goes</th>
-                <th className="px-4 py-3.5">Stored by AcePrep?</th>
+                <th className="px-4 py-3.5">Stored by PlacementPrep?</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
                   <td className="px-4 py-3.5 font-bold text-ink">{row.data}</td>
                   <td className="px-4 py-3.5 text-ink-muted">{row.whereItGoes}</td>
                   <td className="px-4 py-3.5 font-semibold text-brand-900">
-                    {row.storedByAcePrep}
+                    {row.storedByUs}
                   </td>
                 </tr>
               ))}
