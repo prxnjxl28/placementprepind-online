@@ -29,15 +29,15 @@ import ProgressStrip from "@/components/ProgressStrip";
 import CompanyRing from "@/components/CompanyRing";
 
 export const metadata = buildPageMetadata({
-  title: "Free Voice AI Mock Interviews for Indian Campus Placements | Powered by AcePrep",
+  title: "Free Voice AI Mock Interviews for Indian Campus Placements",
   description:
-    "Crack Indian campus placements with free spoken AI mock interviews on PlacementPrep India, powered by AcePrep. 9 CS & HR tracks, resume-aware follow-ups, and a transparent 0–10 rubric.",
+    "Crack Indian campus placements with free spoken AI mock interviews on PlacementPrep India. 9 CS & HR tracks, resume-aware follow-ups, and a transparent 0–10 rubric.",
   path: "/",
   keywords: [
     "free AI mock interview India",
     "campus placement preparation website",
     "voice mock interview for B.Tech students",
-    "AcePrep placementprepind",
+    "PlacementPrep placementprepind",
   ],
 });
 
@@ -114,7 +114,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-4xl text-center">
             <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-bold text-[#d8b36a]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>PLACEMENTPREP INDIA • POWERED BY ACEPREP</span>
+              <span>PLACEMENTPREP INDIA • FREE VOICE MOCKS</span>
               <span className="hidden text-brand-600 sm:inline">•</span>
               <span className="hidden sm:inline">Built for Indian Campus Placements</span>
             </div>
@@ -145,7 +145,7 @@ export default function HomePage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-transparent px-6 py-3.5 text-sm font-bold text-[#faf7f1] shadow-soft transition-colors hover:bg-slate-800 sm:text-base"
               >
-                Launch Full AcePrep App
+                Launch Full App
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link
@@ -235,7 +235,7 @@ export default function HomePage() {
           </h2>
           <p className="mt-3 text-base leading-relaxed text-ink-muted">
             Thinking aloud under interview pressure improves mainly through repetition with honest,
-            structured feedback. AcePrep makes that loop free, mobile-friendly, and transparent.
+            structured feedback. PlacementPrep makes that loop free, mobile-friendly, and transparent.
           </p>
         </div>
 
@@ -251,7 +251,7 @@ export default function HomePage() {
                   <strong className="text-ink">The Gap:</strong> {gap.problem}
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-ink-muted">
-                  <strong className="text-brand-800">AcePrep Solution:</strong> {gap.solution}
+                  <strong className="text-brand-800">Our Solution:</strong> {gap.solution}
                 </p>
               </div>
             </article>
@@ -322,7 +322,7 @@ export default function HomePage() {
               AUTONOMOUS INTERVIEW PIPELINE
             </p>
             <h2 id="flow-heading" className="mt-2 text-3xl font-extrabold tracking-tight text-ink">
-              How an AcePrep Voice Mock Interview Works
+              How a Voice Mock Interview Works
             </h2>
           </div>
 
@@ -399,7 +399,7 @@ export default function HomePage() {
                 <th className="px-4 py-3.5">Expert Services</th>
                 <th className="px-4 py-3.5">General AI</th>
                 <th className="bg-brand-50 px-4 py-3.5 text-brand-900">
-                  PlacementPrep (AcePrep)
+                  PlacementPrep India
                 </th>
               </tr>
             </thead>
@@ -414,7 +414,7 @@ export default function HomePage() {
                   <td className="bg-brand-50/50 px-4 py-3.5 font-semibold text-brand-900">
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-                      {row.aceprep}
+                      {row.placementprep}
                     </span>
                   </td>
                 </tr>
@@ -503,7 +503,7 @@ export default function HomePage() {
             Ready to Practice Your Next Placement Interview Aloud?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Start right here with our browser simulator or launch the full AcePrep platform for
+            Start right here with our browser simulator or launch the full platform for
             resume OCR parsing, Groq Llama 3.3 70B adaptive interviews, and saved diagnostic reports.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -513,7 +513,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-6 py-3.5 text-sm font-bold text-ink transition-colors hover:bg-brand-200"
             >
-              Launch AcePrep Prototype
+              Launch Full App
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <Link
