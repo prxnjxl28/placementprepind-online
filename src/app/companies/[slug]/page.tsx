@@ -56,9 +56,14 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           ))}
         </ol>
         <div className="mt-6 rounded-2xl bg-brand-50 p-5 text-sm leading-relaxed text-brand-800">
-          <strong>Insider tip:</strong> {c.tip}
+          <strong>Pattern note:</strong> {c.tip}
         </div>
         <h2 className="mb-4 mt-12 text-2xl font-extrabold text-ink">{c.name} question bank</h2>
+        <p className="mb-4 rounded-xl border border-border bg-canvas px-4 py-3 text-xs leading-relaxed text-ink-muted">
+          <strong>How this bank was built (27 Dec 2026):</strong> each question is paraphrased from the public source linked under it —
+          official company prep where available, otherwise candidate interview experiences. These are reported patterns for practice,
+          not actual or leaked {c.name} questions. Rounds vary by drive, campus and team; verify against your drive notice.
+        </p>
         <CompanyPractice slug={c.slug} questions={c.questions} />
         <div className="mt-10 rounded-2xl border border-border bg-white p-6 shadow-soft">
           <h2 className="font-extrabold text-ink">7-day sprint</h2>
