@@ -34,7 +34,7 @@ export default function CompaniesPage() {
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Company Modes</h1>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
               Pick your target company. See its interview rounds, what it actually tests, and practise a
-              focused question bank aloud — answer first, hint second, mark it done.
+              question bank built from public sources (official prep + candidate experiences, linked per question) — answer aloud first, hint second, mark it done.
             </p>
           </div>
         </div>
