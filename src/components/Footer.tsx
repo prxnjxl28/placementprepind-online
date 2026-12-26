@@ -20,7 +20,7 @@ export function Footer() {
                   PlacementPrep <span className="italic text-brand-200">India</span>
                 </span>
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-200/60">
-                  Powered by AcePrep
+                  Free voice AI mocks
                 </span>
               </span>
             </Link>
@@ -95,7 +95,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/about/" className="text-emerald-100/70 transition-colors hover:text-white">
-                  About AcePrep &amp; Team
+                  About &amp; Team
                 </Link>
               </li>
               <li>
@@ -110,7 +110,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-semibold text-brand-200 hover:text-white hover:underline"
                 >
-                  Live AcePrep Prototype
+                  Live Full App
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </li>
@@ -131,8 +131,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-7 text-xs text-emerald-100/50 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} PlacementPrep India ({SITE_CONFIG.domain}) • Powered by{" "}
-            <strong>AcePrep</strong> B.Tech CSE Capstone Project (Arshit Anand, Pranjal Kumar, Sumit Yadav).
+            © {new Date().getFullYear()} PlacementPrep India ({SITE_CONFIG.domain}) • B.Tech CSE Capstone Project (Arshit Anand, Pranjal Kumar, Sumit Yadav).
           </p>
           <p>
             Scores are formative coaching feedback, not automated hiring decisions.
