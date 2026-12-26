@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { INTERVIEW_TRACKS } from "@/data/tracks";
 import {
-  SITE_CONFIG,
   buildPageMetadata,
   getSoftwareApplicationJsonLd,
 } from "@/lib/site";
@@ -31,8 +30,8 @@ export const metadata = buildPageMetadata({
 });
 
 const KEY_STATS = [
-  { value: "9 Tracks", label: "DSA, OS, CN, DBMS, Web, React, JS, Security & HR" },
-  { value: "Fast", label: "Low-latency AI follow-ups, no waiting between questions" },
+  { value: "1,240", label: "Sourced company questions across 31 companies hiring in India" },
+  { value: "31 + 12", label: "Company modes and role modes, Easy / Medium / Hard" },
   { value: "0–10", label: "Schema-validated rubric (Accuracy, Depth, Clarity)" },
   { value: "₹0 Free", label: "Browser-only practice with typed-answer fallback" },
 ];
@@ -74,12 +73,10 @@ export default function HomePage() {
                 Start a free mock interview
               </Link>
               <a
-                href={SITE_CONFIG.appUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/mock-interview/"
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-transparent px-6 py-3.5 text-sm font-bold text-[#faf7f1] shadow-soft transition-colors hover:bg-[#24503C] sm:text-base"
               >
-                Launch Full App
+                Open Voice Mock
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link
@@ -216,23 +213,20 @@ export default function HomePage() {
         <div className="rounded-3xl bg-[#1B4634] px-6 py-12 text-center text-white shadow-card sm:px-12 sm:py-16">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 font-mono text-xs font-semibold text-brand-200">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            121 AUTOMATED TESTS • LIVE PROTOTYPE READY
+            1,240 COMPANY QUESTIONS • 31 COMPANIES • FREE
           </span>
           <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
             Ready to Practice Your Next Placement Interview Aloud?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Start right here with our browser simulator or launch the full platform for
-            resume OCR parsing, Groq Llama 3.3 70B adaptive interviews, and saved diagnostic reports.
+            Voice mocks, 31 company modes, 12 role modes and a timed exam IDE — everything free, right here, no signup.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a
-              href={SITE_CONFIG.appUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/mock-interview/"
               className="inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-6 py-3.5 text-sm font-bold text-ink transition-colors hover:bg-brand-200"
             >
-              Launch Full App
+              Open Voice Mock
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <Link

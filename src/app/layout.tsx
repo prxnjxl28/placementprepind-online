@@ -5,6 +5,12 @@ import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 import { Navbar } from "@/components/Navbar";
+import CommandPalette, { type SearchItem } from "@/components/CommandPalette";
+import MobileNav from "@/components/MobileNav";
+import { COMPANIES } from "@/data/companies";
+import { ROLES } from "@/data/roles";
+import { INTERVIEW_TRACKS } from "@/data/tracks";
+import { PREP_GUIDES } from "@/data/guides";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import {
@@ -31,6 +37,19 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   display: "swap",
 });
+
+
+const SEARCH_ITEMS: SearchItem[] = [
+  { title: "Voice Mock Interview", sub: "Speak, get scored 0–10, free", href: "/mock-interview/", kind: "Mock" },
+  { title: "Progress Dashboard", sub: "Streak, scores, practised questions", href: "/dashboard/", kind: "Page" },
+  { title: "Company Modes", sub: "31 companies hiring in India", href: "/companies/", kind: "Page" },
+  { title: "Role Modes", sub: "12 roles, what each tests", href: "/roles/", kind: "Page" },
+  { title: "Scoring Rubric", sub: "How the 0–10 score works", href: "/rubric/", kind: "Page" },
+  ...COMPANIES.map((c) => ({ title: `${c.name} Mode`, sub: `${c.category} · ${c.roles}`, href: `/companies/${c.slug}/`, kind: "Company" })),
+  ...ROLES.map((r) => ({ title: r.name, sub: r.tagline, href: `/roles/${r.slug}/`, kind: "Role" })),
+  ...INTERVIEW_TRACKS.map((t) => ({ title: t.name, sub: t.tagline, href: `/tracks/${t.slug}/`, kind: "Track" })),
+  ...PREP_GUIDES.map((g) => ({ title: g.title, sub: "Prep guide", href: `/guides/${g.slug}/`, kind: "Guide" })),
+];
 
 const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
@@ -107,12 +126,14 @@ export default function RootLayout({
         <JsonLd data={getWebsiteJsonLd()} />
       </head>
 
-      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+      <body className="min-h-screen bg-canvas pb-24 font-sans text-ink antialiased md:pb-0">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
 
         <Navbar />
+        <CommandPalette items={SEARCH_ITEMS} />
+        <MobileNav />
 
         <main id="main-content">{children}</main>
 
