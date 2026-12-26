@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import { INTERVIEW_TRACKS } from "@/data/tracks";
 import {
-  SITE_CONFIG,
   absoluteUrl,
   buildPageMetadata,
   getBreadcrumbJsonLd,
@@ -47,13 +46,13 @@ export default function TracksIndexPage() {
       <section className="border-b border-border bg-dot-grid py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-ink-subtle">
-            <Link href="/" className="hover:text-brand-700">
+            <Link href="/" className="hover:text-brand-300">
               Home
             </Link>{" "}
             / <span className="text-ink">9 Placement Tracks</span>
           </nav>
           <div className="mt-4 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               FR1 • 9 DOMAINS × 3 DIFFICULTY LEVELS
             </span>
@@ -74,11 +73,11 @@ export default function TracksIndexPage() {
           {INTERVIEW_TRACKS.map((track) => (
             <article
               key={track.slug}
-              className="tile-lift flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft"
+              className="tile-lift flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-soft"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-800">
+                  <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-200">
                     {track.category}
                   </span>
                   <span className="font-mono text-xs text-ink-subtle">
@@ -86,7 +85,7 @@ export default function TracksIndexPage() {
                   </span>
                 </div>
                 <h2 className="mt-3 text-xl font-extrabold text-ink">
-                  <Link href={`/tracks/${track.slug}/`} className="hover:text-brand-700">
+                  <Link href={`/tracks/${track.slug}/`} className="hover:text-brand-300">
                     {track.name}
                   </Link>
                 </h2>
@@ -107,17 +106,15 @@ export default function TracksIndexPage() {
               <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
                 <Link
                   href={`/tracks/${track.slug}/`}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-300 hover:underline"
                 >
                   Open Track Guide <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href={SITE_CONFIG.appUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/mock-interview/"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted hover:text-ink"
                 >
-                  Live App <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  Voice mock <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </article>
