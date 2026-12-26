@@ -129,12 +129,10 @@ export default async function TrackDetailPage({
               Practice {track.shortName} Aloud Below
             </a>
             <a
-              href={SITE_CONFIG.appUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/mock-interview/"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4634] px-5 py-3 text-sm font-bold text-white hover:bg-[#24503C]"
             >
-              Launch Full {track.shortName} Session in the full app
+              Practise {track.shortName} in the voice mock
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
