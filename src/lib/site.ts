@@ -114,7 +114,7 @@ export function buildPageMetadata({
   const fullTitle = `${cleanTitle} | PlacementPrep India`;
 
   return {
-    title: fullTitle,
+    title: { absolute: fullTitle },
     description,
     keywords: [...SITE_CONFIG.keywords, ...keywords],
 
