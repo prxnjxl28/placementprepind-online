@@ -74,7 +74,7 @@ export default function TracksIndexPage() {
           {INTERVIEW_TRACKS.map((track) => (
             <article
               key={track.slug}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft"
+              className="tile-lift flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
