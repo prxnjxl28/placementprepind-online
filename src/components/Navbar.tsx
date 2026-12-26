@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/mock-interview/", label: "Try Simulator" },
   { href: "/tracks/", label: "9 Tracks" },
   { href: "/companies/", label: "Companies" },
+  { href: "/roles/", label: "Roles" },
   { href: "/rubric/", label: "Scoring Rubric" },
   { href: "/compare/", label: "Compare" },
   { href: "/guides/", label: "Prep Guides" },
