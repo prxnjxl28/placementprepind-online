@@ -18,7 +18,7 @@ export default function SampleScoreReport() {
       <div className="mt-6 rounded-2xl border border-neutral-200 p-5 dark:border-neutral-800">
         <div className="flex items-baseline justify-between">
           <span className="font-semibold">DSA mock · Level 2</span>
-          <span className="text-3xl font-bold text-emerald-600">8.0<span className="text-base text-neutral-400">/10</span></span>
+          <span className="text-3xl font-bold text-emerald-400">8.0<span className="text-base text-neutral-400">/10</span></span>
         </div>
         <ul className="mt-4 space-y-3">
           {ROWS.map(([label, score, note]) => (
@@ -27,8 +27,8 @@ export default function SampleScoreReport() {
                 <span className="font-medium">{label}</span>
                 <span>{score}/10</span>
               </div>
-              <div className="mt-1 h-2 rounded-full bg-neutral-100 dark:bg-neutral-800">
-                <div className="h-2 rounded-full bg-emerald-500" style={{ width: `${score * 10}%` }} />
+              <div className="mt-1 h-2 rounded-full bg-neutral-800 dark:bg-neutral-800">
+                <div className="h-2 rounded-full bg-emerald-9500" style={{ width: `${score * 10}%` }} />
               </div>
               <p className="mt-1 text-sm text-neutral-500">{note}</p>
             </li>

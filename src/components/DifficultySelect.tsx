@@ -47,7 +47,7 @@ export default function DifficultySelect({
               className={`rounded-xl px-2 py-2 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${
                 active
                   ? "bg-brand-700 text-white shadow-soft"
-                  : "border border-border bg-white hover:border-brand-700"
+                  : "border border-border bg-surface hover:border-brand-700"
               }`}
             >
               <span className="block text-sm font-bold">{d}</span>

@@ -15,13 +15,13 @@ export default function ProgressStrip() {
 
   return (
     <section aria-label="Your progress" className="mx-auto flex max-w-2xl flex-wrap justify-center gap-3 px-4 py-6 text-sm">
-      <span className="rounded-full bg-emerald-50 px-4 py-2 font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+      <span className="rounded-full bg-emerald-950 px-4 py-2 font-medium text-emerald-200 dark:bg-emerald-950 dark:text-emerald-200">
         {streak}-day streak
       </span>
-      <span className="rounded-full bg-neutral-100 px-4 py-2 dark:bg-neutral-800">
+      <span className="rounded-full bg-neutral-800 px-4 py-2 dark:bg-neutral-800">
         {attempts.length} mock{attempts.length === 1 ? "" : "s"} done
       </span>
-      <span className="rounded-full bg-neutral-100 px-4 py-2 dark:bg-neutral-800">
+      <span className="rounded-full bg-neutral-800 px-4 py-2 dark:bg-neutral-800">
         Last: {last.score.toFixed(1)}/10 ({last.track}) · Best: {best.toFixed(1)}/10
       </span>
     </section>

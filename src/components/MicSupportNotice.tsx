@@ -22,7 +22,7 @@ export default function MicSupportNotice() {
 
   if (state === "ok") return null;
   return (
-    <div role="alert" className="mx-auto my-4 max-w-xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+    <div role="alert" className="mx-auto my-4 max-w-xl rounded-xl border border-amber-800 bg-amber-950 px-4 py-3 text-sm text-amber-200 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
       {state === "no-speech-api" ? (
         <>Voice input isn&apos;t supported in this browser (Firefox included). Use Chrome/Edge for voice,
         or type your answers — scoring works the same.</>

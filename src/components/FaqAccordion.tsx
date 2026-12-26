@@ -7,7 +7,7 @@ interface FaqItem {
 
 export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
   return (
-    <div className="divide-y divide-border rounded-2xl border border-border bg-white shadow-soft">
+    <div className="divide-y divide-border rounded-2xl border border-border bg-surface shadow-soft">
       {items.map((item, idx) => (
         <details key={idx} className="group p-6" open={idx === 0}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-bold text-ink">
