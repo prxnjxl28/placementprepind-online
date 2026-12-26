@@ -75,7 +75,7 @@ export default function MockInterviewPage() {
               Want full PDF/DOCX/OCR resume parsing &amp; Groq Llama 3.3 70B scoring?
             </h2>
             <p className="mt-1 text-sm text-brand-800">
-              Launch the authenticated AcePrep prototype for multi-turn neural voice interviews,
+              Launch the authenticated full app for multi-turn neural voice interviews,
               saved session transcripts, and progress history.
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function MockInterviewPage() {
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white hover:bg-brand-800"
           >
-            Open AcePrep App
+            Open Full App
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
