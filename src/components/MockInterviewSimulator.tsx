@@ -20,6 +20,7 @@ import {
 import { INTERVIEW_TRACKS, type TrackQuestion } from "@/data/tracks";
 import { SITE_CONFIG } from "@/lib/site";
 import { trackEvent } from "@/lib/analytics";
+import { recordAttempt } from "@/lib/progress";
 
 interface EvaluationResult {
   accuracy: number;
@@ -470,7 +471,9 @@ export function MockInterviewSimulator({
     setStatusMessage(null);
     setAnswer(combined);
     setInterimText("");
-    setEvaluation(evaluateAnswer(combined, question, track.slug === "hr"));
+    const result = evaluateAnswer(combined, question, track.slug === "hr");
+    setEvaluation(result);
+    recordAttempt(track.slug, result.overall);
     setShowFollowUp(true);
 
   };
