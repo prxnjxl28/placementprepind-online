@@ -90,7 +90,7 @@ export const PREP_GUIDES: GuideData[] = [
         heading: "3. Preparing for Resume-Based Deep Dives",
         paragraphs: [
           "Anything written on your one-page resume is fair game. If you built a MERN or Next.js capstone project, expect questions such as 'Why MongoDB instead of PostgreSQL?', 'How do you handle API outages?', and 'What metric improved because of your design?'",
-          "Upload your PDF, DOCX, or scanned resume into AcePrep before practicing so the AI generates targeted follow-ups tied directly to your own tech stack and projects.",
+          "Upload your PDF, DOCX, or scanned resume into PlacementPrep before practicing so the AI generates targeted follow-ups tied directly to your own tech stack and projects.",
         ],
       },
       {
@@ -202,7 +202,7 @@ export const PREP_GUIDES: GuideData[] = [
       {
         heading: "What Is the Modality Gap?",
         paragraphs: [
-          "In our research for AcePrep, we identified three major barriers for campus candidates: the Feedback Gap, the Access Gap, and the Modality Gap. Coding platforms train silent typing against hidden test suites, yet live hiring screens evaluate spoken reasoning, trade-off justification, and composure under follow-up probing.",
+          "In our research for PlacementPrep, we identified three major barriers for campus candidates: the Feedback Gap, the Access Gap, and the Modality Gap. Coding platforms train silent typing against hidden test suites, yet live hiring screens evaluate spoken reasoning, trade-off justification, and composure under follow-up probing.",
         ],
       },
       {
@@ -262,7 +262,7 @@ export const PREP_GUIDES: GuideData[] = [
       {
         heading: "Turn Your Resume Into a Custom Mock Interview",
         paragraphs: [
-          "AcePrep's resume ingestion pipeline parses PDF, DOCX, and scanned image resumes (via pdf-parse, mammoth, and Tesseract.js in server memory — never written to disk), confirms your extracted skills with you, and weaves project-specific follow-ups straight into your spoken mock interview.",
+          "PlacementPrep's resume ingestion pipeline parses PDF, DOCX, and scanned image resumes (via pdf-parse, mammoth, and Tesseract.js in server memory — never written to disk), confirms your extracted skills with you, and weaves project-specific follow-ups straight into your spoken mock interview.",
         ],
       },
     ],
@@ -278,7 +278,7 @@ export const PREP_GUIDES: GuideData[] = [
     keywords: [
       "AI mock interview vs peer mock",
       "best free mock interview platform India",
-      "AcePrep vs Pramp vs LeetCode",
+      "PlacementPrep vs Pramp vs LeetCode",
       "spoken interview practice online",
     ],
     category: "Interview Strategy",
@@ -303,7 +303,7 @@ export const PREP_GUIDES: GuideData[] = [
         heading: "Where Autonomous Voice AI Mocks Shine",
         paragraphs: [
           "General-purpose chat assistants can hold a conversation, but they lack a fixed scoring rubric, structured JSON diagnostics, resume parsing, and session transcripts unless you engineer all that scaffolding yourself.",
-          "PlacementPrep India (powered by AcePrep) brings those pieces together specifically for Indian campus placements: 9 CS and HR tracks, continuous browser speech recognition with typed-answer accessibility fallback, adaptive follow-ups, and a transparent 0–10 rubric you can track across sessions.",
+          "PlacementPrep India brings those pieces together specifically for Indian campus placements: 9 CS and HR tracks, continuous browser speech recognition with typed-answer accessibility fallback, adaptive follow-ups, and a transparent 0–10 rubric you can track across sessions.",
         ],
       },
     ],

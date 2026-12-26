@@ -6,7 +6,7 @@ export const COMPARISON_ROWS = [
     expert: "Yes (human)",
     consumerAi: "Varies by product",
     generalAi: "Yes, unstructured",
-    aceprep: "Yes, structured voice + captions",
+    placementprep: "Yes, structured voice + captions",
   },
   {
     dimension: "Adaptive follow-up questions",
@@ -15,7 +15,7 @@ export const COMPARISON_ROWS = [
     expert: "Yes (human)",
     consumerAi: "Often",
     generalAi: "Yes",
-    aceprep: "Yes, with topic & difficulty control",
+    placementprep: "Yes, with topic & difficulty control",
   },
   {
     dimension: "Fixed scoring rubric",
@@ -24,7 +24,7 @@ export const COMPARISON_ROWS = [
     expert: "Yes (human)",
     consumerAi: "Varies",
     generalAi: "No",
-    aceprep: "Yes, schema-validated 0–10 scores",
+    placementprep: "Yes, schema-validated 0–10 scores",
   },
   {
     dimension: "Resume-aware questions",
@@ -33,7 +33,7 @@ export const COMPARISON_ROWS = [
     expert: "Manual",
     consumerAi: "Often",
     generalAi: "Manual paste",
-    aceprep: "PDF, DOCX & OCR image parsing",
+    placementprep: "PDF, DOCX & OCR image parsing",
   },
   {
     dimension: "Technical domain tracks",
@@ -42,7 +42,7 @@ export const COMPARISON_ROWS = [
     expert: "Yes",
     consumerAi: "Limited",
     generalAi: "On request",
-    aceprep: "9 built-in CS & HR tracks",
+    placementprep: "9 built-in CS & HR tracks",
   },
   {
     dimension: "Integrity / focus logging",
@@ -51,7 +51,7 @@ export const COMPARISON_ROWS = [
     expert: "No",
     consumerAi: "Rare",
     generalAi: "No",
-    aceprep: "Tab-switch, blur & paste summary",
+    placementprep: "Tab-switch, blur & paste summary",
   },
   {
     dimension: "Cost per session",
@@ -60,7 +60,7 @@ export const COMPARISON_ROWS = [
     expert: "High ($$–$$$)",
     consumerAi: "Subscription",
     generalAi: "Subscription",
-    aceprep: "Free for students (<$0.011 measured compute)",
+    placementprep: "Free for students (<$0.011 measured compute)",
   },
   {
     dimension: "Availability",
@@ -69,7 +69,7 @@ export const COMPARISON_ROWS = [
     expert: "Booked",
     consumerAi: "24/7",
     generalAi: "24/7",
-    aceprep: "24/7 zero-install browser",
+    placementprep: "24/7 zero-install browser",
   },
   {
     dimension: "Text-only accessibility mode",
@@ -78,7 +78,7 @@ export const COMPARISON_ROWS = [
     expert: "No",
     consumerAi: "Varies",
     generalAi: "Yes",
-    aceprep: "Yes (WCAG 2.1 AA target)",
+    placementprep: "Yes (WCAG 2.1 AA target)",
   },
 ] as const;
 
@@ -131,7 +131,7 @@ export const TECH_STACK = [
     why: "Pre-renders semantic HTML, per-page metadata, sitemap.xml, and JSON-LD structured data for full Googlebot crawlability and high Core Web Vitals — solving the SPA SEO trade-off noted in Milestone-1.",
   },
   {
-    layer: "Live Interview App (aceprep-eight.vercel.app)",
+    layer: "Live Interview App",
     choice: "React 19 + Vite SPA",
     why: "Fast builds and reactive single-page architecture tailored to continuous live voice capture, audio playback, and interactive diagnostic reports.",
   },
@@ -166,27 +166,27 @@ export const DATA_FLOW_TABLE = [
   {
     data: "Microphone audio",
     whereItGoes: "Captured in browser; Web Speech API may send audio to the browser vendor's speech service",
-    storedByAcePrep: "No — zero audio is ever stored by AcePrep",
+    storedByUs: "No — zero audio is ever stored by PlacementPrep",
   },
   {
     data: "Transcript text",
     whereItGoes: "Sent to backend, then to LLM provider (Groq) for rubric scoring and follow-up generation",
-    storedByAcePrep: "Yes, inside the signed-in user's account; deletable anytime on user request",
+    storedByUs: "Yes, inside the signed-in user's account; deletable anytime on user request",
   },
   {
     data: "Resume files",
     whereItGoes: "Parsed in backend server memory; extracted text sent to LLM to generate project-specific questions",
-    storedByAcePrep: "Raw file is never written to disk; extracted text (max 20,000 chars) & skills profile stored in user account",
+    storedByUs: "Raw file is never written to disk; extracted text (max 20,000 chars) & skills profile stored in user account",
   },
   {
     data: "Webcam preview",
     whereItGoes: "Rendered strictly locally inside the user's browser",
-    storedByAcePrep: "No — never recorded or transmitted over the network",
+    storedByUs: "No — never recorded or transmitted over the network",
   },
   {
     data: "Focus & integrity events",
     whereItGoes: "Tab switch, window blur, and paste timestamps sent to backend",
-    storedByAcePrep: "Yes, stored as informational (non-punitive) session metadata",
+    storedByUs: "Yes, stored as informational (non-punitive) session metadata",
   },
 ] as const;
 
@@ -247,24 +247,24 @@ export const ROADMAP_MILESTONES = [
 
 export const HOME_FAQS = [
   {
-    question: "What is PlacementPrep India and how is it related to AcePrep?",
+    question: "What is PlacementPrep India?",
     answer:
-      "PlacementPrep India (placementprepind.online) is the public placement-preparation hub and SEO portal powered by AcePrep — an autonomous voice-based AI mock interview and rubric-driven assessment platform developed as a B.Tech CSE final-year capstone project for Indian campus placements.",
+      "PlacementPrep India (placementprepind.online) is the public placement-preparation hub and SEO portal — an autonomous voice-based AI mock interview and rubric-driven assessment platform developed as a B.Tech CSE final-year capstone project for Indian campus placements.",
   },
   {
-    question: "Is PlacementPrep India / AcePrep free for Indian college students?",
+    question: "Is PlacementPrep India free for Indian college students?",
     answer:
-      "Yes. AcePrep is engineered to run directly in your browser at near-zero compute cost (~US$0.007–$0.011 measured per 5-question interview in prototype logs), replacing paid expert mock sessions with free, 24/7 spoken practice.",
+      "Yes. PlacementPrep is engineered to run directly in your browser at near-zero compute cost (~US$0.007–$0.011 measured per 5-question interview in prototype logs), replacing paid expert mock sessions with free, 24/7 spoken practice.",
   },
   {
     question: "Can I practice mock interviews without a microphone or on a mobile browser?",
     answer:
-      "Yes. Both the interactive simulator here and the full AcePrep platform support continuous browser speech recognition (Chrome & Safari on desktop/mobile) plus a full keyboard-only typed-answer mode targeting WCAG 2.1 Level AA accessibility.",
+      "Yes. Both the interactive simulator here and the full platform support continuous browser speech recognition (Chrome & Safari on desktop/mobile) plus a full keyboard-only typed-answer mode targeting WCAG 2.1 Level AA accessibility.",
   },
   {
     question: "How does resume-aware mock interviewing work, and is my resume stored safely?",
     answer:
-      "AcePrep parses PDF, DOCX, and scanned image resumes directly in server memory without ever writing your raw file to disk. Extracted skills are shown to you for confirmation before generating project-specific follow-up questions, aligned with India's DPDP Act 2023 principles.",
+      "PlacementPrep parses PDF, DOCX, and scanned image resumes directly in server memory without ever writing your raw file to disk. Extracted skills are shown to you for confirmation before generating project-specific follow-up questions, aligned with India's DPDP Act 2023 principles.",
   },
   {
     question: "How does the 0–10 scoring rubric evaluate my answers?",
@@ -272,8 +272,8 @@ export const HOME_FAQS = [
       "Every answer receives schema-validated sub-scores from 0 to 10 across Technical Accuracy (or STAR Structure for HR), Depth & Trade-Off Reasoning, and Communication Structure — along with strengths, weaknesses, suggested practice topics, and a full transcript.",
   },
   {
-    question: "Does AcePrep record my microphone audio or webcam video?",
+    question: "Does PlacementPrep record my microphone audio or webcam video?",
     answer:
-      "No. Microphone audio is processed for live transcription and never stored by AcePrep. The optional webcam preview runs strictly locally in your browser and is never recorded or transmitted.",
+      "No. Microphone audio is processed for live transcription and never stored by PlacementPrep. The optional webcam preview runs strictly locally in your browser and is never recorded or transmitted.",
   },
 ] as const;

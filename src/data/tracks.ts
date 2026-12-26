@@ -98,7 +98,7 @@ export const INTERVIEW_TRACKS: TrackData[] = [
       },
       {
         question: "How does PlacementPrep India score my DSA answers?",
-        answer: "Powered by AcePrep's transparent 0–10 rubric, every DSA response is graded on Technical Accuracy, Depth & Trade-Off Reasoning (complexity & edge cases), and Communication Structure.",
+        answer: "PlacementPrep's transparent 0–10 rubric, every DSA response is graded on Technical Accuracy, Depth & Trade-Off Reasoning (complexity & edge cases), and Communication Structure.",
       },
     ],
     relatedSlugs: ["os", "dbms", "javascript"],
@@ -171,7 +171,7 @@ export const INTERVIEW_TRACKS: TrackData[] = [
       },
       {
         question: "Does the AI ask OS follow-up questions based on my answer?",
-        answer: "Yes. AcePrep adapts follow-ups directly to what you say — for example, probing TLB overhead or fault isolation if you explain process vs thread switching.",
+        answer: "Yes. PlacementPrep adapts follow-ups directly to what you say — for example, probing TLB overhead or fault isolation if you explain process vs thread switching.",
       },
     ],
     relatedSlugs: ["networks", "dbms", "dsa"],
@@ -281,7 +281,7 @@ export const INTERVIEW_TRACKS: TrackData[] = [
       {
         id: "dbms-3",
         difficulty: "Intermediate",
-        question: "Why might an interview platform like AcePrep choose MongoDB over PostgreSQL, and what trade-offs does that introduce?",
+        question: "Why might an interview platform like PlacementPrep choose MongoDB over PostgreSQL, and what trade-offs does that introduce?",
         adaptiveFollowUp: "How do you mitigate weaker relational integrity in MongoDB when storing nested interview transcripts and rubric scores?",
         rubricFocus: ["Connects nested document model (questions, answers, scores, events) to MongoDB", "Acknowledges weaker relational joins and multi-document transaction overhead", "Proposes strict Mongoose schema validation and application-level invariants"],
         keyConcepts: ["Document Model", "Nested Data", "Relational Integrity", "Schema Validation", "PostgreSQL Trade-off"],
@@ -552,7 +552,7 @@ export const INTERVIEW_TRACKS: TrackData[] = [
       "campus placement HR round preparation",
     ],
     campusRelevance:
-      "Many strong coders get rejected in the final HR or hiring-manager round because their answers ramble, take credit vaguely ('we did'), or lack measurable impact. AcePrep replaces the technical dimension with STAR structure scoring specifically for HR rounds.",
+      "Many strong coders get rejected in the final HR or hiring-manager round because their answers ramble, take credit vaguely ('we did'), or lack measurable impact. PlacementPrep replaces the technical dimension with STAR structure scoring specifically for HR rounds.",
     targetCompanies: ["Amazon (Leadership Principles)", "Microsoft", "TCS", "Infosys", "Wipro", "Deloitte", "All Campus Drives"],
     difficultyBreakdown: {
       beginner: ["Tell Me About Yourself (60–90s Pitch)", "Strengths, Weaknesses & Self-Awareness", "Why This Company / Role?", "Walkthrough of Your Best Project"],
@@ -591,7 +591,7 @@ export const INTERVIEW_TRACKS: TrackData[] = [
     faqs: [
       {
         question: "How is the HR track scored differently from technical tracks?",
-        answer: "As defined in AcePrep's Section 7.3 rubric, HR answers are scored from 0–10 on STAR Structure (replacing Technical Accuracy), Depth & Reflection, and Communication Clarity.",
+        answer: "As defined in PlacementPrep's Section 7.3 rubric, HR answers are scored from 0–10 on STAR Structure (replacing Technical Accuracy), Depth & Reflection, and Communication Clarity.",
       },
       {
         question: "How long should a spoken STAR answer be?",
