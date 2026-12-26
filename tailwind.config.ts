@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 const config: Config = {
@@ -10,39 +9,47 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#FAF9F6",
+        // Warm ivory canvas, near-black green-tinted ink,
+        // deep emerald brand, brass (saffron) accent, hairline warm borders.
+        canvas: "#FAF7F1",
         surface: "#FFFFFF",
         ink: {
-          DEFAULT: "#0F172A",
-          muted: "#475569",
-          subtle: "#64748B",
+          DEFAULT: "#161A17",
+          muted: "#4E5851",
+          subtle: "#75807A",
         },
         brand: {
-          50: "#ECFDF5",
-          100: "#D1FAE5",
-          200: "#A7F3D0",
-          500: "#10B981",
-          600: "#059669",
-          700: "#0D7A5F",
-          800: "#065F46",
-          900: "#064E3B",
+          50: "#EEF6F1",
+          100: "#DCEEE3",
+          200: "#B9DCC9",
+          500: "#159A73",
+          600: "#0E8563",
+          700: "#0B6B4F",
+          800: "#084C38",
+          900: "#063626",
         },
         saffron: {
-          50: "#FFFBEB",
-          100: "#FEF3C7",
-          500: "#F59E0B",
-          600: "#D97706",
-          700: "#B45309",
+          50: "#FBF6EC",
+          100: "#F3E8D2",
+          500: "#B98A44",
+          600: "#A2763A",
+          700: "#85602E",
         },
-        border: "#E6E4DD",
+        border: "#E7E0D2",
       },
       fontFamily: {
         sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
         mono: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
       },
+      borderRadius: {
+        xl: "1rem",
+        "2xl": "1.375rem",
+        "3xl": "1.875rem",
+      },
       boxShadow: {
-        soft: "0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08)",
-        card: "0 1px 3px rgba(15, 23, 42, 0.05), 0 12px 32px -16px rgba(15, 23, 42, 0.09)",
+        soft: "0 1px 2px rgba(22, 26, 23, 0.03), 0 16px 36px -20px rgba(22, 26, 23, 0.14)",
+        card: "0 1px 3px rgba(22, 26, 23, 0.04), 0 28px 56px -28px rgba(8, 76, 56, 0.2)",
       },
     },
   },
