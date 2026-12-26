@@ -3,6 +3,10 @@
 // basis "reported" = paraphrased from public candidate interview experiences / prep sites.
 // Practice variants based on reported patterns, NOT actual/leaked company questions.
 // Patterns vary by drive, campus, team and year — verify against your drive notice.
+import { EXTRA as IT_EXTRA } from "./questions/it-services";
+import { EXTRA as PRODUCT_EXTRA } from "./questions/product-saas";
+import { EXTRA as FINTECH_EXTRA } from "./questions/fintech";
+import { EXTRA as CONSULTING_EXTRA } from "./questions/consulting-banks";
 export type CompanyCategory = "IT Services" | "Product & SaaS" | "Fintech & E-commerce" | "Consulting & Banks";
 export interface CompanyQuestion { q: string; topic: string; level: "Easy"|"Medium"|"Hard"; hint: string; source: string; basis: "official"|"reported"; }
 export interface CompanyMode { slug: string; name: string; category: CompanyCategory; roles: string; focus: string[]; rounds: string[]; questions: CompanyQuestion[]; tip: string; }
@@ -228,4 +232,8 @@ Q("Rapid SQL: joins/group-by/nth-highest; trader largest vs average trade.","SQL
 Q("Justify MongoDB vs SQL in project; polymorphism in schema design?","DB choice","Access patterns decide.",BI+"morgan-stanley/"),
 Q("One month left: ship late or buggy? Answer via core values, non-negotiable value.","HR values","Integrity/quality trade-off.","https://www.morganstanley.com/people-opportunities/students-graduates/resources/interview-preparation.html","official")]}
 ];
+for (const c of COMPANIES) {
+  const extra = IT_EXTRA[c.slug] ?? PRODUCT_EXTRA[c.slug] ?? FINTECH_EXTRA[c.slug] ?? CONSULTING_EXTRA[c.slug] ?? [];
+  c.questions.push(...extra);
+}
 export const COMPANY_CATEGORIES = ["All","IT Services","Product & SaaS","Fintech & E-commerce","Consulting & Banks"] as const;
