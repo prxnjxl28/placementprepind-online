@@ -2,7 +2,7 @@
   "name": "placementprepind-online",
   "version": "1.0.0",
   "private": true,
-  "description": "PlacementPrep India (powered by AcePrep) — SEO-optimized Next.js static site for voice-based AI mock interviews and Indian campus placement preparation.",
+  "description": "PlacementPrep India — SEO-optimized Next.js static site for voice-based AI mock interviews and Indian campus placement preparation.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

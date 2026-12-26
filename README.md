@@ -1,18 +1,17 @@
 # PlacementPrep India (`placementprepind.online`)
 
-**Public, search-discoverable portal for AcePrep, the B.Tech CSE Final Year Capstone Project at Bennett University (batch 2023–2027).**
+**Public, search-discoverable portal for PlacementPrep, the B.Tech CSE Final Year Capstone Project at Bennett University (batch 2023–2027).**
 
 - **Portal (this repo):** https://placementprepind.online
-- **AcePrep live prototype:** https://aceprep-eight.vercel.app
-- **AcePrep source repository:** https://github.com/Arshit010/AcePrep
+- **Live full app:** https://aceprep-eight.vercel.app
 
 ## About the capstone
 
-**AcePrep: An Autonomous Voice-Based AI Mock Interview and Assessment Platform** conducts a spoken technical or behavioural interview, adapts follow-up questions to the candidate's answers and resume, scores each answer against a fixed 0–10 rubric (technical accuracy, depth and trade-offs, communication structure), and returns a diagnostic report with the transcript.
+**PlacementPrep: An Autonomous Voice-Based AI Mock Interview and Assessment Platform** conducts a spoken technical or behavioural interview, adapts follow-up questions to the candidate's answers and resume, scores each answer against a fixed 0–10 rubric (technical accuracy, depth and trade-offs, communication structure), and returns a diagnostic report with the transcript.
 
 It targets three gaps in interview practice: inconsistent peer feedback, the cost of expert mock interviews, and coding platforms that never test explaining answers aloud. It is built for Indian campus-placement preparation, is free to use, and supports a typed-answer fallback for accessibility. It supports SDG 4 (Target 4.4), SDG 8 (Target 8.6) and SDG 10 (Target 10.2).
 
-| Layer | AcePrep app (separate repo) |
+| Layer | PlacementPrep app (separate repo) |
 |---|---|
 | Frontend | React 19 + Vite (client-rendered SPA) |
 | Backend | Node.js + Express 5, MongoDB (Mongoose) |
@@ -21,14 +20,14 @@ It targets three gaps in interview practice: inconsistent peer feedback, the cos
 
 ## What this repo is
 
-The AcePrep app is an authenticated, client-rendered SPA, so search engines can't crawl it well. This repo is the **public front door**: a Next.js 15 static site (`output: "export"`) that pre-renders 22+ HTML pages and links visitors into the app.
+The PlacementPrep app is an authenticated, client-rendered SPA, so search engines can't crawl it well. This repo is the **public front door**: a Next.js 15 static site (`output: "export"`) that pre-renders 22+ HTML pages and links visitors into the app.
 
 ### Features
 
 - Unique per-page `<title>`, meta description, canonical URL (`https://placementprepind.online/...`), Open Graph and Twitter Card tags
 - JSON-LD structured data: `EducationalOrganization`, `WebSite`, `SoftwareApplication`, `LearningResource`, `Article`, `ItemList`, `BreadcrumbList`, `FAQPage`
 - Automatic `sitemap.xml` and `robots.txt`
-- 9 SEO landing pages, one per AcePrep track: `/tracks/dsa/`, `/os/`, `/networks/`, `/dbms/`, `/web-dev/`, `/react/`, `/javascript/`, `/cybersecurity/`, `/hr/`
+- 9 SEO landing pages, one per PlacementPrep track: `/tracks/dsa/`, `/os/`, `/networks/`, `/dbms/`, `/web-dev/`, `/react/`, `/javascript/`, `/cybersecurity/`, `/hr/`
 - 5 long-form Indian campus placement guides (`/guides/...`)
 - Zero-install **browser mock interview simulator** (`/mock-interview/`) using the Web Speech API (`en-IN`), `SpeechSynthesis`, a typed-answer fallback (WCAG 2.1 AA target) and an instant 0–10 rubric preview
 - Apache `.htaccess` (HTTPS redirect, non-www canonical, GZIP, cache headers) for cPanel hosting
