@@ -1,7 +1,7 @@
 
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 import { Navbar } from "@/components/Navbar";
@@ -19,6 +19,13 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+  axes: ["opsz", "SOFT", "WONK"],
+});
+
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
@@ -29,7 +36,7 @@ const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export const viewport: Viewport = {
-  themeColor: "#0D7A5F",
+  themeColor: "#084C38",
   width: "device-width",
   initialScale: 1,
 };
@@ -92,7 +99,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${jakarta.variable} ${jetbrains.variable}`}
+      className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable}`}
     >
       <head>
         

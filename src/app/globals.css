@@ -5,15 +5,46 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #faf9f6;
-    color: #0f172a;
+    background-color: #faf7f1;
+    color: #161a17;
   }
 
   body {
-    background-color: #faf9f6;
-    color: #0f172a;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: #faf7f1;
+    /* Whisper-quiet ambience: emerald wash top-left, brass warmth top-right.
+       Fixed so it feels like light in a room, not a moving gradient. */
+    background-image:
+      radial-gradient(56rem 32rem at 8% -10%, rgba(11, 107, 79, 0.07), transparent 62%),
+      radial-gradient(48rem 28rem at 96% -12%, rgba(185, 138, 68, 0.08), transparent 60%);
+    background-attachment: fixed;
+    color: #161a17;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Editorial display type: serif headlines, calm sans body.
+     Weight is pulled down from extrabold — confidence whispers. */
+  main h1,
+  main h2 {
+    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+    font-weight: 560;
+    letter-spacing: -0.018em;
+    line-height: 1.08;
+    font-optical-sizing: auto;
+  }
+
+  main h1 {
+    letter-spacing: -0.022em;
+  }
+
+  main h3 {
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: #0b6b4f;
+    color: #faf7f1;
   }
 
   /* WCAG 2.1 Level AA visible keyboard focus */
@@ -23,15 +54,75 @@
   select:focus-visible,
   textarea:focus-visible,
   summary:focus-visible {
-    outline: 3px solid #0d7a5f;
-    outline-offset: 2px;
+    outline: 2px solid #0b6b4f;
+    outline-offset: 3px;
     border-radius: 6px;
+  }
+
+  /* Thin, unobtrusive scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #faf7f1;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d8d0bf;
+    border: 3px solid #faf7f1;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b9dcc9;
   }
 }
 
+@layer components {
+  /* Cards that are links lift gently — one motion language site-wide */
+  a.shadow-soft,
+  a.shadow-card {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease;
+  }
+  a.shadow-soft:hover,
+  a.shadow-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 1px 2px rgba(22, 26, 23, 0.04),
+      0 20px 40px -18px rgba(8, 76, 56, 0.22);
+  }
+
+  /* Primary actions: deep emerald with a soft inner light */
+  a.bg-brand-700,
+  button.bg-brand-700 {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 10px 24px -12px rgba(8, 76, 56, 0.55);
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  a.bg-brand-700:hover,
+  button.bg-brand-700:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 16px 32px -14px rgba(8, 76, 56, 0.6);
+  }
+  a.bg-brand-700:active,
+  button.bg-brand-700:active {
+    transform: translateY(0);
+  }
+}
+
+/* Hero dot grid, finer and fading out at the edges */
 .bg-dot-grid {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(8, 76, 56, 0.09) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(75% 90% at 50% 0%, black 55%, transparent 100%);
+  mask-image: radial-gradient(75% 90% at 50% 0%, black 55%, transparent 100%);
 }
 
 .skip-link {
@@ -39,7 +130,7 @@
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: #0d7a5f;
+  background: #0b6b4f;
   color: #ffffff;
   padding: 0.75rem 1.25rem;
   font-weight: 600;
@@ -48,4 +139,22 @@
 
 .skip-link:focus {
   left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  a.shadow-soft,
+  a.shadow-card,
+  a.bg-brand-700,
+  button.bg-brand-700 {
+    transition: none;
+  }
+  a.shadow-soft:hover,
+  a.shadow-card:hover,
+  a.bg-brand-700:hover,
+  button.bg-brand-700:hover {
+    transform: none;
+  }
 }
