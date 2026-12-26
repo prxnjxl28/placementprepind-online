@@ -15,8 +15,8 @@ const config: Config = {
         surface: "#FFFFFF",
         ink: {
           DEFAULT: "#161A17",
-          muted: "#4E5851",
-          subtle: "#75807A",
+          muted: "#3E4942",
+          subtle: "#57635B",
         },
         brand: {
           50: "#EEF6F1",
@@ -35,7 +35,7 @@ const config: Config = {
           600: "#A2763A",
           700: "#85602E",
         },
-        border: "#E7E0D2",
+        border: "#D9CFBB",
       },
       fontFamily: {
         sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
