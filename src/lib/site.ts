@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 
 export const SITE_CONFIG = {
   name: "PlacementPrep India",
-  poweredBy: "AcePrep",
-  fullBrand: "PlacementPrep India — Powered by AcePrep",
+  fullBrand: "PlacementPrep India",
   tagline:
     "Free Autonomous Voice-Based AI Mock Interviews for Indian Campus Placements",
 
@@ -20,20 +19,19 @@ export const SITE_CONFIG = {
 
   // Connected AI interviewing application
   appUrl: "https://aceprep-eight.vercel.app",
-  appRepoUrl: "https://github.com/Arshit010/AcePrep",
 
   locale: "en_IN",
   language: "en-IN",
 
   description:
-    "Practice spoken technical and HR mock interviews free on PlacementPrep India, powered by AcePrep. Adaptive resume-aware AI follow-ups, 9 CS & HR tracks, and a transparent 0–10 scoring rubric built for Indian campus placements.",
+    "Practice spoken technical and HR mock interviews free on PlacementPrep India. Adaptive resume-aware AI follow-ups, 9 CS & HR tracks, and a transparent 0–10 scoring rubric built for Indian campus placements.",
 
   keywords: [
     "placement preparation India",
     "AI mock interview India",
     "campus placement mock interview",
     "voice AI mock interview free",
-    "AcePrep mock interview",
+    "PlacementPrep mock interview",
     "technical interview practice India",
     "DSA mock interview",
     "HR STAR method interview practice",
@@ -135,7 +133,7 @@ export function buildPageMetadata({
           url: `${SITE_CONFIG.url}/og-image.svg`,
           width: 1200,
           height: 630,
-          alt: `${SITE_CONFIG.name} — Voice-Based AI Mock Interview Platform powered by AcePrep`,
+          alt: `${SITE_CONFIG.name} — Voice-Based AI Mock Interview Platform`,
         },
       ],
     },
@@ -176,15 +174,11 @@ export function getSiteJsonLd() {
         name: "PlacementPrep India",
         url: siteUrl,
         description:
-          "PlacementPrep India and AcePrep are connected projects focused on AI-powered mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements.",
+          "PlacementPrep India is a project focused on AI-powered mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements.",
         brand: [
           {
             "@type": "Brand",
             name: "PlacementPrep India",
-          },
-          {
-            "@type": "Brand",
-            name: "AcePrep",
           },
         ],
         areaServed: {
@@ -221,15 +215,11 @@ export function getOrganizationJsonLd() {
     name: "PlacementPrep India",
     url: siteUrl,
     description:
-      "PlacementPrep India and AcePrep are connected projects focused on AI-powered mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements.",
+      "PlacementPrep India is a project focused on AI-powered mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements.",
     brand: [
       {
         "@type": "Brand",
         name: "PlacementPrep India",
-      },
-      {
-        "@type": "Brand",
-        name: "AcePrep",
       },
     ],
     areaServed: {
@@ -264,7 +254,7 @@ export function getSoftwareApplicationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "PlacementPrep India (Powered by AcePrep)",
+    name: "PlacementPrep India",
     applicationCategory: "EducationalApplication",
     operatingSystem:
       "Web Browser (Chrome, Safari, Android, iOS, Desktop)",
