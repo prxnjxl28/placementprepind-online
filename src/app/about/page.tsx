@@ -13,12 +13,12 @@ import {
 import { JsonLd } from "@/components/JsonLd";
 
 export const metadata = buildPageMetadata({
-  title: "About PlacementPrep India & AcePrep Architecture",
+  title: "About PlacementPrep India Architecture",
   description:
-    "Meet the B.Tech CSE capstone team behind PlacementPrep India and AcePrep. Explore the 3-tier voice AI architecture, Groq & ElevenLabs benchmarks, UN SDG alignment, and Milestones 1–4 roadmap.",
+    "Meet the B.Tech CSE capstone team behind PlacementPrep India. Explore the 3-tier voice AI architecture, Groq & ElevenLabs benchmarks, UN SDG alignment, and Milestones 1–4 roadmap.",
   path: "/about/",
   keywords: [
-    "AcePrep B.Tech capstone project",
+    "PlacementPrep B.Tech capstone project",
     "voice AI mock interview architecture",
     "Groq Llama 3.3 mock interview",
   ],
@@ -30,7 +30,7 @@ export default function AboutPage() {
       <JsonLd
         data={getBreadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "About AcePrep", path: "/about/" },
+          { name: "About PlacementPrep India", path: "/about/" },
         ])}
       />
 
@@ -47,10 +47,10 @@ export default function AboutPage() {
             B.TECH CSE FINAL YEAR CAPSTONE PROJECT
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
-            About PlacementPrep India (Powered by AcePrep)
+            About PlacementPrep India
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
-            PlacementPrep India is the public search-optimized platform for <strong>AcePrep</strong>:
+            PlacementPrep India is the public search-optimized platform:
             an autonomous voice-based AI mock interview and diagnostic assessment platform designed to
             make realistic spoken technical and HR practice free, transparent, and accessible across
             Indian campuses.
@@ -62,7 +62,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-800"
             >
-              Live AcePrep Prototype <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              Live Full App <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href={SITE_CONFIG.repoUrl}
