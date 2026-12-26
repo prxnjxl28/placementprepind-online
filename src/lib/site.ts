@@ -17,8 +17,8 @@ export const SITE_CONFIG = {
   // Main SEO website
   repoUrl: "https://github.com/prxnjxl28/placementprepind-online",
 
-  // Connected AI interviewing application
-  appUrl: "https://aceprep-eight.vercel.app",
+  // The voice mock lives on this site — one product, one domain.
+  appUrl: "/mock-interview/",
 
   locale: "en_IN",
   language: "en-IN",
@@ -259,7 +259,7 @@ export function getSoftwareApplicationJsonLd() {
     operatingSystem:
       "Web Browser (Chrome, Safari, Android, iOS, Desktop)",
     url: SITE_CONFIG.url,
-    installUrl: SITE_CONFIG.appUrl,
+    installUrl: `${SITE_CONFIG.url}/mock-interview/`,
     offers: {
       "@type": "Offer",
       price: "0",
