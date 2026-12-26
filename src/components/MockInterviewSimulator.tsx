@@ -18,7 +18,6 @@ import {
   FileText,
 } from "lucide-react";
 import { INTERVIEW_TRACKS, type TrackQuestion } from "@/data/tracks";
-import { SITE_CONFIG } from "@/lib/site";
 import { trackEvent } from "@/lib/analytics";
 import DifficultySelect, { toDifficulty, type Difficulty } from "@/components/DifficultySelect";
 import { recordAttempt } from "@/lib/progress";
@@ -794,7 +793,7 @@ export function MockInterviewSimulator({
 
               <p className="text-xs text-ink-subtle">
                 Formative coaching estimate ({evaluation.wordCount} words).
-                Launch Full App for full Groq Llama 3.3 70B evaluation.
+                Open Voice Mock for full Groq Llama 3.3 70B evaluation.
               </p>
             </div>
 
@@ -900,12 +899,10 @@ export function MockInterviewSimulator({
             </Link>
 
             <a
-              href={SITE_CONFIG.appUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/mock-interview/"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4634] px-4 py-2 text-xs font-bold text-white hover:bg-[#24503C]"
             >
-              Run Full 5-Question AI Interview in the full app
+              Run a full voice mock
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>

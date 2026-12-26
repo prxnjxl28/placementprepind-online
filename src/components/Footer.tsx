@@ -105,12 +105,10 @@ export function Footer() {
               </li>
               <li className="pt-1">
                 <a
-                  href={SITE_CONFIG.appUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/mock-interview/"
                   className="inline-flex items-center gap-1 font-semibold text-brand-200 hover:text-white hover:underline"
                 >
-                  Live Full App
+                  Voice Mock
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </li>

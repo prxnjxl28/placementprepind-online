@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, Mic, ArrowUpRight } from "lucide-react";
-import { SITE_CONFIG } from "@/lib/site";
+import { Menu, X, Mic, ArrowUpRight, Search } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/mock-interview/", label: "Try Simulator" },
@@ -14,7 +13,7 @@ const NAV_LINKS = [
   { href: "/rubric/", label: "Scoring Rubric" },
   { href: "/compare/", label: "Compare" },
   { href: "/guides/", label: "Prep Guides" },
-  { href: "/about/", label: "About" },
+  { href: "/dashboard/", label: "Progress" },
 ];
 
 export function Navbar() {
@@ -64,13 +63,16 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
+          <button type="button" onClick={() => window.dispatchEvent(new Event("pp:search"))}
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-ink-muted hover:text-ink" aria-label="Search (Ctrl K)">
+            <Search className="h-4 w-4" aria-hidden="true" /> Search
+            <kbd className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[10px] ring-1 ring-border">Ctrl K</kbd>
+          </button>
           <a
-            href={SITE_CONFIG.appUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/mock-interview/"
             className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800"
           >
-            Launch Full App
+            Open Voice Mock
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
@@ -105,12 +107,10 @@ export function Navbar() {
               </Link>
             ))}
             <a
-              href={SITE_CONFIG.appUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/mock-interview/"
               className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white"
             >
-              Launch Full App
+              Open Voice Mock
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>

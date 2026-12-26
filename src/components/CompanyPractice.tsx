@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { CompanyQuestion } from "@/data/companies";
-import SolveWorkspace from "@/components/SolveWorkspace";
+import Link from "next/link";
 import DifficultySelect, { type Difficulty } from "@/components/DifficultySelect";
 
 export default function CompanyPractice({ slug, questions }: { slug: string; questions: CompanyQuestion[] }) {
   const [open, setOpen] = useState<number | null>(null);
-  const [solving, setSolving] = useState<string | null>(null);
   const [done, setDone] = useState<string[]>([]);
   const [difficulty, setDifficulty] = useState<Difficulty>("All");
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function CompanyPractice({ slug, questions }: { slug: string; que
     <div>
       <DifficultySelect value={difficulty} onChange={(d) => { setDifficulty(d); setOpen(null); }} counts={counts} />
       <p className="mb-4 text-sm font-semibold text-ink-muted">
-        {done.length}/{questions.length} practised · showing {shown.length} {difficulty === "All" ? "" : difficulty + " "}questions — hit Solve to write/code/choose your answer, then check the approach.
+        {done.length}/{questions.length} practised · showing {shown.length} {difficulty === "All" ? "" : difficulty + " "}questions — hit Solve to open the full-page timed exam workspace.
       </p>
       <div className="space-y-3">
         {shown.map((item, i) => (
@@ -45,16 +44,12 @@ export default function CompanyPractice({ slug, questions }: { slug: string; que
               <button onClick={() => setOpen(open === i ? null : i)} className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-brand-50">
                 {open === i ? "Hide hint" : "Show hint"}
               </button>
-              <button onClick={() => setSolving(solving === item.q ? null : item.q)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${solving === item.q ? "bg-brand-900 text-white" : "bg-brand-700 text-white hover:bg-brand-800"}`}>
-                {solving === item.q ? "Close workspace" : "Solve"}
-              </button>
+              <Link href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(item)}`} className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Solve in exam mode</Link>
               <button onClick={() => toggle(item.q)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${done.includes(item.q) ? "bg-brand-700 text-white" : "border border-border hover:bg-brand-50"}`}>
                 {done.includes(item.q) ? "✓ Practised" : "Mark practised"}
               </button>
             </div>
-{solving === item.q && (
-              <SolveWorkspace storageKey={`company-${slug}`} question={item.q} topic={item.topic} hint={item.hint} onSolved={() => { if (!done.includes(item.q)) toggle(item.q); }} />
-            )}
+
           </article>
         ))}
       </div>
