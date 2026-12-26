@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { RoleQuestion } from "@/data/roles";
+import DifficultySelect, { toDifficulty, type Difficulty } from "@/components/DifficultySelect";
 
 export default function RolePractice({ slug, questions }: { slug: string; questions: RoleQuestion[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const [done, setDone] = useState<string[]>([]);
   const [filter, setFilter] = useState("All");
+  const [difficulty, setDifficulty] = useState<Difficulty>("All");
   useEffect(() => {
     try { setDone(JSON.parse(localStorage.getItem(`pp-role-${slug}`) || "[]")); } catch {}
   }, [slug]);
@@ -15,11 +17,22 @@ export default function RolePractice({ slug, questions }: { slug: string; questi
     try { localStorage.setItem(`pp-role-${slug}`, JSON.stringify(next)); } catch {}
   };
   const topics = ["All", ...Array.from(new Set(questions.map((x) => x.topic)))];
-  const shown = questions.filter((x) => filter === "All" || x.topic === filter);
+  const counts: Record<Difficulty, number> = {
+    All: questions.length,
+    Easy: questions.filter((x) => toDifficulty(x.level) === "Easy").length,
+    Medium: questions.filter((x) => toDifficulty(x.level) === "Medium").length,
+    Hard: questions.filter((x) => toDifficulty(x.level) === "Hard").length,
+  };
+  const shown = questions.filter(
+    (x) =>
+      (filter === "All" || x.topic === filter) &&
+      (difficulty === "All" || toDifficulty(x.level) === difficulty)
+  );
   return (
     <div>
+      <DifficultySelect value={difficulty} onChange={(d) => { setDifficulty(d); setOpen(null); }} counts={counts} />
       <p className="mb-3 text-sm font-semibold text-ink-muted">
-        {done.length}/{questions.length} practised — answer aloud first, then check the hint.
+        {done.length}/{questions.length} practised · showing {shown.length} {difficulty === "All" ? "" : difficulty + " "}questions — answer aloud first, then check the hint.
       </p>
       <div className="mb-4 flex flex-wrap gap-1.5">
         {topics.map((t) => (
@@ -30,13 +43,11 @@ export default function RolePractice({ slug, questions }: { slug: string; questi
         ))}
       </div>
       <div className="space-y-3">
-        {shown.map((item) => {
-          const i = questions.indexOf(item);
-          return (
+        {shown.map((item, i) => (
             <article key={item.q} className="rounded-2xl border border-border bg-white p-5 shadow-soft">
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
                 <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-800">{item.topic}</span>
-                <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{item.level}</span>
+                <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{toDifficulty(item.level)}</span>
               </div>
               <h3 className="mt-2 font-bold text-ink">{i + 1}. {item.q}</h3>
               {open === i && <p className="mt-2 text-sm text-ink-muted">Hint: {item.hint}</p>}
@@ -49,8 +60,12 @@ export default function RolePractice({ slug, questions }: { slug: string; questi
                 </button>
               </div>
             </article>
-          );
-        })}
+        ))}
+        {shown.length === 0 && (
+          <p className="rounded-2xl border border-border bg-white p-5 text-sm text-ink-muted">
+            No {difficulty} questions under this topic — pick another topic or difficulty.
+          </p>
+        )}
       </div>
     </div>
   );

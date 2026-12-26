@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { CompanyQuestion } from "@/data/companies";
+import DifficultySelect, { type Difficulty } from "@/components/DifficultySelect";
 
 export default function CompanyPractice({ slug, questions }: { slug: string; questions: CompanyQuestion[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const [done, setDone] = useState<string[]>([]);
+  const [difficulty, setDifficulty] = useState<Difficulty>("All");
   useEffect(() => {
     try { setDone(JSON.parse(localStorage.getItem(`pp-company-${slug}`) || "[]")); } catch {}
   }, [slug]);
@@ -13,13 +15,21 @@ export default function CompanyPractice({ slug, questions }: { slug: string; que
     setDone(next);
     try { localStorage.setItem(`pp-company-${slug}`, JSON.stringify(next)); } catch {}
   };
+  const counts: Record<Difficulty, number> = {
+    All: questions.length,
+    Easy: questions.filter((x) => x.level === "Easy").length,
+    Medium: questions.filter((x) => x.level === "Medium").length,
+    Hard: questions.filter((x) => x.level === "Hard").length,
+  };
+  const shown = questions.filter((x) => difficulty === "All" || x.level === difficulty);
   return (
     <div>
+      <DifficultySelect value={difficulty} onChange={(d) => { setDifficulty(d); setOpen(null); }} counts={counts} />
       <p className="mb-4 text-sm font-semibold text-ink-muted">
-        {done.length}/{questions.length} practised — answer aloud first, then check the hint.
+        {done.length}/{questions.length} practised · showing {shown.length} {difficulty === "All" ? "" : difficulty + " "}questions — answer aloud first, then check the hint.
       </p>
       <div className="space-y-3">
-        {questions.map((item, i) => (
+        {shown.map((item, i) => (
           <article key={item.q} className="rounded-2xl border border-border bg-white p-5 shadow-soft">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
               <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-800">{item.topic}</span>

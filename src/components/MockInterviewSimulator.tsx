@@ -20,6 +20,7 @@ import {
 import { INTERVIEW_TRACKS, type TrackQuestion } from "@/data/tracks";
 import { SITE_CONFIG } from "@/lib/site";
 import { trackEvent } from "@/lib/analytics";
+import DifficultySelect, { toDifficulty, type Difficulty } from "@/components/DifficultySelect";
 import { recordAttempt } from "@/lib/progress";
 
 interface EvaluationResult {
@@ -241,6 +242,7 @@ export function MockInterviewSimulator({
   compact?: boolean;
 }) {
   const [selectedSlug, setSelectedSlug] = useState(initialTrackSlug);
+  const [difficulty, setDifficulty] = useState<Difficulty>("All");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [resumeSkill, setResumeSkill] = useState("React, Node.js, MongoDB");
@@ -268,7 +270,21 @@ export function MockInterviewSimulator({
     [selectedSlug]
   );
 
-  const question = track.questions[questionIndex % track.questions.length];
+  const pool = useMemo(() => {
+    const filtered = track.questions.filter(
+      (q) => difficulty === "All" || toDifficulty(q.difficulty) === difficulty
+    );
+    return filtered.length ? filtered : track.questions;
+  }, [track, difficulty]);
+
+  const difficultyCounts: Record<Difficulty, number> = {
+    All: track.questions.length,
+    Easy: track.questions.filter((q) => toDifficulty(q.difficulty) === "Easy").length,
+    Medium: track.questions.filter((q) => toDifficulty(q.difficulty) === "Medium").length,
+    Hard: track.questions.filter((q) => toDifficulty(q.difficulty) === "Hard").length,
+  };
+
+  const question = pool[questionIndex % pool.length];
 
   const trackInterviewStart = (inputMode: "voice" | "text") => {
     if (hasTrackedInterviewStartRef.current) return;
@@ -277,6 +293,7 @@ export function MockInterviewSimulator({
       track_name: track.name,
       track_slug: track.slug,
       input_mode: inputMode,
+      difficulty,
       simulator_type: compact ? "homepage_demo" : "full_simulator",
     });
 
@@ -442,6 +459,14 @@ export function MockInterviewSimulator({
     stopListening();
     hasTrackedInterviewStartRef.current = false;
     setSelectedSlug(slug);
+    const next = INTERVIEW_TRACKS.find((t) => t.slug === slug);
+    if (
+      difficulty !== "All" &&
+      next &&
+      !next.questions.some((q) => toDifficulty(q.difficulty) === difficulty)
+    ) {
+      setDifficulty("All");
+    }
     setQuestionIndex(0);
     setAnswer("");
     setEvaluation(null);
@@ -450,7 +475,7 @@ export function MockInterviewSimulator({
 
   const handleNextQuestion = () => {
     stopListening();
-    setQuestionIndex((i) => (i + 1) % track.questions.length);
+    setQuestionIndex((i) => (i + 1) % pool.length);
     setAnswer("");
     setEvaluation(null);
     setShowFollowUp(false);
@@ -563,7 +588,7 @@ export function MockInterviewSimulator({
             htmlFor="sim-resume"
             className="block text-xs font-bold uppercase tracking-wider text-ink-subtle"
           >
-            2. Resume Skill Context (Optional)
+            3. Resume Skill Context (Optional)
           </label>
 
           <div className="relative mt-1.5">
@@ -584,6 +609,22 @@ export function MockInterviewSimulator({
         </div>
       </div>
 
+      <div className="mt-5">
+        <DifficultySelect
+          label="2. Choose difficulty before you start"
+          value={difficulty}
+          counts={difficultyCounts}
+          onChange={(d) => {
+            stopListening();
+            setDifficulty(d);
+            setQuestionIndex(0);
+            setAnswer("");
+            setEvaluation(null);
+            setShowFollowUp(false);
+          }}
+        />
+      </div>
+
       <div className="mt-5 rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -592,12 +633,11 @@ export function MockInterviewSimulator({
             </span>
 
             <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-muted ring-1 ring-border">
-              {question.difficulty}
+              {toDifficulty(question.difficulty)}
             </span>
 
             <span className="font-mono text-xs text-ink-subtle">
-              Q{(questionIndex % track.questions.length) + 1} /{" "}
-              {track.questions.length}
+              Q{(questionIndex % pool.length) + 1} / {pool.length}
             </span>
           </div>
 
