@@ -34,10 +34,10 @@ export function Navbar() {
           </span>
           <span className="flex flex-col leading-tight">
             <span className="text-base font-extrabold tracking-tight text-ink">
-              PlacementPrep <span className="text-brand-700">India</span>
+              PlacementPrep <span className="text-brand-300">India</span>
             </span>
             <span className="font-mono text-[11px] font-medium text-ink-subtle">
-              Powered by AcePrep
+              Free voice AI mocks
             </span>
           </span>
         </Link>
@@ -53,8 +53,8 @@ export function Navbar() {
                 href={item.href}
                 className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                   active
-                    ? "bg-brand-50 text-brand-800"
-                    : "text-ink-muted hover:bg-white hover:text-ink"
+                    ? "bg-brand-50 text-brand-200"
+                    : "text-ink-muted hover:bg-surface hover:text-ink"
                 }`}
               >
                 {item.label}
@@ -70,7 +70,7 @@ export function Navbar() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800"
           >
-            Launch AcePrep
+            Launch Full App
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
@@ -78,7 +78,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-lg border border-border bg-white p-2 text-ink md:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-border bg-surface p-2 text-ink md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label="Toggle navigation menu"
@@ -91,7 +91,7 @@ export function Navbar() {
         <nav
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="border-t border-border bg-white px-4 pb-5 pt-3 md:hidden"
+          className="border-t border-border bg-surface px-4 pb-5 pt-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -99,7 +99,7 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-semibold text-ink hover:bg-brand-50 hover:text-brand-800"
+                className="rounded-lg px-3 py-2.5 text-sm font-semibold text-ink hover:bg-brand-50 hover:text-brand-200"
               >
                 {item.label}
               </Link>
@@ -110,7 +110,7 @@ export function Navbar() {
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white"
             >
-              Launch Full AcePrep App
+              Launch Full App
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>

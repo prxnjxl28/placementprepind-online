@@ -510,10 +510,10 @@ export function MockInterviewSimulator({
     : question.adaptiveFollowUp;
 
   return (
-    <div className="rounded-3xl border border-border bg-white p-5 shadow-card sm:p-8">
+    <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-semibold text-brand-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-semibold text-brand-200">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             INTERACTIVE BROWSER DEMO • ZERO INSTALL
           </span>
@@ -632,7 +632,7 @@ export function MockInterviewSimulator({
               {track.shortName}
             </span>
 
-            <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-muted ring-1 ring-border">
+            <span className="rounded-md bg-surface px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-muted ring-1 ring-border">
               {toDifficulty(question.difficulty)}
             </span>
 
@@ -645,7 +645,7 @@ export function MockInterviewSimulator({
             <button
               type="button"
               onClick={() => speakText(question.question)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-surface px-3 py-1.5 text-xs font-semibold text-brand-200 hover:bg-brand-50"
             >
               {isSpeaking ? (
                 <>
@@ -663,7 +663,7 @@ export function MockInterviewSimulator({
             <button
               type="button"
               onClick={handleNextQuestion}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
             >
               Next Question
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -740,7 +740,7 @@ export function MockInterviewSimulator({
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm transition-colors ${
                 isListening
                   ? "bg-red-600 text-white hover:bg-red-700"
-                  : "bg-ink text-white hover:bg-slate-800"
+                  : "bg-[#1B4634] text-white hover:bg-[#24503C]"
               }`}
             >
               {isListening ? (
@@ -776,7 +776,7 @@ export function MockInterviewSimulator({
               setShowFollowUp(false);
               hasTrackedInterviewStartRef.current = false;
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset
@@ -794,7 +794,7 @@ export function MockInterviewSimulator({
 
               <p className="text-xs text-ink-subtle">
                 Formative coaching estimate ({evaluation.wordCount} words).
-                Launch AcePrep for full Groq Llama 3.3 70B evaluation.
+                Launch Full App for full Groq Llama 3.3 70B evaluation.
               </p>
             </div>
 
@@ -829,11 +829,11 @@ export function MockInterviewSimulator({
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-border bg-white p-3.5"
+                className="rounded-xl border border-border bg-surface p-3.5"
               >
                 <div className="flex items-center justify-between text-xs font-bold text-ink-muted">
                   <span>{item.label}</span>
-                  <span className="font-mono text-sm text-brand-800">
+                  <span className="font-mono text-sm text-brand-200">
                     {item.score}/10
                   </span>
                 </div>
@@ -849,8 +849,8 @@ export function MockInterviewSimulator({
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-white p-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-brand-800">
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
                 Strengths Detected
               </h5>
 
@@ -861,7 +861,7 @@ export function MockInterviewSimulator({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-border bg-white p-4">
+            <div className="rounded-xl border border-border bg-surface p-4">
               <h5 className="text-xs font-bold uppercase tracking-wider text-saffron-700">
                 Actionable Improvements
               </h5>
@@ -894,7 +894,7 @@ export function MockInterviewSimulator({
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <Link
               href={`/tracks/${track.slug}/`}
-              className="text-xs font-bold text-brand-700 hover:underline"
+              className="text-xs font-bold text-brand-300 hover:underline"
             >
               Explore full {track.shortName} question bank &amp; syllabus →
             </Link>
@@ -903,9 +903,9 @@ export function MockInterviewSimulator({
               href={SITE_CONFIG.appUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4634] px-4 py-2 text-xs font-bold text-white hover:bg-[#24503C]"
             >
-              Run Full 5-Question AI Interview on AcePrep
+              Run Full 5-Question AI Interview in the full app
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
