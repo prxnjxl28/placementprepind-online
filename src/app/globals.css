@@ -4,23 +4,36 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
-    background-color: #faf7f1;
-    color: #161a17;
+    background-color: #0a1e15;
+    color: #faf7f1;
   }
 
   body {
-    background-color: #faf7f1;
+    background-color: #0a1e15;
     /* Whisper-quiet ambience: emerald wash top-left, brass warmth top-right.
        Fixed so it feels like light in a room, not a moving gradient. */
     background-image:
-      radial-gradient(56rem 32rem at 8% -10%, rgba(11, 107, 79, 0.07), transparent 62%),
-      radial-gradient(48rem 28rem at 96% -12%, rgba(185, 138, 68, 0.08), transparent 60%);
+      radial-gradient(56rem 32rem at 8% -10%, rgba(21, 154, 115, 0.16), transparent 62%),
+      radial-gradient(48rem 28rem at 96% -12%, rgba(216, 179, 106, 0.1), transparent 60%);
     background-attachment: fixed;
-    color: #161a17;
+    color: #faf7f1;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  /* Form controls stay dark emerald, never browser-white */
+  input,
+  textarea,
+  select {
+    background-color: #0f2a1e;
+    color: #faf7f1;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #9db3a6;
   }
 
   /* Editorial display type: serif headlines, calm sans body.
@@ -43,8 +56,8 @@
   }
 
   ::selection {
-    background: #0b6b4f;
-    color: #faf7f1;
+    background: #d8b36a;
+    color: #0a1e15;
   }
 
   /* WCAG 2.1 Level AA visible keyboard focus */
@@ -54,7 +67,7 @@
   select:focus-visible,
   textarea:focus-visible,
   summary:focus-visible {
-    outline: 2px solid #0b6b4f;
+    outline: 2px solid #d8b36a;
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -64,15 +77,15 @@
     width: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #faf7f1;
+    background: #0a1e15;
   }
   ::-webkit-scrollbar-thumb {
-    background: #d8d0bf;
-    border: 3px solid #faf7f1;
+    background: #24503c;
+    border: 3px solid #0a1e15;
     border-radius: 8px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #b9dcc9;
+    background: #2fbf8f;
   }
 }
 
@@ -89,8 +102,8 @@
   a.shadow-card:hover {
     transform: translateY(-3px);
     box-shadow:
-      0 1px 2px rgba(22, 26, 23, 0.04),
-      0 20px 40px -18px rgba(8, 76, 56, 0.22);
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 20px 40px -18px rgba(0, 0, 0, 0.55);
   }
 
   /* Primary actions: deep emerald with a soft inner light */
@@ -120,7 +133,7 @@
 /* Hero dot grid. Never mask this class: it sits on whole sections,
    and a mask fades the headline, copy and buttons inside them. */
 .bg-dot-grid {
-  background-image: radial-gradient(rgba(8, 76, 56, 0.14) 1px, transparent 1.4px);
+  background-image: radial-gradient(rgba(250, 247, 241, 0.09) 1px, transparent 1.4px);
   background-size: 26px 26px;
 }
 
@@ -171,7 +184,7 @@
 @media(max-width:640px){.ring-stage{--ring-radius:190px;height:260px}.ring-card{width:112px;height:72px;margin:-36px -56px;font-size:1rem}}
 /* Cards lift with a whisper of tilt — companies/tracks/guides */
 .tile-lift{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s,border-color .3s}
-.tile-lift:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 24px 40px -18px rgba(11,31,23,.25);border-color:#b98a44}
+.tile-lift:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 24px 40px -18px rgba(0,0,0,.55);border-color:#b98a44}
 /* Roles: dark tiles */
 .dark-tile{background:#123528;border-color:rgba(255,255,255,.14);color:#faf7f1}
 .dark-tile:hover{border-color:#d8b36a}
