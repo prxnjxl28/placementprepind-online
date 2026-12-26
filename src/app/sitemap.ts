@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { INTERVIEW_TRACKS } from "@/data/tracks";
 import { PREP_GUIDES } from "@/data/guides";
+import { COMPANIES } from "@/data/companies";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -73,5 +74,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...coreRoutes, ...trackRoutes, ...guideRoutes];
+  const companyRoutes: MetadataRoute.Sitemap = [
+    { url: absoluteUrl("/companies/"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...COMPANIES.map((c) => ({ url: absoluteUrl(`/companies/${c.slug}/`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.85 })),
+  ];
+  return [...coreRoutes, ...trackRoutes, ...guideRoutes, ...companyRoutes];
 }

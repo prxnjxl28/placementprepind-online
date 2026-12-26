@@ -178,6 +178,18 @@ export default function HomePage() {
 
       <ProgressStrip />
       <SampleScoreReport />
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-border bg-white p-8 shadow-soft">
+          <h2 className="text-2xl font-extrabold text-ink">Company Modes — 31 big companies hiring in India</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            TCS, Infosys, Amazon, Microsoft, Flipkart, Goldman Sachs and more: interview rounds,
+            focus areas and a practice question bank with hints for each company.
+          </p>
+          <Link href="/companies/" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+            Pick your company <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
 
       {/* INTERACTIVE LIVE DEMO RIGHT ON HOME */}
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8" aria-labelledby="demo-heading">
