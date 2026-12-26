@@ -6,29 +6,29 @@ import { SITE_CONFIG } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="mt-24 bg-[#0B1F17] text-emerald-50">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-[#0B1F17]">
                 <Mic className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="flex flex-col leading-tight">
-                <span className="text-base font-extrabold text-ink">
-                  PlacementPrep <span className="text-brand-700">India</span>
+                <span className="font-display text-xl font-semibold tracking-tight text-white">
+                  PlacementPrep <span className="italic text-brand-200">India</span>
                 </span>
-                <span className="font-mono text-[11px] text-ink-subtle">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-200/60">
                   Powered by AcePrep
                 </span>
               </span>
             </Link>
-            <p className="text-sm leading-relaxed text-ink-muted">
+            <p className="max-w-xs text-sm leading-relaxed text-emerald-100/70">
               Free, browser-based voice AI mock interviews with adaptive resume-aware follow-ups and a
               transparent 0–10 rubric built for Indian campus placements.
             </p>
-            <div className="inline-flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-emerald-100/90">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               DPDP Act 2023 Privacy-First • Zero Audio Stored
             </div>
@@ -36,7 +36,7 @@ export function Footer() {
 
           {/* 9 Interview Tracks Silo */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-200/80">
               9 Placement Tracks
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -44,7 +44,7 @@ export function Footer() {
                 <li key={track.slug}>
                   <Link
                     href={`/tracks/${track.slug}/`}
-                    className="text-ink-muted transition-colors hover:text-brand-700"
+                    className="text-emerald-100/70 transition-colors hover:text-white"
                   >
                     {track.shortName}
                   </Link>
@@ -55,7 +55,7 @@ export function Footer() {
 
           {/* Prep Guides Silo */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-200/80">
               Placement Guides
             </h2>
             <ul className="mt-4 space-y-2 text-sm">
@@ -63,7 +63,7 @@ export function Footer() {
                 <li key={guide.slug}>
                   <Link
                     href={`/guides/${guide.slug}/`}
-                    className="text-ink-muted transition-colors hover:text-brand-700"
+                    className="text-emerald-100/70 transition-colors hover:text-white"
                   >
                     {guide.shortTitle}
                   </Link>
@@ -74,32 +74,32 @@ export function Footer() {
 
           {/* Platform & Links */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-200/80">
               Platform &amp; Capstone
             </h2>
             <ul className="mt-4 space-y-2 text-sm">
               <li>
-                <Link href="/mock-interview/" className="text-ink-muted hover:text-brand-700">
+                <Link href="/mock-interview/" className="text-emerald-100/70 transition-colors hover:text-white">
                   Free Voice &amp; Text Simulator
                 </Link>
               </li>
               <li>
-                <Link href="/rubric/" className="text-ink-muted hover:text-brand-700">
+                <Link href="/rubric/" className="text-emerald-100/70 transition-colors hover:text-white">
                   0–10 Scoring Rubric
                 </Link>
               </li>
               <li>
-                <Link href="/compare/" className="text-ink-muted hover:text-brand-700">
+                <Link href="/compare/" className="text-emerald-100/70 transition-colors hover:text-white">
                   Compare Platforms
                 </Link>
               </li>
               <li>
-                <Link href="/about/" className="text-ink-muted hover:text-brand-700">
+                <Link href="/about/" className="text-emerald-100/70 transition-colors hover:text-white">
                   About AcePrep &amp; Team
                 </Link>
               </li>
               <li>
-                <Link href="/privacy/" className="text-ink-muted hover:text-brand-700">
+                <Link href="/privacy/" className="text-emerald-100/70 transition-colors hover:text-white">
                   Privacy &amp; DPDP Act 2023
                 </Link>
               </li>
@@ -108,7 +108,7 @@ export function Footer() {
                   href={SITE_CONFIG.appUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-brand-200 hover:text-white hover:underline"
                 >
                   Live AcePrep Prototype
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function Footer() {
                   href={SITE_CONFIG.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-ink-muted hover:text-brand-700"
+                  className="inline-flex items-center gap-1 text-emerald-100/70 transition-colors hover:text-white"
                 >
                   GitHub Repository
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-7 text-xs text-emerald-100/50 sm:flex-row sm:items-center">
           <p>
             © {new Date().getFullYear()} PlacementPrep India ({SITE_CONFIG.domain}) • Powered by{" "}
             <strong>AcePrep</strong> B.Tech CSE Capstone Project (Arshit Anand, Pranjal Kumar, Sumit Yadav).
