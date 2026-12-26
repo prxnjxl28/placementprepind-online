@@ -3,7 +3,7 @@
 **Public, search-discoverable portal for PlacementPrep, the B.Tech CSE Final Year Capstone Project at Bennett University (batch 2023–2027).**
 
 - **Portal (this repo):** https://placementprepind.online
-- **Live full app:** https://aceprep-eight.vercel.app
+- **Voice mock + exam IDE:** https://www.placementprepind.online/mock-interview/
 
 ## About the capstone
 
