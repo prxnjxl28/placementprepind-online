@@ -24,9 +24,11 @@ export default function CompanyPractice({ slug, questions }: { slug: string; que
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
               <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-800">{item.topic}</span>
               <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{item.level}</span>
+              <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{item.basis === "official" ? "Official prep" : "Reported pattern"}</span>
             </div>
             <h3 className="mt-2 font-bold text-ink">{i + 1}. {item.q}</h3>
             {open === i && <p className="mt-2 text-sm text-ink-muted">Hint: {item.hint}</p>}
+            <p className="mt-2 text-xs text-ink-subtle">Source: <a href={item.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">{new URL(item.source).hostname.replace(/^www\./,"")}</a> · {item.basis === "official" ? "company-published guidance" : "public candidate experience / prep report, paraphrased"}</p>
             <div className="mt-3 flex gap-2">
               <button onClick={() => setOpen(open === i ? null : i)} className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-brand-50">
                 {open === i ? "Hide hint" : "Show hint"}
