@@ -189,6 +189,16 @@ export default function HomePage() {
             Pick your company <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+        <div className="mt-6 rounded-3xl border border-border bg-white p-8 shadow-soft">
+          <h2 className="text-2xl font-extrabold text-ink">Role Modes — practice by job role</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            SDE, frontend, backend, data analyst, QA/SDET, DevOps, APM and more: what each role
+            actually tests, how its rounds run, and a question bank with hints.
+          </p>
+          <Link href="/roles/" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+            Pick your role <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       {/* INTERACTIVE LIVE DEMO RIGHT ON HOME */}
