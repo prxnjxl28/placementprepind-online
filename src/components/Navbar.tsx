@@ -9,6 +9,7 @@ import { SITE_CONFIG } from "@/lib/site";
 const NAV_LINKS = [
   { href: "/mock-interview/", label: "Try Simulator" },
   { href: "/tracks/", label: "9 Tracks" },
+  { href: "/companies/", label: "Companies" },
   { href: "/rubric/", label: "Scoring Rubric" },
   { href: "/compare/", label: "Compare" },
   { href: "/guides/", label: "Prep Guides" },
