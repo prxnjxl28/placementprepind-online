@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 export const metadata = buildPageMetadata({
   title: "Transparent 0–10 AI Interview Scoring Rubric & Methodology",
   description:
-    "Inspect the open 0–10 scoring rubric powering PlacementPrep India and AcePrep: Technical Accuracy (or STAR Structure), Depth & Trade-Off Reasoning, Communication Clarity, and human-rater calibration.",
+    "Inspect the open 0–10 scoring rubric powering PlacementPrep India: Technical Accuracy (or STAR Structure), Depth & Trade-Off Reasoning, Communication Clarity, and human-rater calibration.",
   path: "/rubric/",
   keywords: [
     "AI interview scoring rubric",
@@ -50,7 +50,7 @@ export default function RubricPage() {
             How PlacementPrep India Scores Spoken Answers (0–10 Rubric)
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted">
-            Unlike black-box interview tools or unstructured chat prompts, AcePrep evaluates every
+            Unlike black-box interview tools or unstructured chat prompts, PlacementPrep evaluates every
             answer against three explicit, schema-validated dimensions with Low, Medium, and High
             anchors per domain. Scores are strictly formative coaching feedback — never automated
             hiring decisions.
