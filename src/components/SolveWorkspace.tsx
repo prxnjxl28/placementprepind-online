@@ -31,13 +31,28 @@ const emptyDraft = (mode: SolveMode): Draft => ({
   verdict: "", revealed: false,
 });
 
-/** Pick the workspace that matches how this question is actually tested. */
+/** Pick the ONE workspace that matches how this question is actually tested.
+ *  Essay/writing, viva and explain questions never get a code editor;
+ *  only explicit coding/SQL/DSA-imperative questions do. */
 export function detectSolveMode(question: string, topic: string): SolveMode {
-  const text = `${topic} ${question}`.toLowerCase();
-  if (/\bmcq\b|multiple choice|predict (the )?output|output of|choose the correct|which of the following/.test(text)) return "mcq";
+  const q = question.toLowerCase();
+  const t = topic.toLowerCase();
+  const text = `${t} ${q}`;
+  // Writing first — an essay about AI/jobs is still an essay.
+  if (/essay|written english|email writing|letter writing|pr[ée]cis|paragraph writing|story writing|write (an? )?(essay|email|letter|paragraph|story)/.test(text)) return "answer";
+  // Viva = speak/explain, even when the topic is coding.
+  if (/\bviva\b/.test(text)) return "answer";
+  // Explicit coding/SQL prompts.
+  if (/^(coding|advanced coding|machine coding|live coding|coderpad|sql|rapid sql)\b/.test(q)) return "code";
+  if (/^write (sql|a query|the query|a program|code)\b|write (the |a )?query (to|for)|implement (a|an|the)\b|design an? (lru|rate limiter|url shortener|autocomplete)/.test(q)) return "code";
+  // Explicit MCQ only — no invented options for ordinary questions.
+  if (/\bmcq\b|multiple choice|choose the correct|which of the following/.test(text)) return "mcq";
+  // Explain/describe/why questions are answered in words, whatever the topic.
+  if (/^(explain|describe|what|why|how|when|difference|compare|walk me|tell me|discuss)\b/.test(q)) return "answer";
+  // DSA-topic imperative problems (role modes) are coding problems.
   if (
-    /^(coding|advanced coding|sql|write (a |the )?(program|query|code|sql)|implement|design an? (lru|rate|url|autocomplete))/.test(question.toLowerCase()) ||
-    /\bcoding\b|\bsql\b|pseudocode|machine coding|debugging|automata fix/.test(text)
+    /\b(dsa|arrays?|strings?|linked list|trees?|graphs?|dp|dynamic programming|sliding window|two pointers|binary search|heap|stack|queue|recursion|greedy|sorting|hashmap|hashset|bit manipulation|matrix|backtracking|intervals?)\b/.test(t) &&
+    /^(find|given|design|detect|reverse|count|print|check|merge|sort|return|compute|implement|write|given an?)\b/.test(q)
   ) return "code";
   return "answer";
 }
@@ -146,7 +161,9 @@ export default function SolveWorkspace({
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
-      if (raw) setDraft({ ...emptyDraft(detected), ...JSON.parse(raw) });
+      // Mode always follows the question type — a stale saved mode must
+      // never reopen an essay question inside the code editor.
+      if (raw) setDraft({ ...emptyDraft(detected), ...JSON.parse(raw), mode: detected });
     } catch {}
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -236,11 +253,17 @@ export default function SolveWorkspace({
     try { localStorage.removeItem(key); } catch {}
   };
 
-  const tabs: { id: SolveMode; label: string; icon: React.ReactNode }[] = [
-    { id: "answer", label: "Answer", icon: <PenLine size={14} /> },
-    { id: "code", label: "Code", icon: <FileCode2 size={14} /> },
-    { id: "mcq", label: "MCQ", icon: <ListChecks size={14} /> },
-  ];
+  // One question, one workspace — no tab row offering a code editor
+  // for an essay or an answer sheet for a coding problem.
+  const modeMeta = {
+    answer: { label: "Write your answer", icon: <PenLine size={14} /> },
+    code: { label: "Code it", icon: <FileCode2 size={14} /> },
+    mcq: { label: "Pick the option", icon: <ListChecks size={14} /> },
+  }[detected];
+  const wordRange = question.match(/(\d+)\s*[–-]\s*(\d+)\s*words/i) || question.match(/(\d+)[- ]words?\b/i);
+  const wordTarget = wordRange
+    ? { lo: Number(wordRange[1]), hi: Number(wordRange[2] ?? wordRange[1]) }
+    : { lo: 60, hi: 150 };
 
   const fieldCls = "w-full bg-[#0D261B] px-3 py-2.5 text-sm text-ink placeholder:text-ink-subtle/70 focus:outline-none";
   const microLabel = "text-[10px] font-bold uppercase tracking-[0.14em] text-ink-subtle";
@@ -293,28 +316,22 @@ export default function SolveWorkspace({
         <p role="status" className="border-b border-[#1E4231] bg-[#2A2110] px-3.5 py-2 text-xs font-semibold text-[#E8CD8F] sm:px-4">{notice}</p>
       )}
 
-      {/* ── Mode segmented control ──────────────────────────────── */}
-      <div className="px-3.5 pt-3 sm:px-4">
-        <div className="grid grid-cols-3 rounded-xl border border-[#2A5540] bg-[#0D261B] p-1" role="tablist" aria-label="Solve mode">
-          {tabs.map((t) => (
-            <button key={t.id} role="tab" aria-selected={draft.mode === t.id}
-              onClick={() => set({ mode: t.id })}
-              className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold transition ${draft.mode === t.id ? "bg-brand-700 text-white shadow" : "text-ink-muted hover:text-ink"}`}>
-              {t.icon}{t.label}
-              {detected === t.id && <span className="hidden text-[9px] font-bold uppercase tracking-wider opacity-75 min-[420px]:inline">this Q</span>}
-            </button>
-          ))}
-        </div>
+      {/* ── Workspace for this question type ────────────────────── */}
+      <div className="flex items-center gap-2 px-3.5 pt-3 sm:px-4">
+        <span className="flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-bold text-white">
+          {modeMeta.icon}{modeMeta.label}
+        </span>
+        <span className="text-[11px] font-semibold text-ink-subtle">matched to this question</span>
       </div>
 
       <div className="p-3.5 sm:p-4">
         {/* ── Answer ────────────────────────────────────────────── */}
-        {draft.mode === "answer" && (
+        {detected === "answer" && (
           <div className="overflow-hidden rounded-xl border border-[#2A5540]">
             <div className="flex items-center justify-between bg-[#0B2117] px-3.5 py-2">
               <span className={microLabel}>Your answer</span>
-              <span className={`text-[11px] font-semibold ${wordCount >= 60 && wordCount <= 150 ? "text-[#2FBF8F]" : "text-ink-subtle"}`}>
-                {wordCount} words · target 60–150
+              <span className={`text-[11px] font-semibold ${wordCount >= wordTarget.lo && wordCount <= wordTarget.hi ? "text-[#2FBF8F]" : "text-ink-subtle"}`}>
+                {wordCount} words · target {wordTarget.lo === wordTarget.hi ? wordTarget.lo : `${wordTarget.lo}–${wordTarget.hi}`}
               </span>
             </div>
             <textarea value={draft.answer} onChange={(e) => set({ answer: e.target.value })} onPaste={blockPaste}
@@ -325,7 +342,7 @@ export default function SolveWorkspace({
         )}
 
         {/* ── Code IDE ──────────────────────────────────────────── */}
-        {draft.mode === "code" && (
+        {detected === "code" && (
           <div className="overflow-hidden rounded-xl border border-[#2A5540]">
             {/* File tab bar */}
             <div className="flex items-center gap-2 bg-[#0B2117] px-3 py-1.5">
@@ -436,7 +453,7 @@ export default function SolveWorkspace({
         )}
 
         {/* ── MCQ answer sheet ──────────────────────────────────── */}
-        {draft.mode === "mcq" && (
+        {detected === "mcq" && (
           <div>
             <p className="mb-2.5 text-xs font-semibold text-ink-subtle">
               Answer sheet — tap your choice. Option text is optional, for when you want it on record.
