@@ -232,3 +232,23 @@
 .room-panel .border-border{border-color:rgba(8,76,56,.16)}
 .room-panel textarea,.room-panel input,.room-panel select{background:var(--room-paper);color:var(--room-green)}
 .flip-inner{min-height:230px}
+
+/* Readability fixes: dark-theme colors left over on the light panel */
+.flip-face .text-ink-subtle{color:rgba(247,250,248,.8)}
+.room-panel .text-brand-200,.room-panel .text-brand-300,.room-panel .text-saffron-700{color:var(--room-green)}
+.room-panel .bg-brand-50,.room-panel .bg-saffron-50{background:#E8F1EC}
+
+/* Simulator readability, round 2: variant classes (hover:/placeholder:)
+   and brand-100 are not caught by the plain-class overrides above.
+   brand-100 (#1B4634) sat dark-on-green in the composite score and the
+   active difficulty chip; hover:text-ink turned ivory on the light
+   panel; hover:bg-brand-50 turned near-black under green text. */
+.room-panel .text-brand-100{color:rgba(247,250,248,.88)}
+.room-panel .hover\:text-ink:hover{color:var(--room-green)}
+.room-panel .hover\:bg-brand-50:hover{background:#E8F1EC}
+.room-panel .bg-brand-700{background:var(--room-green)}
+.room-panel .text-ink-muted{color:rgba(8,76,56,.82)}
+.room-panel .text-ink-subtle{color:rgba(8,76,56,.72)}
+.room-panel ::placeholder{color:rgba(8,76,56,.65);opacity:1}
+/* Re-assert: question face is dark, its subtle text stays light */
+.room-panel .flip-face .text-ink-subtle{color:rgba(247,250,248,.85)}
