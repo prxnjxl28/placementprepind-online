@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ROLES } from "@/data/roles";
 import { buildPageMetadata, getBreadcrumbJsonLd } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
-import RolePractice from "@/components/RolePractice";
+import CompanyFlow from "@/components/CompanyFlow";
 import ShareBar from "@/components/ShareBar";
 
 export function generateStaticParams() {
@@ -48,15 +48,17 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
         </div>
       </section>
       <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">How this role is tested</h2>
-        <ol className="mt-4 space-y-2">
-          {r.rounds.map((round, i) => (
-            <li key={round} className="rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-ink shadow-soft">
-              Round {i + 1}: {round}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <CompanyFlow
+          entity="role"
+          slug={r.slug}
+          name={r.name}
+          category={r.category}
+          rounds={r.rounds}
+          tip={r.tip}
+          focus={r.tested}
+          questions={r.questions}
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
             <h3 className="font-extrabold text-ink">Skills to build</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-muted">
@@ -72,11 +74,6 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
             </p>
           </div>
         </div>
-        <div className="mt-6 rounded-2xl bg-brand-50 p-5 text-sm leading-relaxed text-brand-200">
-          <strong>Pattern note:</strong> {r.tip}
-        </div>
-        <h2 className="mb-4 mt-12 text-2xl font-extrabold text-ink">{r.name} question bank</h2>
-        <RolePractice slug={r.slug} questions={r.questions} />
         <div className="mt-10"><ShareBar title={`${r.name} interview practice`} /></div>
         <div className="mt-10 rounded-2xl border border-border bg-surface p-6 shadow-soft">
           <h2 className="font-extrabold text-ink">7-day sprint</h2>
