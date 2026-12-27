@@ -25,10 +25,10 @@ export default function RolesPage() {
       <section className="border-b border-border bg-dot-grid py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-ink-subtle">
-            <Link href="/" className="hover:text-brand-700">Home</Link> / <span className="text-ink">Role Modes</span>
+            <Link href="/" className="hover:text-brand-300">Home</Link> / <span className="text-ink">Role Modes</span>
           </nav>
           <div className="mt-4 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
               <Briefcase className="h-3.5 w-3.5" aria-hidden="true" /> {ROLES.length} ROLES · {ROLES.reduce((n, r) => n + r.questions.length, 0)} QUESTIONS
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Role Modes</h1>
