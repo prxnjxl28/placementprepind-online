@@ -29,12 +29,12 @@ export default function PrivacyPage() {
       <section className="border-b border-border bg-dot-grid py-14">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-ink-subtle">
-            <Link href="/" className="hover:text-brand-700">
+            <Link href="/" className="hover:text-brand-300">
               Home
             </Link>{" "}
             / <span className="text-ink">Privacy &amp; Data Flows</span>
           </nav>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-800">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             DPDP ACT 2023 &amp; PRIVACY BY DESIGN
           </span>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
         <h2 className="text-2xl font-extrabold text-ink">
           Exactly Where Your Data Goes
         </h2>
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-white shadow-soft">
+        <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-surface shadow-soft">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-canvas text-xs font-bold uppercase tracking-wider text-ink-subtle">
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
                 <tr key={row.data}>
                   <td className="px-4 py-3.5 font-bold text-ink">{row.data}</td>
                   <td className="px-4 py-3.5 text-ink-muted">{row.whereItGoes}</td>
-                  <td className="px-4 py-3.5 font-semibold text-brand-900">
+                  <td className="px-4 py-3.5 font-semibold text-brand-200">
                     {row.storedByUs}
                   </td>
                 </tr>
@@ -79,8 +79,8 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-soft">
-            <div className="flex items-center gap-2 text-brand-700">
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
+            <div className="flex items-center gap-2 text-brand-300">
               <Lock className="h-5 w-5" aria-hidden="true" />
               <h2 className="text-lg font-extrabold text-ink">Security Controls (NFR3)</h2>
             </div>
@@ -92,8 +92,8 @@ export default function PrivacyPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-soft">
-            <div className="flex items-center gap-2 text-brand-700">
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
+            <div className="flex items-center gap-2 text-brand-300">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               <h2 className="text-lg font-extrabold text-ink">Ethical AI Safeguards</h2>
             </div>
