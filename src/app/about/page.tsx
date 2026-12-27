@@ -15,12 +15,12 @@ import { JsonLd } from "@/components/JsonLd";
 export const metadata = buildPageMetadata({
   title: "About PlacementPrep India Architecture",
   description:
-    "Meet the B.Tech CSE capstone team behind PlacementPrep India. Explore the 3-tier voice AI architecture, Groq & ElevenLabs benchmarks, UN SDG alignment, and Milestones 1–4 roadmap.",
+    "Meet the B.Tech CSE capstone team behind PlacementPrep India. Explore the voice-practice architecture, UN SDG alignment, and Milestones 1–4 roadmap.",
   path: "/about/",
   keywords: [
     "PlacementPrep B.Tech capstone project",
     "voice AI mock interview architecture",
-    "Groq Llama 3.3 mock interview",
+    "voice mock interview practice",
   ],
 });
 
@@ -96,13 +96,14 @@ export default function AboutPage() {
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-brand-300" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold text-ink">
-            Three-Tier Architecture &amp; Technology Choices
+            Architecture &amp; Technology Choices
           </h2>
         </div>
         <p className="mt-2 max-w-3xl text-sm text-ink-muted">
-          Measured in our live prototype (121 automated tests): LLM latency averages ~520 ms
-          (380–680 ms range) and direct compute cost is US$0.007–US$0.011 per complete 5-question
-          interview — well under the US$0.05 target.
+          What runs on this site today is in-browser practice: spoken or typed answers, an on-device
+          rubric estimate, company and role question banks, and a timed exam workspace. The capstone
+          backend below is the planned architecture — its latency and cost figures are design targets,
+          not measurements from this live site.
         </p>
 
         <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-surface shadow-soft">
