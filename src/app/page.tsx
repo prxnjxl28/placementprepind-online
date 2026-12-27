@@ -131,6 +131,16 @@ export default function HomePage() {
             Pick your role <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+        <div className="tile-lift mt-6 rounded-3xl border border-border bg-surface p-8 shadow-soft">
+          <h2 className="text-2xl font-extrabold text-ink">Aptitude — Quant, Logical &amp; Verbal for the OA round</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            TCS NQT, Infosys, Wipro and Accenture filter on aptitude first. 60 original questions
+            with explanations, a formula cheat-sheet, and an OA timed mode with a sectional countdown.
+          </p>
+          <Link href="/aptitude/" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+            Start an aptitude test <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       {/* INTERACTIVE LIVE DEMO RIGHT ON HOME */}
