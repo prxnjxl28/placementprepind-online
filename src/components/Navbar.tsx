@@ -7,12 +7,13 @@ import { Menu, X, Mic, ArrowUpRight, Search } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/mock-interview/", label: "Try Simulator" },
-  { href: "/tracks/", label: "9 Tracks" },
+  { href: "/tracks/", label: "Tracks" },
   { href: "/companies/", label: "Companies" },
   { href: "/roles/", label: "Roles" },
-  { href: "/rubric/", label: "Scoring Rubric" },
+  { href: "/aptitude/", label: "Aptitude" },
+  { href: "/rubric/", label: "Rubric" },
   { href: "/compare/", label: "Compare" },
-  { href: "/guides/", label: "Prep Guides" },
+  { href: "/guides/", label: "Guides" },
   { href: "/dashboard/", label: "Progress" },
 ];
 
