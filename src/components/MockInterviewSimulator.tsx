@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Mic,
-  MicOff,
   Volume2,
   VolumeX,
   Keyboard,
@@ -14,6 +13,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   RotateCcw,
+  Square,
   Eye,
   FileText,
 } from "lucide-react";
@@ -248,8 +248,10 @@ export function MockInterviewSimulator({
   const [answer, setAnswer] = useState("");
   const [interimText, setInterimText] = useState("");
   const [isListening, setIsListening] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [micUnavailable, setMicUnavailable] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [showFollowUp, setShowFollowUp] = useState(false);
@@ -258,6 +260,10 @@ export function MockInterviewSimulator({
     paste: 0,
   });
 
+  const [flipped, setFlipped] = useState(false);
+  const [levels, setLevels] = useState<number[]>(() => Array(24).fill(0));
+  const [shown, setShown] = useState({ accuracy: 0, depth: 0, clarity: 0 });
+  const audioRef = useRef<{ ctx: AudioContext; stream: MediaStream; raf: number } | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldRestartRef = useRef(false);
   const hasTrackedInterviewStartRef = useRef(false);
@@ -285,6 +291,46 @@ export function MockInterviewSimulator({
 
   const question = pool[questionIndex % pool.length];
 
+  useEffect(() => {
+    if (!evaluation) { setShown({ accuracy: 0, depth: 0, clarity: 0 }); return; }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { setShown({ accuracy: evaluation.accuracy, depth: evaluation.depth, clarity: evaluation.structure }); return; }
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      setShown({ accuracy: evaluation.accuracy * k, depth: evaluation.depth * k, clarity: evaluation.structure * k });
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [evaluation]);
+
+  const startWaveform = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const loop = () => {
+        analyser.getByteFrequencyData(data);
+        setLevels(Array.from({ length: 24 }, (_, i) => Math.max(0.04,(data[i*2]??0)/255)));
+        if (audioRef.current) audioRef.current.raf = requestAnimationFrame(loop);
+      };
+      audioRef.current = { ctx, stream, raf: requestAnimationFrame(loop) };
+    } catch { /* waveform is decorative; speech recognition still runs */ }
+  };
+  const stopWaveform = () => {
+    if (!audioRef.current) return;
+    cancelAnimationFrame(audioRef.current.raf);
+    audioRef.current.stream.getTracks().forEach((t) => t.stop());
+    void audioRef.current.ctx.close();
+    audioRef.current = null;
+    setLevels(Array(24).fill(0));
+  };
+
   const trackInterviewStart = (inputMode: "voice" | "text") => {
     if (hasTrackedInterviewStartRef.current) return;
 
@@ -307,6 +353,7 @@ export function MockInterviewSimulator({
 
     if (!win.SpeechRecognition && !win.webkitSpeechRecognition) {
       setSpeechSupported(false);
+      setMicUnavailable(true);
       setMode("text");
     }
   }, []);
@@ -335,6 +382,7 @@ export function MockInterviewSimulator({
   }, []);
 
   const stopListening = () => {
+    stopWaveform();
     shouldRestartRef.current = false;
     recognitionRef.current?.stop();
     setIsListening(false);
@@ -351,6 +399,7 @@ export function MockInterviewSimulator({
 
     if (!SpeechCtor) {
       setSpeechSupported(false);
+      setMicUnavailable(true);
       setMode("text");
       setStatusMessage(
         "Speech recognition is not supported in this browser — switched to typed-answer mode."
@@ -387,9 +436,11 @@ export function MockInterviewSimulator({
     };
 
     recognition.onerror = (err) => {
-      if (err.error === "not-allowed") {
+      if (err.error === "not-allowed" || err.error === "service-not-allowed") {
         shouldRestartRef.current = false;
         setIsListening(false);
+        setMicUnavailable(true);
+        stopWaveform();
         setStatusMessage(
           "Microphone permission denied — you can continue right away in Typed-Answer Mode."
         );
@@ -415,10 +466,13 @@ export function MockInterviewSimulator({
     try {
       recognition.start();
       setIsListening(true);
+      void startWaveform();
       trackInterviewStart("voice");
     } catch {
       shouldRestartRef.current = false;
       setIsListening(false);
+      setMicUnavailable(true);
+      setMode("text");
       setStatusMessage(
         "Could not start microphone recording. Please try again or use Typed Mode."
       );
@@ -470,6 +524,7 @@ export function MockInterviewSimulator({
     setAnswer("");
     setEvaluation(null);
     setShowFollowUp(false);
+    setFlipped(false);
   };
 
   const handleNextQuestion = () => {
@@ -478,6 +533,7 @@ export function MockInterviewSimulator({
     setAnswer("");
     setEvaluation(null);
     setShowFollowUp(false);
+    setFlipped(false);
   };
 
   const handleScore = () => {
@@ -493,12 +549,16 @@ export function MockInterviewSimulator({
     }
 
     setStatusMessage(null);
+    setIsProcessing(true);
     setAnswer(combined);
     setInterimText("");
     const result = evaluateAnswer(combined, question, track.slug === "hr");
-    setEvaluation(result);
-    recordAttempt(track.slug, result.overall);
-    setShowFollowUp(true);
+    window.setTimeout(() => {
+      setEvaluation(result);
+      recordAttempt(track.slug, result.overall);
+      setShowFollowUp(true);
+      setIsProcessing(false);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
 
   };
 
@@ -509,7 +569,7 @@ export function MockInterviewSimulator({
     : question.adaptiveFollowUp;
 
   return (
-    <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
+    <div className="room-panel rounded-3xl p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-semibold text-brand-200">
@@ -624,7 +684,9 @@ export function MockInterviewSimulator({
         />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
+      <div className="flip mt-5" data-flipped={flipped}>
+       <div className="flip-inner">
+        <div className="flip-face rounded-2xl p-5 text-[#F7FAF8]" style={{ background: "#084C38" }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="rounded-md bg-brand-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
@@ -670,9 +732,24 @@ export function MockInterviewSimulator({
           </div>
         </div>
 
-        <p className="mt-3 text-base font-bold leading-snug text-ink sm:text-lg">
+        <p className="mt-4 text-2xl font-extrabold leading-snug sm:text-4xl">
           &ldquo;{question.question}&rdquo;
         </p>
+        <button type="button" onClick={() => setFlipped(true)} aria-expanded={flipped}
+          className="mt-4 rounded-full border border-white/40 px-4 py-1.5 text-xs font-bold">
+          Flip for a hint
+        </button>
+        </div>
+        <div className="flip-face flip-back rounded-2xl border border-[rgba(8,76,56,.25)] bg-[#F7FAF8] p-5 text-[#084C38]">
+          <p className="text-xs font-bold uppercase tracking-wider opacity-70">Hint — concepts to cover</p>
+          <p className="mt-2 text-sm leading-relaxed">{question.keyConcepts.join(" · ")}</p>
+          <p className="mt-3 text-sm leading-relaxed"><strong>Structure:</strong> {question.sampleOutline}</p>
+          <button type="button" onClick={() => setFlipped(false)} aria-expanded={flipped}
+            className="mt-4 rounded-full border border-[rgba(8,76,56,.4)] px-4 py-1.5 text-xs font-bold">
+            Back to question
+          </button>
+        </div>
+       </div>
       </div>
 
       <div className="mt-5">
@@ -697,6 +774,11 @@ export function MockInterviewSimulator({
           </span>
         </div>
 
+        {micUnavailable && (
+          <p className="mt-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink" role="status">
+            Microphone blocked or unsupported — type your answer in the text box below.
+          </p>
+        )}
         <textarea
           id="sim-answer"
           rows={compact ? 4 : 5}
@@ -731,34 +813,39 @@ export function MockInterviewSimulator({
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-5 rounded-3xl px-4 py-5 text-center" style={{ background: "#084C38" }}>
+          <div className="wave" data-live={isListening} aria-hidden="true">
+            {levels.map((v, i) => (
+              <span key={i} style={{ height: `${isListening ? 4 + v * 40 : 4}px` }} />
+            ))}
+          </div>
+          <p className="mt-1 text-xs font-semibold text-[#F7FAF8]/80" role="status">
+            {isProcessing ? "Checking your answer" : isListening ? "Listening — answer out loud" : "Tap to answer"}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-col items-center justify-center gap-3">
           {mode === "voice" && speechSupported && (
             <button
               type="button"
               onClick={isListening ? stopListening : startListening}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm transition-colors ${
-                isListening
-                  ? "bg-red-600 text-white hover:bg-red-700"
-                  : "bg-[#1B4634] text-white hover:bg-[#24503C]"
+              aria-label={isProcessing ? "Checking your answer" : isListening ? "Stop" : "Tap to answer"}
+              aria-pressed={isListening}
+              disabled={isProcessing}
+              style={{color:"#084C38"}}
+              className={`room-action mx-auto inline-flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full px-2 text-center text-[10px] font-extrabold leading-tight text-[#084C38] shadow-lg disabled:opacity-70 ${
+                isListening ? "ring-4 ring-[#FF6B7A]/60" : ""
               }`}
             >
-              {isListening ? (
-                <>
-                  <MicOff className="h-4 w-4" aria-hidden="true" />
-                  Stop Recording
-                </>
-              ) : (
-                <>
-                  <Mic className="h-4 w-4" aria-hidden="true" />
-                  Start Speaking (en-IN)
-                </>
-              )}
+              {isProcessing ? <span className="h-8 w-8 animate-spin rounded-full border-4 border-[#084C38]/25 border-t-[#084C38]" aria-hidden="true" /> : isListening ? <Square className="h-8 w-8" aria-hidden="true" /> : <Mic className="h-10 w-10" aria-hidden="true" />}
+              {isProcessing ? "Checking your answer" : isListening ? "Stop" : "Tap to answer"}
             </button>
           )}
 
+          <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={handleScore}
+            disabled={isProcessing}
             className="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -780,6 +867,7 @@ export function MockInterviewSimulator({
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset
           </button>
+          </div>
         </div>
       </div>
 
@@ -808,43 +896,24 @@ export function MockInterviewSimulator({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3" aria-label="Scores">
             {[
-              {
-                label:
-                  track.slug === "hr"
-                    ? "STAR Structure"
-                    : "Technical Accuracy",
-                score: evaluation.accuracy,
-              },
-              {
-                label: "Depth & Trade-Offs",
-                score: evaluation.depth,
-              },
-              {
-                label: "Communication Structure",
-                score: evaluation.structure,
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-border bg-surface p-3.5"
-              >
-                <div className="flex items-center justify-between text-xs font-bold text-ink-muted">
-                  <span>{item.label}</span>
-                  <span className="font-mono text-sm text-brand-200">
-                    {item.score}/10
-                  </span>
-                </div>
-
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-50">
-                  <div
-                    className="h-full rounded-full bg-brand-600 transition-all"
-                    style={{ width: `${item.score * 10}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              { label: "Accuracy", score: shown.accuracy },
+              { label: "Depth", score: shown.depth },
+              { label: "Clarity", score: shown.clarity },
+            ].map((item) => {
+              const r = 34, c = 2 * Math.PI * r;
+              return (
+              <div key={item.label} className="flex flex-col items-center rounded-xl border border-border bg-surface p-3.5 text-center">
+                <svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label={`${item.label} ${item.score.toFixed(1)} out of 10`}>
+                  <circle cx="44" cy="44" r={r} fill="none" stroke="rgba(8,76,56,.12)" strokeWidth="8"/>
+                  <circle cx="44" cy="44" r={r} fill="none" stroke="#084C38" strokeWidth="8" strokeLinecap="round"
+                    strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(10,item.score)/10)}
+                    transform="rotate(-90 44 44)" style={{transition:"stroke-dashoffset .2s linear"}}/>
+                  <text x="44" y="49" textAnchor="middle" fontSize="17" fontWeight="800" fill="#084C38">{item.score.toFixed(1)}</text>
+                </svg>
+                <span className="mt-1 text-xs font-bold text-ink-muted">{item.label} /10</span>
+              </div>);})}
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
