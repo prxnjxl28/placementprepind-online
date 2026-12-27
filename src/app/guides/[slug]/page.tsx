@@ -86,11 +86,11 @@ export default async function GuideDetailPage({
 
       <article className="mx-auto max-w-4xl px-4 pb-12 pt-12 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-xs font-semibold text-ink-subtle">
-          <Link href="/" className="hover:text-brand-700">
+          <Link href="/" className="hover:text-brand-300">
             Home
           </Link>{" "}
           /{" "}
-          <Link href="/guides/" className="hover:text-brand-700">
+          <Link href="/guides/" className="hover:text-brand-300">
             Prep Guides
           </Link>{" "}
           / <span className="text-ink">{guide.shortTitle}</span>
@@ -98,7 +98,7 @@ export default async function GuideDetailPage({
 
         <header className="mt-5 border-b border-border pb-8">
           <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-ink-subtle">
-            <span className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2.5 py-1 font-mono text-brand-800">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#14382A] px-2.5 py-1 font-mono text-brand-200">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               {guide.category}
             </span>
@@ -117,14 +117,14 @@ export default async function GuideDetailPage({
         </header>
 
         {/* Key Takeaways */}
-        <aside className="mt-8 rounded-2xl border border-brand-200 bg-brand-50/70 p-6">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-brand-800">
+        <aside className="mt-8 rounded-2xl border border-[#2A5540] bg-[#14382A]/70 p-6">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-brand-200">
             Key Takeaways
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-ink">
             {guide.keyTakeaways.map((point) => (
               <li key={point} className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
                 <span>{point}</span>
               </li>
             ))}
@@ -158,7 +158,7 @@ export default async function GuideDetailPage({
                                 ? "noopener noreferrer"
                                 : undefined
                             }
-                            className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                            className="font-semibold text-brand-300 underline underline-offset-2 hover:text-brand-200"
                           >
                             {(seg as RichLink).text}
                           </a>
@@ -169,7 +169,7 @@ export default async function GuideDetailPage({
                 )}
               </div>
               {sec.bullets && (
-                <ul className="mt-4 space-y-2.5 rounded-2xl border border-border bg-white p-5 text-sm leading-relaxed text-ink-muted">
+                <ul className="mt-4 space-y-2.5 rounded-2xl border border-[#1E4231] bg-[#122B20] p-5 text-sm leading-relaxed text-ink-muted">
                   {sec.bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-700" />
@@ -193,17 +193,17 @@ export default async function GuideDetailPage({
                 <Link
                   key={track.slug}
                   href={`/tracks/${track.slug}/`}
-                  className="group flex items-center justify-between rounded-2xl border border-border bg-white p-4 shadow-soft hover:border-brand-600"
+                  className="group flex items-center justify-between rounded-2xl border border-[#1E4231] bg-[#122B20] p-4 shadow-soft hover:border-brand-600"
                 >
                   <div>
-                    <span className="font-mono text-[11px] font-bold uppercase text-brand-700">
+                    <span className="font-mono text-[11px] font-bold uppercase text-brand-300">
                       {track.category}
                     </span>
-                    <div className="font-extrabold text-ink group-hover:text-brand-700">
+                    <div className="font-extrabold text-ink group-hover:text-brand-300">
                       {track.name}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 text-brand-300" aria-hidden="true" />
                 </Link>
               ))}
             </div>
