@@ -15,12 +15,12 @@ It targets three gaps in interview practice: inconsistent peer feedback, the cos
 |---|---|
 | Frontend | React 19 + Vite (client-rendered SPA) |
 | Backend | Node.js + Express 5, MongoDB (Mongoose) |
-| AI and speech | Groq API (Llama 3.3 70B), ElevenLabs TTS, browser Web Speech API |
+| AI and speech | Browser Web Speech API on this site; hosted LLM/TTS are planned capstone work |
 | Resume parsing | pdf-parse, mammoth, Tesseract.js |
 
 ## What this repo is
 
-The PlacementPrep app is an authenticated, client-rendered SPA, so search engines can't crawl it well. This repo is the **public front door**: a Next.js 15 static site (`output: "export"`) that pre-renders 22+ HTML pages and links visitors into the app.
+This repo is the whole public product today: a Next.js 15 static site (`output: "export"`) with company/role question banks, a timed exam workspace (real Python/JavaScript run in-browser), voice/text mock practice with on-device rubric estimates, search and a local progress dashboard. No account, no backend calls from the live site.
 
 ### Features
 
