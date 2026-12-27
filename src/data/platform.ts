@@ -147,13 +147,13 @@ export const TECH_STACK = [
   },
   {
     layer: "LLM Inference",
-    choice: "Groq API (Llama 3.3 70B & GPT-OSS)",
-    why: "Ultra-low latency (380–680 ms measured prototype range; ~520 ms mean) and near-zero per-interview cost (~$0.0024 LLM compute for 5 questions).",
+    choice: "Planned: hosted LLM API",
+    why: "Capstone design target for follow-up generation and deeper evaluation. The live site scores on-device today; no LLM call is made from this page.",
   },
   {
     layer: "Voice Synthesis & Capture",
-    choice: "ElevenLabs Flash v2.5 + Browser Web Speech API",
-    why: "Natural low-latency neural voice with caching and free browser SpeechSynthesis fallback; browser SpeechRecognition with automatic silence restart keeps server audio storage at zero.",
+    choice: "Browser Web Speech API",
+    why: "Speech recognition and synthesis run through the browser, so no audio is stored by PlacementPrep. Neural voice is a planned capstone upgrade.",
   },
   {
     layer: "Resume Parsing & OCR",
@@ -170,8 +170,8 @@ export const DATA_FLOW_TABLE = [
   },
   {
     data: "Transcript text",
-    whereItGoes: "Sent to backend, then to LLM provider (Groq) for rubric scoring and follow-up generation",
-    storedByUs: "Yes, inside the signed-in user's account; deletable anytime on user request",
+    whereItGoes: "Scored on-device in your browser on this site; a future signed-in backend would send it for deeper evaluation only with notice",
+    storedByUs: "No account exists today — practice progress stays in your browser",
   },
   {
     data: "Resume files",
@@ -220,7 +220,7 @@ export const ROADMAP_MILESTONES = [
     date: "18 Oct 2026",
     status: "Completed",
     deliverables:
-      "Project proposal, requirements & MoSCoW specification, competitive gap analysis, feasibility & 10-item risk register, and working live prototype with 121 automated tests.",
+      "Project proposal, requirements & MoSCoW specification, competitive gap analysis, feasibility & 10-item risk register, and working live prototype.",
   },
   {
     milestone: "Milestone-2",
@@ -254,7 +254,7 @@ export const HOME_FAQS = [
   {
     question: "Is PlacementPrep India free for Indian college students?",
     answer:
-      "Yes. PlacementPrep is engineered to run directly in your browser at near-zero compute cost (~US$0.007–$0.011 measured per 5-question interview in prototype logs), replacing paid expert mock sessions with free, 24/7 spoken practice.",
+      "Yes. PlacementPrep runs directly in your browser with no account and no paywall, so spoken practice is free and available 24/7.",
   },
   {
     question: "Can I practice mock interviews without a microphone or on a mobile browser?",
