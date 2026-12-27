@@ -427,9 +427,9 @@ export default function SolveWorkspace({
                         className={`${fieldCls} resize-y font-mono`} />
                     </div>
                     <div className="overflow-hidden rounded-lg border border-[#2A5540]">
-                      <p className={`${microLabel} bg-[#0B2117] px-3 py-1.5`}>Expected output</p>
+                      <p className={`${microLabel} bg-[#0B2117] px-3 py-1.5`}>Expected output <span className="normal-case tracking-normal">(optional)</span></p>
                       <textarea value={draft.expected} onChange={(e) => set({ expected: e.target.value })}
-                        rows={3} aria-label="Expected output" placeholder="What the correct output should be"
+                        rows={3} aria-label="Expected output (optional)" placeholder={"Correct answer for the test input, e.g. 38\nFill this and Run shows pass / fail.\nLeave empty to just run."}
                         className={`${fieldCls} resize-y font-mono`} />
                     </div>
                   </div>

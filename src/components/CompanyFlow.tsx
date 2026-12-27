@@ -108,7 +108,7 @@ function sourceHost(source: string): string {
 const KIND_META: { kind: TestKind; label: string; blurb: string; Icon: typeof PenLine }[] = [
   { kind: "interview", label: "Interview", blurb: "Explain / HR / viva prompts — type your answer, rate yourself.", Icon: PenLine },
   { kind: "mcq", label: "MCQ", blurb: "Four options, instant check with explanation and live score.", Icon: ListChecks },
-  { kind: "code", label: "Code", blurb: "Coding / SQL problems — write the solution, rate yourself.", Icon: Zap },
+  { kind: "code", label: "Code", blurb: "Coding / SQL problems — open the exam IDE in a new tab to write and run code.", Icon: Zap },
 ];
 
 export default function CompanyFlow({ slug, name, category, rounds, tip, focus, questions }: CompanyFlowProps) {
@@ -306,6 +306,14 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
                           {sourceHost(q.source)}
                         </a>
                       </p>
+                      <a
+                        href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(q)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-block rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
+                      >
+                        Solve in exam IDE ↗
+                      </a>
                     </article>
                   ))}
                 </div>
@@ -478,6 +486,16 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
                 }`}
               />
               <div className="mt-3 flex flex-wrap items-center gap-3">
+                {current.kind === "code" && (
+                  <a
+                    href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(current.q)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
+                  >
+                    Open in exam IDE ↗
+                  </a>
+                )}
                 {!currentAnswer.hintShown ? (
                   <button
                     onClick={() => patchAnswer({ hintShown: true })}
@@ -542,6 +560,51 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
     ? `${mcqScore}/${items.length} correct`
     : `${got} got · ${partly} partly · ${missed} missed`;
 
+  /* ---- Result overview: topic-wise strong / weak areas ---- */
+  const scoreOf = (i: number): number => {
+    const it = items[i];
+    const a = answers[i] ?? emptyAnswer();
+    if (it.kind === "mcq") return a.selected === it.mcq.answer ? 1 : 0;
+    return a.rating === "got" ? 1 : a.rating === "partly" ? 0.5 : 0;
+  };
+  const topicOf = (i: number): string => {
+    const it = items[i];
+    return it.kind === "mcq" ? it.mcq.topic ?? "General" : it.q.topic;
+  };
+  const byTopicResult = new Map<string, { earned: number; total: number }>();
+  items.forEach((_, i) => {
+    const t = topicOf(i);
+    const row = byTopicResult.get(t) ?? { earned: 0, total: 0 };
+    row.earned += scoreOf(i);
+    row.total += 1;
+    byTopicResult.set(t, row);
+  });
+  const topicRows = [...byTopicResult.entries()]
+    .map(([topic, r]) => ({ topic, ...r, pct: Math.round((r.earned / r.total) * 100) }))
+    .sort((a, b) => b.pct - a.pct || b.total - a.total);
+  const strongAreas = topicRows.filter((r) => r.pct === 100);
+  const weakAreas = topicRows.filter((r) => r.pct < 100).sort((a, b) => a.pct - b.pct);
+  const totalEarned = items.reduce((n, _, i) => n + scoreOf(i), 0);
+  const overallPct = items.length ? Math.round((totalEarned / items.length) * 100) : 0;
+  const perQuestionSec = items.length ? Math.round(elapsed / items.length) : 0;
+  const verdict =
+    overallPct >= 80
+      ? "Strong set — this level looks comfortable. Push to a harder difficulty or a 10-question set."
+      : overallPct >= 50
+        ? "Decent base with clear gaps. Fix the weak areas below, then retake a fresh set."
+        : "This set exposed gaps worth fixing first. Revise the weak areas in Prepare, then test again.";
+  const nextSteps: string[] = [
+    ...weakAreas.slice(0, 3).map(
+      (r) => `Revise ${r.topic} in Prepare (${r.earned}/${r.total} here), then run a new random set.`,
+    ),
+    ...(weakAreas.length === 0
+      ? ["No weak area in this set — try Hard difficulty or switch test type to find your ceiling."]
+      : []),
+    ...(perQuestionSec > 90
+      ? [`Pace was ${perQuestionSec}s per question — real OAs rarely allow that. Aim to halve it.`]
+      : []),
+  ];
+
   return (
     <div className="space-y-4">
       <section className="rounded-2xl border border-border bg-surface p-6 text-center shadow-soft">
@@ -555,11 +618,98 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
             onClick={startTest}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800"
           >
-            <Shuffle size={15} /> Naya random set
+            <Shuffle size={15} /> New random set
           </button>
           {backBtn("setup", "Change setup")}
           {backBtn("home", "Back")}
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
+        <h3 className="font-bold text-ink">Overview</h3>
+        <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
+            <p className="text-xl font-bold text-ink">{overallPct}%</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Overall</p>
+          </div>
+          <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
+            <p className="text-xl font-bold text-ink">{fmtTime(elapsed)}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Time taken</p>
+          </div>
+          <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
+            <p className="text-xl font-bold text-ink">{perQuestionSec}s</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Per question</p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-ink-muted">{verdict}</p>
+        <p className="mt-2 text-xs text-ink-subtle">
+          {isMcq
+            ? "Scored instantly against the answer key, with explanations in the review below."
+            : "Self-rated against the hint — honest ratings make this overview useful. The spoken-answer scoring rubric lives on the Rubric page."}
+        </p>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <h4 className="text-sm font-bold text-brand-300">Strong areas</h4>
+            {strongAreas.length ? (
+              <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
+                {strongAreas.map((r) => (
+                  <li key={r.topic} className="flex items-center gap-2">
+                    <Check size={15} className="shrink-0 text-brand-300" />
+                    <span><span className="font-semibold text-ink">{r.topic}</span> — {r.earned}/{r.total}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-ink-muted">None fully correct in this set yet.</p>
+            )}
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-red-400">Areas to work on</h4>
+            {weakAreas.length ? (
+              <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
+                {weakAreas.map((r) => (
+                  <li key={r.topic} className="flex items-center gap-2">
+                    <X size={15} className="shrink-0 text-red-400" />
+                    <span><span className="font-semibold text-ink">{r.topic}</span> — {r.earned}/{r.total} ({r.pct}%)</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-ink-muted">Nothing missed — raise the difficulty.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 space-y-2">
+          {topicRows.map((r) => (
+            <div key={r.topic}>
+              <div className="flex justify-between text-xs font-semibold text-ink-muted">
+                <span>{r.topic}</span>
+                <span>{r.earned}/{r.total} · {r.pct}%</span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-canvas ring-1 ring-border">
+                <div
+                  className={`h-full rounded-full ${r.pct === 100 ? "bg-brand-700" : r.pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                  style={{ width: `${r.pct}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h4 className="mt-5 text-sm font-bold text-ink">Next steps</h4>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink-muted">
+          {nextSteps.map((s, i) => (
+            <li key={i}>{s}</li>
+          ))}
+        </ol>
+        <button
+          onClick={() => setView("prepare")}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-semibold text-ink hover:bg-brand-50"
+        >
+          <BookOpen size={15} /> Open Prepare for {name}
+        </button>
       </section>
 
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft">

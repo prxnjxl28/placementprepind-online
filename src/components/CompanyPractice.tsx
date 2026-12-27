@@ -44,7 +44,7 @@ export default function CompanyPractice({ slug, questions }: { slug: string; que
               <button onClick={() => setOpen(open === i ? null : i)} className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-brand-50">
                 {open === i ? "Hide hint" : "Show hint"}
               </button>
-              <Link href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(item)}`} className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Solve in exam mode</Link>
+              <Link href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(item)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Solve in exam IDE ↗</Link>
               <button onClick={() => toggle(item.q)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${done.includes(item.q) ? "bg-brand-700 text-white" : "border border-border hover:bg-brand-50"}`}>
                 {done.includes(item.q) ? "✓ Practised" : "Mark practised"}
               </button>
