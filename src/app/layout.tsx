@@ -44,6 +44,7 @@ const SEARCH_ITEMS: SearchItem[] = [
   { title: "Progress Dashboard", sub: "Streak, scores, practised questions", href: "/dashboard/", kind: "Page" },
   { title: "Company Modes", sub: "31 companies hiring in India", href: "/companies/", kind: "Page" },
   { title: "Role Modes", sub: "12 roles, what each tests", href: "/roles/", kind: "Page" },
+  { title: "Aptitude", sub: "Quant, Logical, Verbal — OA timed tests", href: "/aptitude/", kind: "Page" },
   { title: "Scoring Rubric", sub: "How the 0–10 score works", href: "/rubric/", kind: "Page" },
   ...COMPANIES.map((c) => ({ title: `${c.name} Mode`, sub: `${c.category} · ${c.roles}`, href: `/companies/${c.slug}/`, kind: "Company" })),
   ...ROLES.map((r) => ({ title: r.name, sub: r.tagline, href: `/roles/${r.slug}/`, kind: "Role" })),
