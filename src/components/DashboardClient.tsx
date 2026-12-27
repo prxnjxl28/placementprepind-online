@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Flame, Mic, Target, Trophy, ArrowRight, CalendarDays } from "lucide-react";
+import { Flame, Mic, Target, Trophy, ArrowRight, CalendarDays, Download, Upload } from "lucide-react";
 import { loadAttempts, currentStreak, dailyIndex, type Attempt } from "@/lib/progress";
 
 export interface DashCompany { slug: string; name: string; total: number }
@@ -21,6 +21,31 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
     setRoleDone(Object.fromEntries(roles.map((r) => [r.slug, readDone("pp-role", r.slug)])));
   }, [companies, roles]);
 
+  const [backupNote, setBackupNote] = useState("");
+  const exportProgress = () => {
+    const data: Record<string, string> = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith("pp-") || k.startsWith("placementprep"))) data[k] = localStorage.getItem(k) || "";
+    }
+    const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "placementprep-progress.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setBackupNote("Backup downloaded.");
+  };
+  const importProgress = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text()) as Record<string, string>;
+      Object.entries(data).forEach(([k, v]) => { if (k.startsWith("pp-") || k.startsWith("placementprep")) localStorage.setItem(k, v); });
+      setBackupNote("Imported — reloading…");
+      setTimeout(() => window.location.reload(), 600);
+    } catch { setBackupNote("That file is not a valid backup."); }
+  };
   const streak = currentStreak(attempts);
   const best = attempts.length ? Math.max(...attempts.map((a) => a.score)) : 0;
   const avg = attempts.length ? attempts.reduce((s, a) => s + a.score, 0) / attempts.length : 0;
@@ -105,7 +130,20 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
           </Link>
         </section>
       </div>
-      <p className="mt-6 text-xs text-ink-subtle">Progress lives only in this browser (localStorage) — private by design, no account needed.</p>
+      <div className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-soft">
+        <p className="text-sm font-bold text-ink">Back up your progress</p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-subtle">Progress lives only in this browser — private by design, no account needed. Export a backup file before switching phones or clearing browser data, then import it on the new device.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button onClick={exportProgress} className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand-600">
+            <Download className="h-4 w-4" aria-hidden="true" /> Export backup
+          </button>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand-600">
+            <Upload className="h-4 w-4" aria-hidden="true" /> Import backup
+            <input type="file" accept="application/json" className="sr-only" onChange={importProgress} />
+          </label>
+          {backupNote && <span className="self-center text-xs font-semibold text-brand-300">{backupNote}</span>}
+        </div>
+      </div>
     </div>
   );
 }

@@ -103,6 +103,16 @@ export function Footer() {
                   Privacy &amp; DPDP Act 2023
                 </Link>
               </li>
+              <li>
+                <Link href="/terms/" className="text-emerald-100/70 transition-colors hover:text-white">
+                  Terms of Use
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact/" className="text-emerald-100/70 transition-colors hover:text-white">
+                  Contact
+                </Link>
+              </li>
               <li className="pt-1">
                 <a
                   href="/mock-interview/"

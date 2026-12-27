@@ -5,6 +5,8 @@ import {
   FileCode2, PenLine, ListChecks, Eye, EyeOff, Copy, Trash2,
   Check, X, Timer, TerminalSquare, ChevronDown,
 } from "lucide-react";
+import { findMcq } from "@/data/mcq-bank";
+import { trackEvent } from "@/lib/analytics";
 
 export type SolveMode = "answer" | "code" | "mcq";
 
@@ -22,13 +24,14 @@ interface Draft {
   reasoning: string;
   verdict: "" | "correct" | "partial" | "wrong";
   revealed: boolean;
+  mcqChecked: boolean;
 }
 
 const emptyDraft = (mode: SolveMode): Draft => ({
   mode, answer: "", code: "", language: "Python", approach: "",
   testInput: "", expected: "", complexity: "",
   options: ["", "", "", ""], selected: null, reasoning: "",
-  verdict: "", revealed: false,
+  verdict: "", revealed: false, mcqChecked: false,
 });
 
 /** Pick the ONE workspace that matches how this question is actually tested.
@@ -137,6 +140,7 @@ export default function SolveWorkspace({
   storageKey: string; question: string; topic: string; hint: string; onSolved?: () => void;
 }) {
   const detected = useMemo(() => detectSolveMode(question, topic), [question, topic]);
+  const mcq = useMemo(() => (detected === "mcq" ? findMcq(question) : null), [detected, question]);
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(detected));
   const [loaded, setLoaded] = useState(false);
   const [savedAt, setSavedAt] = useState<string>("");
@@ -455,9 +459,13 @@ export default function SolveWorkspace({
         {/* ── MCQ answer sheet ──────────────────────────────────── */}
         {detected === "mcq" && (
           <div>
-            <p className="mb-2.5 text-xs font-semibold text-ink-subtle">
-              Answer sheet — tap your choice. Option text is optional, for when you want it on record.
-            </p>
+            {mcq ? (
+              <p className="mb-2.5 text-sm font-semibold leading-relaxed text-ink">{mcq.stem}</p>
+            ) : (
+              <p className="mb-2.5 text-xs font-semibold text-ink-subtle">
+                Answer sheet — tap your choice. Option text is optional, for when you want it on record.
+              </p>
+            )}
             <div className="space-y-2" role="radiogroup" aria-label="MCQ options">
               {draft.options.map((option, i) => {
                 const active = draft.selected === i;
@@ -468,15 +476,33 @@ export default function SolveWorkspace({
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${active ? "border-[#D8B36A] bg-[#D8B36A] text-[#0A1E15]" : "border-[#3A6B50] text-ink-muted"}`}>
                       {"ABCD"[i]}
                     </span>
-                    <input value={option} onClick={(e) => e.stopPropagation()} onPaste={blockPaste}
-                      onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; set({ options, selected: i }); }}
-                      placeholder={`Option ${"ABCD"[i]} (optional)`} aria-label={`Option ${"ABCD"[i]} text`}
-                      className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink placeholder:text-ink-subtle/60 focus:outline-none" />
+                    {mcq ? (
+                      <span className="min-w-0 flex-1 text-sm font-medium text-ink">{mcq.options[i]}</span>
+                    ) : (
+                      <input value={option} onClick={(e) => e.stopPropagation()} onPaste={blockPaste}
+                        onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; set({ options, selected: i }); }}
+                        placeholder={`Option ${"ABCD"[i]} (optional)`} aria-label={`Option ${"ABCD"[i]} text`}
+                        className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink placeholder:text-ink-subtle/60 focus:outline-none" />
+                    )}
                     {active && <Check size={16} className="shrink-0 text-[#D8B36A]" />}
                   </div>
                 );
               })}
             </div>
+            {mcq && (
+              <div className="mt-3">
+                <button disabled={draft.selected === null}
+                  onClick={() => { set({ mcqChecked: true }); trackEvent("mcq_check", { correct: draft.selected === mcq.answer }); if (draft.selected === mcq.answer) onSolved?.(); }}
+                  className="rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-40">
+                  Check answer
+                </button>
+                {draft.mcqChecked && draft.selected !== null && (
+                  <p className={`mt-2.5 text-sm font-semibold ${draft.selected === mcq.answer ? "text-[#2FBF8F]" : "text-red-400"}`}>
+                    {draft.selected === mcq.answer ? "Correct. " : `Not quite — correct is ${"ABCD"[mcq.answer]}. `}{mcq.explain}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="mt-3 overflow-hidden rounded-xl border border-[#2A5540]">
               <p className={`${microLabel} bg-[#0B2117] px-3.5 py-2`}>Elimination — why the others are wrong</p>
               <textarea value={draft.reasoning} onChange={(e) => set({ reasoning: e.target.value })} onPaste={blockPaste}

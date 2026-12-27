@@ -792,8 +792,8 @@ export function MockInterviewSimulator({
               </h4>
 
               <p className="text-xs text-ink-subtle">
-                Formative coaching estimate ({evaluation.wordCount} words).
-                Open Voice Mock for full Groq Llama 3.3 70B evaluation.
+                Formative coaching estimate ({evaluation.wordCount} words), scored on-device in your browser.
+                Use it to spot gaps, then re-answer aloud.
               </p>
             </div>
 
