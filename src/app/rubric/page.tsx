@@ -42,7 +42,7 @@ export default function RubricPage() {
             </Link>{" "}
             / <span className="text-ink">Scoring Rubric</span>
           </nav>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#14382A] px-3 py-1 font-mono text-xs font-bold text-brand-200">
             <Scale className="h-3.5 w-3.5" aria-hidden="true" />
             OPEN ASSESSMENT STANDARD
           </span>
@@ -63,7 +63,7 @@ export default function RubricPage() {
           {RUBRIC_DIMENSIONS.map((dim, idx) => (
             <article
               key={dim.name}
-              className="rounded-2xl border border-border bg-surface p-6 shadow-soft sm:p-8"
+              className="rounded-2xl border border-[#1E4231] bg-[#122B20] p-6 shadow-soft sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -83,15 +83,15 @@ export default function RubricPage() {
               <p className="mt-4 text-sm leading-relaxed text-ink-muted">{dim.description}</p>
 
               <div className="mt-6 grid gap-4 md:grid-cols-3">
-                <div className="rounded-xl border border-red-900 bg-red-950/40 p-4">
+                <div className="rounded-xl border border-red-900 bg-[#2B120E] p-4">
                   <div className="font-mono text-xs font-bold text-red-300">LOW ANCHOR</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dim.anchors.low}</p>
                 </div>
-                <div className="rounded-xl border border-saffron-500/30 bg-saffron-50 p-4">
+                <div className="rounded-xl border border-saffron-500/30 bg-[#2A2113] p-4">
                   <div className="font-mono text-xs font-bold text-saffron-700">MEDIUM ANCHOR</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dim.anchors.medium}</p>
                 </div>
-                <div className="rounded-xl border border-brand-200 bg-brand-50 p-4">
+                <div className="rounded-xl border border-[#2A5540] bg-[#14382A] p-4">
                   <div className="font-mono text-xs font-bold text-brand-200">HIGH ANCHOR</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dim.anchors.high}</p>
                 </div>
@@ -106,10 +106,10 @@ export default function RubricPage() {
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {TARGET_METRICS.map((m) => (
-              <div key={m.metric} className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
+              <div key={m.metric} className="rounded-2xl border border-[#1E4231] bg-[#122B20] p-5 shadow-soft">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-extrabold text-ink">{m.metric}</h3>
-                  <span className="rounded-lg bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold text-brand-200">
+                  <span className="rounded-lg bg-[#14382A] px-2.5 py-1 font-mono text-xs font-bold text-brand-200">
                     {m.target}
                   </span>
                 </div>
@@ -119,7 +119,7 @@ export default function RubricPage() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-6">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#1E4231] bg-[#122B20] p-6">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-6 w-6 text-brand-300" aria-hidden="true" />
             <p className="text-sm font-semibold text-ink">
