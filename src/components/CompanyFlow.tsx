@@ -4,7 +4,7 @@ import {
   ArrowLeft, BookOpen, Check, ChevronDown, Eye, ListChecks,
   PenLine, Shuffle, Timer, Trophy, X, Zap,
 } from "lucide-react";
-import type { CompanyQuestion } from "@/data/companies";
+import { toDifficulty } from "@/components/DifficultySelect";
 import { MCQ_BANK, MCQ_POOLS } from "@/data/mcq-bank";
 
 /**
@@ -14,6 +14,17 @@ import { MCQ_BANK, MCQ_POOLS } from "@/data/mcq-bank";
  * Interview / MCQ / Code × difficulty × 5/10, one question at a time).
  */
 
+/** Normalized question shape — company bank (with source/basis) and role
+ *  bank (Beginner/Intermediate/Advanced levels, no source) both fit. */
+export interface FlowQuestion {
+  topic: string;
+  level: string;
+  q: string;
+  hint: string;
+  source?: string;
+  basis?: string;
+}
+
 export interface CompanyFlowProps {
   slug: string;
   name: string;
@@ -21,7 +32,9 @@ export interface CompanyFlowProps {
   rounds: string[];
   tip: string;
   focus: string[];
-  questions: CompanyQuestion[];
+  questions: FlowQuestion[];
+  /** "company" (default) or "role" — drives copy + /solve/ link type. */
+  entity?: "company" | "role";
 }
 
 type View = "home" | "prepare" | "setup" | "run" | "result";
@@ -40,7 +53,7 @@ interface McqQ {
 
 type TestItem =
   | { kind: "mcq"; mcq: McqQ }
-  | { kind: "interview" | "code"; q: CompanyQuestion };
+  | { kind: "interview" | "code"; q: FlowQuestion };
 
 interface AnswerState {
   selected: number | null; // MCQ choice (checked instantly on pick)
@@ -54,7 +67,7 @@ const emptyAnswer = (): AnswerState => ({ selected: null, text: "", hintShown: f
 /** Inline copy of SolveWorkspace.detectSolveMode's logic, mapped to test kinds:
  *  explicit coding/SQL/implement/write-query → code, explicit MCQ → mcq,
  *  everything else (explain/viva/HR/essay) → interview. */
-function classify(q: CompanyQuestion): TestKind {
+function classify(q: FlowQuestion): TestKind {
   const text = `${q.topic} ${q.q}`.toLowerCase();
   const prompt = q.q.toLowerCase();
   const topic = q.topic.toLowerCase();
@@ -111,7 +124,7 @@ const KIND_META: { kind: TestKind; label: string; blurb: string; Icon: typeof Pe
   { kind: "code", label: "Code", blurb: "Coding / SQL problems — open the exam IDE in a new tab to write and run code.", Icon: Zap },
 ];
 
-export default function CompanyFlow({ slug, name, category, rounds, tip, focus, questions }: CompanyFlowProps) {
+export default function CompanyFlow({ slug, name, category, rounds, tip, focus, questions, entity = "company" }: CompanyFlowProps) {
   const [view, setView] = useState<View>("home");
   const [kind, setKind] = useState<TestKind>("interview");
   const [difficulty, setDifficulty] = useState<Difficulty>("All");
@@ -156,7 +169,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
       return merged.map((mcq) => ({ kind: "mcq" as const, mcq }));
     }
     return classified
-      .filter((c) => c.kind === kind && (difficulty === "All" || c.q.level === difficulty))
+      .filter((c) => c.kind === kind && (difficulty === "All" || toDifficulty(c.q.level) === difficulty))
       .map((c) => ({ kind, q: c.q }));
   }, [kind, difficulty, category, classified]);
 
@@ -211,7 +224,9 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
           <BookOpen size={28} className="text-brand-300" />
           <h2 className="mt-3 text-xl font-bold text-ink">Prepare</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            {name}&apos;s rounds, focus areas and the full question bank — grouped topic-wise with hints and sources.
+            {entity === "role"
+              ? "How this role is tested, focus areas and the full question bank — grouped topic-wise with hints."
+              : `${name}'s rounds, focus areas and the full question bank — grouped topic-wise with hints and sources.`}
           </p>
           <p className="mt-3 text-xs font-bold uppercase tracking-wide text-brand-300">
             {rounds.length} rounds · {questions.length} questions
@@ -236,7 +251,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
 
   /* ---------------- Prepare ---------------- */
   if (view === "prepare") {
-    const byTopic = new Map<string, CompanyQuestion[]>();
+    const byTopic = new Map<string, FlowQuestion[]>();
     for (const q of questions) {
       const list = byTopic.get(q.topic) ?? [];
       list.push(q);
@@ -247,7 +262,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
         {backBtn("home", "Back")}
 
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft sm:p-6">
-          <h2 className="text-lg font-bold text-ink">How {name} hires</h2>
+          <h2 className="text-lg font-bold text-ink">{entity === "role" ? "How this role is tested" : `How ${name} hires`}</h2>
           <ol className="relative ml-2 mt-4 space-y-4 border-l border-border pl-6">
             {rounds.map((round, i) => (
               <li key={i} className="relative">
@@ -277,7 +292,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
         <section>
           <h2 className="text-lg font-bold text-ink">Question bank by topic</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            {questions.length} questions across {byTopic.size} topics — open a topic to see its questions, hints and sources.
+            {questions.length} questions across {byTopic.size} topics — open a topic to see its questions and hints{entity === "company" ? " and sources" : ""}.
           </p>
           <div className="mt-4 space-y-3">
             {[...byTopic.entries()].map(([topic, qs]) => (
@@ -294,20 +309,24 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
                     <article key={i}>
                       <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
                         <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{q.level}</span>
-                        <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">
-                          {q.basis === "official" ? "Official prep" : "Reported pattern"}
-                        </span>
+                        {q.basis && (
+                          <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">
+                            {q.basis === "official" ? "Official prep" : "Reported pattern"}
+                          </span>
+                        )}
                       </div>
                       <h3 className="mt-1.5 font-semibold text-ink">{q.q}</h3>
                       <p className="mt-1 text-sm text-ink-muted">Hint: {q.hint}</p>
-                      <p className="mt-1 text-xs text-ink-subtle">
-                        Source:{" "}
-                        <a href={q.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-300 hover:underline">
-                          {sourceHost(q.source)}
-                        </a>
-                      </p>
+                      {q.source && (
+                        <p className="mt-1 text-xs text-ink-subtle">
+                          Source:{" "}
+                          <a href={q.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-300 hover:underline">
+                            {sourceHost(q.source)}
+                          </a>
+                        </p>
+                      )}
                       <a
-                        href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(q)}`}
+                        href={`/solve/?type=${entity}&slug=${slug}&q=${questions.indexOf(q)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-2 inline-block rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
@@ -488,7 +507,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {current.kind === "code" && (
                   <a
-                    href={`/solve/?type=company&slug=${slug}&q=${questions.indexOf(current.q)}`}
+                    href={`/solve/?type=${entity}&slug=${slug}&q=${questions.indexOf(current.q)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
