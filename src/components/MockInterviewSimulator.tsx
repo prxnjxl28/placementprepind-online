@@ -273,6 +273,8 @@ export function MockInterviewSimulator({
   const [levels, setLevels] = useState<number[]>(() => Array(24).fill(0));
   const [shown, setShown] = useState({ accuracy: 0, depth: 0, clarity: 0 });
   const waveRafRef = useRef(0);
+  const voicePulseRef = useRef(0);
+  const interimRef = useRef("");
   const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldRestartRef = useRef(false);
@@ -326,11 +328,14 @@ export function MockInterviewSimulator({
   };
   const startWaveform = () => {
     cancelAnimationFrame(waveRafRef.current);
-    const t0 = performance.now();
     const loop = (t: number) => {
-      const k = (t - t0) / 1000;
+      // Amplitude comes from recognition events (speechstart/result),
+      // never a getUserMedia stream. Pulse decays between events.
+      voicePulseRef.current *= 0.94;
+      const amp = Math.max(0.05, voicePulseRef.current);
+      const k = t / 1000;
       setLevels(Array.from({ length: 24 }, (_, i) =>
-        Math.max(0.06, 0.35 + 0.3 * Math.sin(k * 6 + i * 0.7) * Math.sin(k * 2.3 + i))));
+        Math.max(0.04, amp * (0.55 + 0.45 * Math.sin(k * 9 + i * 0.8)))));
       waveRafRef.current = requestAnimationFrame(loop);
     };
     waveRafRef.current = requestAnimationFrame(loop);
@@ -358,6 +363,11 @@ export function MockInterviewSimulator({
     }
     stopWaveform();
     setIsListening(false);
+    if (interimRef.current.trim()) {
+      const pending = interimRef.current.trim();
+      setAnswer((prev) => `${prev}${prev ? " " : ""}${pending}`);
+    }
+    interimRef.current = "";
     setInterimText("");
   };
 
@@ -446,7 +456,7 @@ export function MockInterviewSimulator({
     recognition.lang = "en-IN";
     recognition.onstart = () => { setIsListening(true); setStatusMessage("Listening — speak now."); };
     recognition.onaudiostart = () => setStatusMessage("Listening — speak now.");
-    recognition.onspeechstart = () => setStatusMessage(null);
+    recognition.onspeechstart = () => { voicePulseRef.current = 1; setStatusMessage(null); };
 
     recognition.onresult = (event) => {
       let finalChunk = "";
@@ -466,6 +476,8 @@ export function MockInterviewSimulator({
         setAnswer((prev) => `${prev}${prev ? " " : ""}${finalChunk.trim()}`);
       }
 
+      voicePulseRef.current = Math.min(1, 0.45 + (finalChunk.length + liveChunk.length) / 60);
+      interimRef.current = liveChunk;
       setInterimText(liveChunk);
     };
 
@@ -850,7 +862,7 @@ export function MockInterviewSimulator({
           >
             Your Answer Transcript{" "}
             {mode === "voice"
-              ? "(Live Speech-to-Text + Editable)"
+              ? "(Live Speech-to-Text — tap Stop, then edit before Evaluate)"
               : "(Typed Accessibility Mode)"}
           </label>
 
@@ -880,6 +892,7 @@ export function MockInterviewSimulator({
               trackInterviewStart("text");
             }
 
+            interimRef.current = "";
             setInterimText("");
             setAnswer(value);
           }}
@@ -947,6 +960,7 @@ export function MockInterviewSimulator({
             onClick={() => {
               stopListening();
               setAnswer("");
+              interimRef.current = "";
               setInterimText("");
               setEvaluation(null);
               setShowFollowUp(false);
