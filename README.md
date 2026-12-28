@@ -52,7 +52,7 @@ Copy `.env.example` to `.env.local` and optionally set:
 - `LLM_MODEL` / `LLM_BASE_URL`: optional OpenAI-compatible provider settings
 - `AI_SCORE_RATE_LIMIT_PER_MINUTE`: optional per-IP scoring limit (default 10)
 
-Without `LLM_API_KEY`, `/api/score` returns 503 and the simulator uses its labelled keyword fallback.
+Without `LLM_API_KEY`, `/api/score` returns 503 ("AI scoring is not configured.") and the simulator uses its labelled keyword fallback. On Vercel, set `LLM_API_KEY` (optionally `LLM_MODEL`, `LLM_BASE_URL`) for **Preview** deployments as well as Production — a Production-only variable does not reach preview URLs — then redeploy the preview.
 
 ## Deployment
 
