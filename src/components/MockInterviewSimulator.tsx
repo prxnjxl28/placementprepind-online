@@ -55,6 +55,10 @@ interface SpeechRecognitionLike {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
+  maxAlternatives?: number;
+  onstart: (() => void) | null;
+  onaudiostart: (() => void) | null;
+  onspeechstart: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -268,7 +272,8 @@ export function MockInterviewSimulator({
   const [flipped, setFlipped] = useState(false);
   const [levels, setLevels] = useState<number[]>(() => Array(24).fill(0));
   const [shown, setShown] = useState({ accuracy: 0, depth: 0, clarity: 0 });
-  const audioRef = useRef<{ ctx: AudioContext; stream: MediaStream; raf: number } | null>(null);
+  const waveRafRef = useRef(0);
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldRestartRef = useRef(false);
   const hasTrackedInterviewStartRef = useRef(false);
@@ -311,54 +316,24 @@ export function MockInterviewSimulator({
     return () => cancelAnimationFrame(raf);
   }, [evaluation]);
 
-  const waveRequestRef = useRef(0);
+  // Waveform is animated WITHOUT opening a second microphone stream.
+  // Previously getUserMedia ran alongside SpeechRecognition; on phones
+  // (and some Android Chrome builds) the two mic consumers clash and
+  // recognition silently hears nothing. Recognition now owns the mic alone.
   const stopWaveform = () => {
-    // Invalidate any in-flight getUserMedia: when it resolves, its tracks
-    // are stopped immediately instead of opening the mic after Stop.
-    waveRequestRef.current += 1;
-    const audio = audioRef.current;
-    audioRef.current = null;
-    if (!audio) return;
-    cancelAnimationFrame(audio.raf);
-    audio.stream.getTracks().forEach((t) => t.stop());
-    void audio.ctx.close().catch(() => {});
+    cancelAnimationFrame(waveRafRef.current);
     setLevels(Array(24).fill(0));
   };
-  const startWaveform = async () => {
-    const request = ++waveRequestRef.current;
-    // Never stack streams: release any previous one before acquiring anew.
-    const prev = audioRef.current;
-    audioRef.current = null;
-    if (prev) {
-      cancelAnimationFrame(prev.raf);
-      prev.stream.getTracks().forEach((t) => t.stop());
-      void prev.ctx.close().catch(() => {});
-    }
-    let stream: MediaStream | undefined;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (request !== waveRequestRef.current) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      const ctx = new AudioContext();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      ctx.createMediaStreamSource(stream).connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const entry = { ctx, stream, raf: 0 };
-      const loop = () => {
-        if (audioRef.current !== entry) return;
-        analyser.getByteFrequencyData(data);
-        setLevels(Array.from({ length: 24 }, (_, i) => Math.max(0.04,(data[i*2]??0)/255)));
-        entry.raf = requestAnimationFrame(loop);
-      };
-      audioRef.current = entry;
-      entry.raf = requestAnimationFrame(loop);
-    } catch {
-      stream?.getTracks().forEach((t) => t.stop());
-      /* waveform is decorative; speech recognition still runs */
-    }
+  const startWaveform = () => {
+    cancelAnimationFrame(waveRafRef.current);
+    const t0 = performance.now();
+    const loop = (t: number) => {
+      const k = (t - t0) / 1000;
+      setLevels(Array.from({ length: 24 }, (_, i) =>
+        Math.max(0.06, 0.35 + 0.3 * Math.sin(k * 6 + i * 0.7) * Math.sin(k * 2.3 + i))));
+      waveRafRef.current = requestAnimationFrame(loop);
+    };
+    waveRafRef.current = requestAnimationFrame(loop);
   };
 
   // Single release path for the mic: abort recognition (stop() can hold
@@ -366,9 +341,13 @@ export function MockInterviewSimulator({
   // it, and stop the waveform stream's tracks.
   const stopListening = () => {
     shouldRestartRef.current = false;
+    if (restartTimerRef.current) { clearTimeout(restartTimerRef.current); restartTimerRef.current = null; }
     const recognition = recognitionRef.current;
     recognitionRef.current = null;
     if (recognition) {
+      recognition.onstart = null;
+      recognition.onaudiostart = null;
+      recognition.onspeechstart = null;
       recognition.onresult = null;
       recognition.onerror = null;
       recognition.onend = null;
@@ -403,9 +382,10 @@ export function MockInterviewSimulator({
     };
 
     if (!win.SpeechRecognition && !win.webkitSpeechRecognition) {
+      // e.g. iPhone Safari/Chrome: no Web Speech API at all.
       setSpeechSupported(false);
       setMicUnavailable(true);
-      setMode("text");
+      setStatusMessage("Voice answers are not supported in this browser (iPhone browsers do not provide speech recognition). Type your answer below, or open this page in Chrome on Android/desktop for voice.");
     }
   }, []);
 
@@ -449,19 +429,24 @@ export function MockInterviewSimulator({
     if (!SpeechCtor) {
       setSpeechSupported(false);
       setMicUnavailable(true);
-      setMode("text");
-      setStatusMessage(
-        "Speech recognition is not supported in this browser — switched to typed-answer mode."
-      );
+      setStatusMessage("Voice answers are not supported in this browser (iPhone browsers do not provide speech recognition). Type your answer below, or open this page in Chrome on Android/desktop for voice.");
+      document.getElementById("sim-answer")?.focus();
       return;
     }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
 
     setStatusMessage(null);
 
     const recognition = new SpeechCtor();
-    recognition.continuous = true;
+    const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    recognition.continuous = !isMobile; // mobile engines end sessions; we restart below
     recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
     recognition.lang = "en-IN";
+    recognition.onstart = () => { setIsListening(true); setStatusMessage("Listening — speak now."); };
+    recognition.onaudiostart = () => setStatusMessage("Listening — speak now.");
+    recognition.onspeechstart = () => setStatusMessage(null);
 
     recognition.onresult = (event) => {
       let finalChunk = "";
@@ -492,25 +477,33 @@ export function MockInterviewSimulator({
           "Microphone permission denied — you can continue right away in Typed-Answer Mode."
         );
         setMode("text");
-      } else if (err.error !== "no-speech" && err.error !== "aborted") {
-        // audio-capture / network / language errors end the session:
-        // release the mic instead of leaving the waveform stream open.
+      } else if (err.error === "no-speech") {
+        setStatusMessage("No speech heard yet — keep speaking, or tap Stop and try again closer to the mic.");
+        // onend restart (below) keeps the session alive.
+      } else if (err.error !== "aborted") {
         stopListening();
         setStatusMessage(
-          "Voice recording stopped — tap to answer again or use Typed Mode."
+          err.error === "audio-capture"
+            ? "No microphone found or it is busy in another app — close other recording apps and tap to answer again."
+            : err.error === "network"
+              ? "Speech recognition needs an internet connection — check your connection and tap to answer again."
+              : "Voice recording stopped — tap to answer again or use Typed Mode."
         );
       }
     };
 
     recognition.onend = () => {
       if (shouldRestartRef.current && recognitionRef.current === recognition) {
-        try {
-          recognition.start();
-          return;
-        } catch { /* fall through to release */ }
+        // Mobile engines stop after each phrase/silence. Restart after a
+        // short delay — immediate restart throws InvalidStateError and
+        // the mic appears dead.
+        restartTimerRef.current = setTimeout(() => {
+          if (!shouldRestartRef.current || recognitionRef.current !== recognition) return;
+          try { recognition.start(); }
+          catch { if (recognitionRef.current === recognition) stopListening(); }
+        }, 300);
+        return;
       }
-      // Recognition ended (silence timeout, error, restart failure):
-      // the waveform stream must not keep the mic open on its own.
       if (recognitionRef.current === recognition) stopListening();
     };
 
@@ -520,7 +513,7 @@ export function MockInterviewSimulator({
     try {
       recognition.start();
       setIsListening(true);
-      void startWaveform();
+      startWaveform();
       trackInterviewStart("voice");
     } catch {
       stopListening();
@@ -688,11 +681,10 @@ export function MockInterviewSimulator({
           <button
             type="button"
             onClick={() => setMode("voice")}
-            disabled={!speechSupported}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               mode === "voice"
                 ? "bg-brand-700 text-white"
-                : "text-ink-muted hover:text-ink disabled:opacity-40"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             <Mic className="h-3.5 w-3.5" aria-hidden="true" />
@@ -922,7 +914,7 @@ export function MockInterviewSimulator({
           </p>
         </div>
         <div className="mt-4 flex flex-col items-center justify-center gap-3">
-          {mode === "voice" && speechSupported && (
+          {mode === "voice" && (
             <button
               type="button"
               onClick={isListening ? stopListening : startListening}
