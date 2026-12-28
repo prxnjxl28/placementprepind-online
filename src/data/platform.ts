@@ -152,8 +152,8 @@ export const TECH_STACK = [
   },
   {
     layer: "Voice Synthesis & Capture",
-    choice: "Browser Web Speech API",
-    why: "Speech recognition and synthesis run through the browser, so no audio is stored by PlacementPrep. Neural voice is a planned capstone upgrade.",
+    choice: "MediaRecorder + server speech-to-text, browser recognition as fallback",
+    why: "Answers are recorded in the browser (including iPhone) and transcribed by a server-side speech-to-text model; audio is never stored by PlacementPrep. Browser speech recognition (en-IN) is the fallback.",
   },
   {
     layer: "Resume Parsing & OCR",
@@ -165,7 +165,7 @@ export const TECH_STACK = [
 export const DATA_FLOW_TABLE = [
   {
     data: "Microphone audio",
-    whereItGoes: "Captured in browser; Web Speech API may send audio to the browser vendor's speech service",
+    whereItGoes: "Recorded in your browser, then sent through our server to our AI provider for transcription (max 2 minutes). If that is unavailable, browser speech recognition may send audio to the browser vendor's speech service",
     storedByUs: "No — zero audio is ever stored by PlacementPrep",
   },
   {
@@ -269,11 +269,11 @@ export const HOME_FAQS = [
   {
     question: "How does the 0–10 scoring rubric evaluate my answers?",
     answer:
-      "Every answer receives schema-validated sub-scores from 0 to 10 across Technical Accuracy (or STAR Structure for HR), Depth & Trade-Off Reasoning, and Communication Structure — along with strengths, weaknesses, suggested practice topics, and a full transcript.",
+      "Every answer receives sub-scores from 0 to 10 across Technical Accuracy (or STAR Structure for HR), Depth & Trade-Off Reasoning, and Communication Structure — along with strengths, weaknesses, suggested practice topics, and a full transcript.",
   },
   {
     question: "Does PlacementPrep record my microphone audio or webcam video?",
     answer:
-      "No. Microphone audio is processed for live transcription and never stored by PlacementPrep. The optional webcam preview runs strictly locally in your browser and is never recorded or transmitted.",
+      "No. Recorded audio is sent to our AI provider only to transcribe it and is never stored by PlacementPrep. The optional webcam preview runs strictly locally in your browser and is never recorded or transmitted.",
   },
 ] as const;
