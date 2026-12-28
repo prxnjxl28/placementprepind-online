@@ -20,7 +20,7 @@ It targets three gaps in interview practice: inconsistent peer feedback, the cos
 
 ## What this repo is
 
-This repo is the whole public product today: a Next.js 15 static site (`output: "export"`) with company/role question banks, a timed exam workspace (real Python/JavaScript run in-browser), voice/text mock practice with on-device rubric estimates, search and a local progress dashboard. No account, no backend calls from the live site.
+This repo is the whole public product today: a Next.js 15 site (pages prerendered, plus a server route for AI scoring) with company/role question banks, a timed exam workspace (real Python/JavaScript run in-browser), voice/text mock practice with AI rubric scoring and a labelled keyword fallback, search and a local progress dashboard. No account is required.
 
 ### Features
 
@@ -48,6 +48,11 @@ Copy `.env.example` to `.env.local` and optionally set:
 
 - `NEXT_PUBLIC_GSC_VERIFICATION`: Google Search Console HTML-tag token
 - `NEXT_PUBLIC_GA_ID`: Google Analytics 4 Measurement ID
+- `LLM_API_KEY`: server-only key for AI scoring (set in Vercel; never `NEXT_PUBLIC_`)
+- `LLM_MODEL` / `LLM_BASE_URL`: optional OpenAI-compatible provider settings
+- `AI_SCORE_RATE_LIMIT_PER_MINUTE`: optional per-IP scoring limit (default 10)
+
+Without `LLM_API_KEY`, `/api/score` returns 503 and the simulator uses its labelled keyword fallback.
 
 ## Deployment
 
