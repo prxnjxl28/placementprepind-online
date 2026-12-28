@@ -101,6 +101,7 @@ export default function PrivacyPage() {
               <li>• Explicit consent screen before a student&apos;s first authenticated session.</li>
               <li>• Clear statement that all rubric scores are formative coaching feedback — never automated hiring decisions.</li>
               <li>• Scoring prompts grade strictly on answer content and communication rubric — never name, gender, or accent.</li>
+              <li>• When you tap Evaluate, your question and answer transcript are sent through our server to our AI provider to produce accuracy, depth and clarity scores, feedback, and a follow-up question. Do not include personal or confidential information in an answer. If AI scoring is unavailable, labelled keyword scoring runs in your browser instead.</li>
               <li>• Focus-event telemetry (tab switch, window blur, paste) is summarized strictly as informational self-awareness, not punitive proctoring.</li>
             </ul>
           </div>
