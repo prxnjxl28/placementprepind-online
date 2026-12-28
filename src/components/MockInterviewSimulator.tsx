@@ -258,6 +258,8 @@ export function MockInterviewSimulator({
   const [interimText, setInterimText] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [recordSecondsLeft, setRecordSecondsLeft] = useState(120);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
   const [micUnavailable, setMicUnavailable] = useState(false);
@@ -279,6 +281,12 @@ export function MockInterviewSimulator({
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldRestartRef = useRef(false);
   const hasTrackedInterviewStartRef = useRef(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordStreamRef = useRef<MediaStream | null>(null);
+  const recordChunksRef = useRef<Blob[]>([]);
+  const recordDiscardRef = useRef(false);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const track = useMemo(
     () =>
@@ -324,7 +332,26 @@ export function MockInterviewSimulator({
   // recognition silently hears nothing. Recognition now owns the mic alone.
   const stopWaveform = () => {
     cancelAnimationFrame(waveRafRef.current);
+    if (audioCtxRef.current) { void audioCtxRef.current.close().catch(() => {}); audioCtxRef.current = null; }
     setLevels(Array(24).fill(0));
+  };
+  const startAnalyserWaveform = (stream: MediaStream) => {
+    // Waveform reads the recorder's own stream — no second mic consumer.
+    try {
+      const ctx = new AudioContext();
+      audioCtxRef.current = ctx;
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const loop = () => {
+        analyser.getByteFrequencyData(data);
+        setLevels(Array.from({ length: 24 }, (_, i) =>
+          Math.max(0.04, (data[Math.floor((i / 24) * data.length * 0.7)] || 0) / 255)));
+        waveRafRef.current = requestAnimationFrame(loop);
+      };
+      waveRafRef.current = requestAnimationFrame(loop);
+    } catch { startWaveform(); }
   };
   const startWaveform = () => {
     cancelAnimationFrame(waveRafRef.current);
@@ -345,6 +372,15 @@ export function MockInterviewSimulator({
   // the mic while it finalises), drop handlers so onend cannot restart
   // it, and stop the waveform stream's tracks.
   const stopListening = () => {
+    // Discard (do not transcribe) any in-progress recording: used on
+    // question change, reset, typed mode, tab hide and Evaluate.
+    recordDiscardRef.current = true;
+    if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch { /* already stopped */ } }
+    recordStreamRef.current?.getTracks().forEach((t) => t.stop());
+    recordStreamRef.current = null;
     shouldRestartRef.current = false;
     if (restartTimerRef.current) { clearTimeout(restartTimerRef.current); restartTimerRef.current = null; }
     const recognition = recognitionRef.current;
@@ -391,11 +427,11 @@ export function MockInterviewSimulator({
       webkitSpeechRecognition?: new () => SpeechRecognitionLike;
     };
 
-    if (!win.SpeechRecognition && !win.webkitSpeechRecognition) {
-      // e.g. iPhone Safari/Chrome: no Web Speech API at all.
+    const canRecord = typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+    if (!canRecord && !win.SpeechRecognition && !win.webkitSpeechRecognition) {
       setSpeechSupported(false);
       setMicUnavailable(true);
-      setStatusMessage("Voice answers are not supported in this browser (iPhone browsers do not provide speech recognition). Type your answer below, or open this page in Chrome on Android/desktop for voice.");
+      setStatusMessage("Voice answers are not supported in this browser. Type your answer below instead.");
     }
   }, []);
 
@@ -427,7 +463,7 @@ export function MockInterviewSimulator({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const startListening = () => {
+  const startBrowserRecognition = () => {
     if (recognitionRef.current) return; // already recording; never stack sessions
     const win = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionLike;
@@ -439,7 +475,7 @@ export function MockInterviewSimulator({
     if (!SpeechCtor) {
       setSpeechSupported(false);
       setMicUnavailable(true);
-      setStatusMessage("Voice answers are not supported in this browser (iPhone browsers do not provide speech recognition). Type your answer below, or open this page in Chrome on Android/desktop for voice.");
+      setStatusMessage("Voice answers are not supported in this browser. Type your answer below instead.");
       document.getElementById("sim-answer")?.focus();
       return;
     }
@@ -536,6 +572,110 @@ export function MockInterviewSimulator({
       );
     }
   };
+
+  // Primary path: record with MediaRecorder (works on iPhone Safari,
+  // which has no Web Speech API) and transcribe server-side. Browser
+  // speech recognition (en-IN) is only the fallback if recording or
+  // transcription fails.
+  const startRecording = async () => {
+    if (recorderRef.current || recognitionRef.current) return;
+    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      startBrowserRecognition();
+      return;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+    setStatusMessage(null);
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      startBrowserRecognition();
+      return;
+    }
+    const mimeType = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
+      .find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } });
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    } catch {
+      stream.getTracks().forEach((t) => t.stop());
+      startBrowserRecognition();
+      return;
+    }
+    recordChunksRef.current = [];
+    recordDiscardRef.current = false;
+    recorderRef.current = recorder;
+    recordStreamRef.current = stream;
+    recorder.ondataavailable = (e) => { if (e.data.size) recordChunksRef.current.push(e.data); };
+    recorder.onstop = () => {
+      const chunks = recordChunksRef.current;
+      recordChunksRef.current = [];
+      stream.getTracks().forEach((t) => t.stop());
+      if (recordStreamRef.current === stream) recordStreamRef.current = null;
+      if (recorderRef.current === recorder) recorderRef.current = null;
+      if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+      stopWaveform();
+      setIsListening(false);
+      if (recordDiscardRef.current) { recordDiscardRef.current = false; return; }
+      const type = recorder.mimeType || mimeType || "audio/webm";
+      const ext = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+      void transcribeRecording(new Blob(chunks, { type }), ext);
+    };
+    recorder.start(1000);
+    setIsListening(true);
+    setRecordSecondsLeft(120);
+    startAnalyserWaveform(stream);
+    trackInterviewStart("voice");
+    setStatusMessage("Recording — answer out loud, then tap Stop. Max 2 minutes.");
+    const startedAt = Date.now();
+    recordTimerRef.current = setInterval(() => {
+      const left = 120 - Math.floor((Date.now() - startedAt) / 1000);
+      setRecordSecondsLeft(Math.max(0, left));
+      if (left <= 0) stopRecording();
+    }, 500);
+  };
+
+  const stopRecording = () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recordDiscardRef.current = false;
+      try { recorder.stop(); } catch { /* onstop still fires */ }
+    } else {
+      stopListening();
+    }
+  };
+
+  const transcribeRecording = async (blob: Blob, ext: string) => {
+    if (blob.size < 1000) {
+      setStatusMessage("That recording was too short — tap to answer and speak for a few seconds.");
+      return;
+    }
+    setIsTranscribing(true);
+    setStatusMessage("Transcribing your answer…");
+    try {
+      const form = new FormData();
+      form.append("audio", blob, `answer.${ext}`);
+      form.append("hint", `${question.question} ${question.keyConcepts.join(", ")}`);
+      const response = await fetch("/api/transcribe/", { method: "POST", body: form, signal: AbortSignal.timeout(90_000) });
+      if (!response.ok) throw new Error("Transcription unavailable");
+      const data = (await response.json()) as { transcript?: unknown };
+      const transcript = typeof data.transcript === "string" ? data.transcript.trim() : "";
+      if (!transcript) throw new Error("Empty transcript");
+      setAnswer((prev) => `${prev}${prev ? " " : ""}${transcript}`);
+      setStatusMessage("Transcript ready — edit it below if needed, then tap Evaluate.");
+      document.getElementById("sim-answer")?.focus();
+    } catch {
+      // Fall back to browser speech recognition (en-IN) and let the
+      // student speak again; typed mode remains available too.
+      setStatusMessage("Server transcription failed — switching to browser speech recognition. Please speak your answer again.");
+      startBrowserRecognition();
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
+  const startListening = () => { void startRecording(); };
 
   const speakText = (text: string) => {
     if (
@@ -862,7 +1002,7 @@ export function MockInterviewSimulator({
           >
             Your Answer Transcript{" "}
             {mode === "voice"
-              ? "(Live Speech-to-Text — tap Stop, then edit before Evaluate)"
+              ? "(Record, tap Stop, then edit the transcript before Evaluate)"
               : "(Typed Accessibility Mode)"}
           </label>
 
@@ -923,17 +1063,17 @@ export function MockInterviewSimulator({
             ))}
           </div>
           <p className="mt-1 text-xs font-semibold text-[#F7FAF8]/80" role="status">
-            {isProcessing ? "Checking your answer" : isListening ? "Listening — answer out loud" : "Tap to answer"}
+            {isTranscribing ? "Transcribing your answer…" : isProcessing ? "Checking your answer" : isListening ? `Recording — ${Math.floor(recordSecondsLeft / 60)}:${String(recordSecondsLeft % 60).padStart(2, "0")} left, tap Stop when done` : "Tap to answer"}
           </p>
         </div>
         <div className="mt-4 flex flex-col items-center justify-center gap-3">
           {mode === "voice" && (
             <button
               type="button"
-              onClick={isListening ? stopListening : startListening}
+              onClick={isListening ? stopRecording : startListening}
               aria-label={isProcessing ? "Checking your answer" : isListening ? "Stop" : "Tap to answer"}
               aria-pressed={isListening}
-              disabled={isProcessing}
+              disabled={isProcessing || isTranscribing}
               style={{color:"#084C38"}}
               className={`room-action mx-auto inline-flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full px-2 text-center text-[10px] font-extrabold leading-tight text-[#084C38] shadow-lg disabled:opacity-70 ${
                 isListening ? "ring-4 ring-[#FF6B7A]/60" : ""
@@ -973,9 +1113,9 @@ export function MockInterviewSimulator({
           </button>
           </div>
           <p className="max-w-xl text-center text-xs leading-relaxed text-ink-subtle">
-            When you evaluate, your question and answer transcript are sent to our AI provider
-            for scoring. If AI scoring is unavailable, labelled keyword scoring runs in your
-            browser instead. See the <Link href="/privacy/" className="font-bold underline">privacy page</Link>.
+            When you record, your audio is sent through our server to our AI provider for
+            transcription and is not stored by us; when you evaluate, your question and answer
+            transcript are sent for scoring. See the <Link href="/privacy/" className="font-bold underline">privacy page</Link>.
           </p>
         </div>
       </div>
