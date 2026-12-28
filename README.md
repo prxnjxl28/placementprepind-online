@@ -51,6 +51,11 @@ Copy `.env.example` to `.env.local` and optionally set:
 - `LLM_API_KEY`: server-only key for AI scoring (set in Vercel; never `NEXT_PUBLIC_`)
 - `LLM_MODEL` / `LLM_BASE_URL`: optional OpenAI-compatible provider settings
 - `AI_SCORE_RATE_LIMIT_PER_MINUTE`: optional per-IP scoring limit (default 10)
+- `STT_MODEL`: optional speech-to-text model (default `gpt-transcribe`, about $0.0045/minute of audio; `whisper-1` also works until its 26 Feb 2027 shutdown)
+- `STT_API_KEY` / `STT_BASE_URL`: optional separate transcription provider; by default the same `LLM_API_KEY` / `LLM_BASE_URL` are reused, so no new key is needed if that key is an OpenAI key
+- `STT_RATE_LIMIT_PER_MINUTE`: optional per-IP transcription limit (default 10)
+
+Voice answers are recorded with MediaRecorder (works on iPhone, max 2 minutes) and sent to `/api/transcribe`, which forwards the audio in memory to the speech-to-text provider with the question's technical terms as a hint; audio is never stored. Without a key, `/api/transcribe` returns 503 and the simulator falls back to browser speech recognition (en-IN). Cost is about $0.0045 per minute of audio with the default `gpt-transcribe` model (a 2-minute answer ≈ $0.009), billed to the same OpenAI account as scoring.
 
 Without `LLM_API_KEY`, `/api/score` returns 503 ("AI scoring is not configured.") and the simulator uses its labelled keyword fallback. On Vercel, set `LLM_API_KEY` (optionally `LLM_MODEL`, `LLM_BASE_URL`) for **Preview** deployments as well as Production — a Production-only variable does not reach preview URLs — then redeploy the preview.
 
