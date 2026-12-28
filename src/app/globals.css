@@ -188,3 +188,67 @@
 .dark-tile{background:#123528;border-color:rgba(255,255,255,.14);color:#faf7f1}
 .dark-tile:hover{border-color:#d8b36a}
 @media(prefers-reduced-motion:reduce){.ring-3d{animation:none}.tile-lift:hover{transform:none}}
+
+/* ---- Interview room (homepage + simulator) ---- */
+:root{--room-green:#084C38;--room-paper:#F7FAF8;--room-lime:#C6F36B}
+.room{background:var(--room-paper);color:var(--room-green)}
+.room h1,.room h2,.room h3{font-family:var(--font-display),system-ui,sans-serif}
+.room-hero{background:radial-gradient(42rem 22rem at 50% -8%,rgba(198,243,107,.14),transparent 60%),var(--room-green);color:var(--room-paper)}
+.room-panel{background:#fff;color:var(--room-green);border:1px solid rgba(8,76,56,.14);box-shadow:0 24px 48px -28px rgba(8,76,56,.35)}
+.room-input{background:var(--room-paper)!important;color:var(--room-green)!important;border:1px solid rgba(8,76,56,.25)}
+.room-input::placeholder{color:rgba(8,76,56,.5)}
+.room-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem .8rem;border-radius:.9rem;font-weight:600;font-size:.9rem;transition:background .18s ease}
+.room-row:hover{background:rgba(8,76,56,.07)}
+.room-card{display:block;background:#fff;color:var(--room-green);border:1px solid rgba(8,76,56,.14);border-radius:1.375rem;padding:1.5rem;box-shadow:0 16px 36px -24px rgba(8,76,56,.35);transition:transform .2s ease,border-color .2s ease}
+.room-card:hover{transform:translateY(-3px);border-color:rgba(8,76,56,.4)}
+.room-chip{display:inline-block;background:rgba(8,76,56,.08);border-radius:.5rem;padding:.25rem .6rem;font:700 11px/1.4 ui-monospace,monospace;text-transform:uppercase}
+.room-ring-track{stroke:rgba(8,76,56,.12)}
+.room-ring-fill{stroke:var(--room-green);transition:stroke-dashoffset .6s ease}
+.room-ring-text{fill:var(--room-green);font:800 13px system-ui}
+.room-action{background:var(--room-lime);color:var(--room-green);transition:transform .18s ease,filter .18s ease}
+.room-action:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.room-action:active{transform:translateY(0)}
+/* Flip card: question <-> hint */
+.flip{perspective:1200px}
+.flip-inner{position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.flip[data-flipped="true"] .flip-inner{transform:rotateY(180deg)}
+.flip-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-back{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+/* Waveform */
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;height:44px}
+.wave span{width:4px;border-radius:99px;background:var(--room-lime);height:6px;transition:height .09s linear}
+.wave[data-live="false"] span{background:rgba(247,250,248,.35)}
+/* Score build-up */
+.score-bar{transition:width .9s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){
+  .flip-inner,.room-card,.room-action,.room-ring-fill,.score-bar,.wave span{transition:none}
+  .room-card:hover,.room-action:hover{transform:none}
+}
+/* Simulator legacy ink classes on the light room panel */
+.room-panel .text-ink{color:var(--room-green)}
+.room-panel .text-ink-muted{color:rgba(8,76,56,.75)}
+.room-panel .text-ink-subtle{color:rgba(8,76,56,.6)}
+.room-panel .bg-canvas,.room-panel .bg-surface{background:var(--room-paper)}
+.room-panel .border-border{border-color:rgba(8,76,56,.16)}
+.room-panel textarea,.room-panel input,.room-panel select{background:var(--room-paper);color:var(--room-green)}
+.flip-inner{min-height:230px}
+
+/* Readability fixes: dark-theme colors left over on the light panel */
+.flip-face .text-ink-subtle{color:rgba(247,250,248,.8)}
+.room-panel .text-brand-200,.room-panel .text-brand-300,.room-panel .text-saffron-700{color:var(--room-green)}
+.room-panel .bg-brand-50,.room-panel .bg-saffron-50{background:#E8F1EC}
+
+/* Simulator readability, round 2: variant classes (hover:/placeholder:)
+   and brand-100 are not caught by the plain-class overrides above.
+   brand-100 (#1B4634) sat dark-on-green in the composite score and the
+   active difficulty chip; hover:text-ink turned ivory on the light
+   panel; hover:bg-brand-50 turned near-black under green text. */
+.room-panel .text-brand-100{color:rgba(247,250,248,.88)}
+.room-panel .hover\:text-ink:hover{color:var(--room-green)}
+.room-panel .hover\:bg-brand-50:hover{background:#E8F1EC}
+.room-panel .bg-brand-700{background:var(--room-green)}
+.room-panel .text-ink-muted{color:rgba(8,76,56,.82)}
+.room-panel .text-ink-subtle{color:rgba(8,76,56,.72)}
+.room-panel ::placeholder{color:rgba(8,76,56,.65);opacity:1}
+/* Re-assert: question face is dark, its subtle text stays light */
+.room-panel .flip-face .text-ink-subtle{color:rgba(247,250,248,.85)}

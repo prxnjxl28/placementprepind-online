@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Mic,
-  MicOff,
   Volume2,
   VolumeX,
   Keyboard,
@@ -14,6 +13,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   RotateCcw,
+  Square,
   Eye,
   FileText,
 } from "lucide-react";
@@ -32,6 +32,9 @@ interface EvaluationResult {
   strengths: string[];
   improvements: string[];
   wordCount: number;
+  feedback?: string;
+  followUp?: string;
+  scoringMode: "ai" | "keyword-fallback";
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -52,11 +55,16 @@ interface SpeechRecognitionLike {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
+  maxAlternatives?: number;
+  onstart: (() => void) | null;
+  onaudiostart: (() => void) | null;
+  onspeechstart: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort?: () => void;
 }
 
 function evaluateAnswer(
@@ -230,6 +238,7 @@ function evaluateAnswer(
     strengths,
     improvements,
     wordCount,
+    scoringMode: "keyword-fallback",
   };
 }
 
@@ -248,8 +257,12 @@ export function MockInterviewSimulator({
   const [answer, setAnswer] = useState("");
   const [interimText, setInterimText] = useState("");
   const [isListening, setIsListening] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [recordSecondsLeft, setRecordSecondsLeft] = useState(120);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [micUnavailable, setMicUnavailable] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [showFollowUp, setShowFollowUp] = useState(false);
@@ -258,9 +271,22 @@ export function MockInterviewSimulator({
     paste: 0,
   });
 
+  const [flipped, setFlipped] = useState(false);
+  const [levels, setLevels] = useState<number[]>(() => Array(24).fill(0));
+  const [shown, setShown] = useState({ accuracy: 0, depth: 0, clarity: 0 });
+  const waveRafRef = useRef(0);
+  const voicePulseRef = useRef(0);
+  const interimRef = useRef("");
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldRestartRef = useRef(false);
   const hasTrackedInterviewStartRef = useRef(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordStreamRef = useRef<MediaStream | null>(null);
+  const recordChunksRef = useRef<Blob[]>([]);
+  const recordDiscardRef = useRef(false);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const track = useMemo(
     () =>
@@ -285,6 +311,102 @@ export function MockInterviewSimulator({
 
   const question = pool[questionIndex % pool.length];
 
+  useEffect(() => {
+    if (!evaluation) { setShown({ accuracy: 0, depth: 0, clarity: 0 }); return; }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { setShown({ accuracy: evaluation.accuracy, depth: evaluation.depth, clarity: evaluation.structure }); return; }
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      setShown({ accuracy: evaluation.accuracy * k, depth: evaluation.depth * k, clarity: evaluation.structure * k });
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [evaluation]);
+
+  // Waveform is animated WITHOUT opening a second microphone stream.
+  // Previously getUserMedia ran alongside SpeechRecognition; on phones
+  // (and some Android Chrome builds) the two mic consumers clash and
+  // recognition silently hears nothing. Recognition now owns the mic alone.
+  const stopWaveform = () => {
+    cancelAnimationFrame(waveRafRef.current);
+    if (audioCtxRef.current) { void audioCtxRef.current.close().catch(() => {}); audioCtxRef.current = null; }
+    setLevels(Array(24).fill(0));
+  };
+  const startAnalyserWaveform = (stream: MediaStream) => {
+    // Waveform reads the recorder's own stream — no second mic consumer.
+    try {
+      const ctx = new AudioContext();
+      audioCtxRef.current = ctx;
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const loop = () => {
+        analyser.getByteFrequencyData(data);
+        setLevels(Array.from({ length: 24 }, (_, i) =>
+          Math.max(0.04, (data[Math.floor((i / 24) * data.length * 0.7)] || 0) / 255)));
+        waveRafRef.current = requestAnimationFrame(loop);
+      };
+      waveRafRef.current = requestAnimationFrame(loop);
+    } catch { startWaveform(); }
+  };
+  const startWaveform = () => {
+    cancelAnimationFrame(waveRafRef.current);
+    const loop = (t: number) => {
+      // Amplitude comes from recognition events (speechstart/result),
+      // never a getUserMedia stream. Pulse decays between events.
+      voicePulseRef.current *= 0.94;
+      const amp = Math.max(0.05, voicePulseRef.current);
+      const k = t / 1000;
+      setLevels(Array.from({ length: 24 }, (_, i) =>
+        Math.max(0.04, amp * (0.55 + 0.45 * Math.sin(k * 9 + i * 0.8)))));
+      waveRafRef.current = requestAnimationFrame(loop);
+    };
+    waveRafRef.current = requestAnimationFrame(loop);
+  };
+
+  // Single release path for the mic: abort recognition (stop() can hold
+  // the mic while it finalises), drop handlers so onend cannot restart
+  // it, and stop the waveform stream's tracks.
+  const stopListening = () => {
+    // Discard (do not transcribe) any in-progress recording: used on
+    // question change, reset, typed mode, tab hide and Evaluate.
+    recordDiscardRef.current = true;
+    if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch { /* already stopped */ } }
+    recordStreamRef.current?.getTracks().forEach((t) => t.stop());
+    recordStreamRef.current = null;
+    shouldRestartRef.current = false;
+    if (restartTimerRef.current) { clearTimeout(restartTimerRef.current); restartTimerRef.current = null; }
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    if (recognition) {
+      recognition.onstart = null;
+      recognition.onaudiostart = null;
+      recognition.onspeechstart = null;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try {
+        if (recognition.abort) recognition.abort();
+        else recognition.stop();
+      } catch { /* already ended */ }
+    }
+    stopWaveform();
+    setIsListening(false);
+    if (interimRef.current.trim()) {
+      const pending = interimRef.current.trim();
+      setAnswer((prev) => `${prev}${prev ? " " : ""}${pending}`);
+    }
+    interimRef.current = "";
+    setInterimText("");
+  };
+
   const trackInterviewStart = (inputMode: "voice" | "text") => {
     if (hasTrackedInterviewStartRef.current) return;
 
@@ -305,43 +427,44 @@ export function MockInterviewSimulator({
       webkitSpeechRecognition?: new () => SpeechRecognitionLike;
     };
 
-    if (!win.SpeechRecognition && !win.webkitSpeechRecognition) {
+    const canRecord = typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+    if (!canRecord && !win.SpeechRecognition && !win.webkitSpeechRecognition) {
       setSpeechSupported(false);
-      setMode("text");
+      setMicUnavailable(true);
+      setStatusMessage("Voice answers are not supported in this browser. Type your answer below instead.");
     }
   }, []);
 
   useEffect(() => {
+    const releaseOnLeave = () => {
+      stopListening();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
     const handleVisibility = () => {
       if (document.hidden) {
         setFocusEvents((prev) => ({
           ...prev,
           tabBlur: prev.tabBlur + 1,
         }));
+        // Tab hidden / app switched: do not keep recording in background.
+        releaseOnLeave();
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pagehide", releaseOnLeave);
 
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
-      shouldRestartRef.current = false;
-      recognitionRef.current?.stop();
-
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      window.removeEventListener("pagehide", releaseOnLeave);
+      releaseOnLeave();
     };
+    // stopListening only touches refs and stable setState functions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const stopListening = () => {
-    shouldRestartRef.current = false;
-    recognitionRef.current?.stop();
-    setIsListening(false);
-    setInterimText("");
-  };
-
-  const startListening = () => {
+  const startBrowserRecognition = () => {
+    if (recognitionRef.current) return; // already recording; never stack sessions
     const win = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionLike;
       webkitSpeechRecognition?: new () => SpeechRecognitionLike;
@@ -351,19 +474,25 @@ export function MockInterviewSimulator({
 
     if (!SpeechCtor) {
       setSpeechSupported(false);
-      setMode("text");
-      setStatusMessage(
-        "Speech recognition is not supported in this browser — switched to typed-answer mode."
-      );
+      setMicUnavailable(true);
+      setStatusMessage("Voice answers are not supported in this browser. Type your answer below instead.");
+      document.getElementById("sim-answer")?.focus();
       return;
     }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
 
     setStatusMessage(null);
 
     const recognition = new SpeechCtor();
-    recognition.continuous = true;
+    const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    recognition.continuous = !isMobile; // mobile engines end sessions; we restart below
     recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
     recognition.lang = "en-IN";
+    recognition.onstart = () => { setIsListening(true); setStatusMessage("Listening — speak now."); };
+    recognition.onaudiostart = () => setStatusMessage("Listening — speak now.");
+    recognition.onspeechstart = () => { voicePulseRef.current = 1; setStatusMessage(null); };
 
     recognition.onresult = (event) => {
       let finalChunk = "";
@@ -383,30 +512,47 @@ export function MockInterviewSimulator({
         setAnswer((prev) => `${prev}${prev ? " " : ""}${finalChunk.trim()}`);
       }
 
+      voicePulseRef.current = Math.min(1, 0.45 + (finalChunk.length + liveChunk.length) / 60);
+      interimRef.current = liveChunk;
       setInterimText(liveChunk);
     };
 
     recognition.onerror = (err) => {
-      if (err.error === "not-allowed") {
-        shouldRestartRef.current = false;
-        setIsListening(false);
+      if (err.error === "not-allowed" || err.error === "service-not-allowed") {
+        stopListening();
+        setMicUnavailable(true);
         setStatusMessage(
           "Microphone permission denied — you can continue right away in Typed-Answer Mode."
         );
         setMode("text");
+      } else if (err.error === "no-speech") {
+        setStatusMessage("No speech heard yet — keep speaking, or tap Stop and try again closer to the mic.");
+        // onend restart (below) keeps the session alive.
+      } else if (err.error !== "aborted") {
+        stopListening();
+        setStatusMessage(
+          err.error === "audio-capture"
+            ? "No microphone found or it is busy in another app — close other recording apps and tap to answer again."
+            : err.error === "network"
+              ? "Speech recognition needs an internet connection — check your connection and tap to answer again."
+              : "Voice recording stopped — tap to answer again or use Typed Mode."
+        );
       }
     };
 
     recognition.onend = () => {
-      if (shouldRestartRef.current) {
-        try {
-          recognition.start();
-        } catch {
-          setIsListening(false);
-        }
-      } else {
-        setIsListening(false);
+      if (shouldRestartRef.current && recognitionRef.current === recognition) {
+        // Mobile engines stop after each phrase/silence. Restart after a
+        // short delay — immediate restart throws InvalidStateError and
+        // the mic appears dead.
+        restartTimerRef.current = setTimeout(() => {
+          if (!shouldRestartRef.current || recognitionRef.current !== recognition) return;
+          try { recognition.start(); }
+          catch { if (recognitionRef.current === recognition) stopListening(); }
+        }, 300);
+        return;
       }
+      if (recognitionRef.current === recognition) stopListening();
     };
 
     recognitionRef.current = recognition;
@@ -415,15 +561,121 @@ export function MockInterviewSimulator({
     try {
       recognition.start();
       setIsListening(true);
+      startWaveform();
       trackInterviewStart("voice");
     } catch {
-      shouldRestartRef.current = false;
-      setIsListening(false);
+      stopListening();
+      setMicUnavailable(true);
+      setMode("text");
       setStatusMessage(
         "Could not start microphone recording. Please try again or use Typed Mode."
       );
     }
   };
+
+  // Primary path: record with MediaRecorder (works on iPhone Safari,
+  // which has no Web Speech API) and transcribe server-side. Browser
+  // speech recognition (en-IN) is only the fallback if recording or
+  // transcription fails.
+  const startRecording = async () => {
+    if (recorderRef.current || recognitionRef.current) return;
+    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      startBrowserRecognition();
+      return;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+    setStatusMessage(null);
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      startBrowserRecognition();
+      return;
+    }
+    const mimeType = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
+      .find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } });
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    } catch {
+      stream.getTracks().forEach((t) => t.stop());
+      startBrowserRecognition();
+      return;
+    }
+    recordChunksRef.current = [];
+    recordDiscardRef.current = false;
+    recorderRef.current = recorder;
+    recordStreamRef.current = stream;
+    recorder.ondataavailable = (e) => { if (e.data.size) recordChunksRef.current.push(e.data); };
+    recorder.onstop = () => {
+      const chunks = recordChunksRef.current;
+      recordChunksRef.current = [];
+      stream.getTracks().forEach((t) => t.stop());
+      if (recordStreamRef.current === stream) recordStreamRef.current = null;
+      if (recorderRef.current === recorder) recorderRef.current = null;
+      if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+      stopWaveform();
+      setIsListening(false);
+      if (recordDiscardRef.current) { recordDiscardRef.current = false; return; }
+      const type = recorder.mimeType || mimeType || "audio/webm";
+      const ext = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+      void transcribeRecording(new Blob(chunks, { type }), ext);
+    };
+    recorder.start(1000);
+    setIsListening(true);
+    setRecordSecondsLeft(120);
+    startAnalyserWaveform(stream);
+    trackInterviewStart("voice");
+    setStatusMessage("Recording — answer out loud, then tap Stop. Max 2 minutes.");
+    const startedAt = Date.now();
+    recordTimerRef.current = setInterval(() => {
+      const left = 120 - Math.floor((Date.now() - startedAt) / 1000);
+      setRecordSecondsLeft(Math.max(0, left));
+      if (left <= 0) stopRecording();
+    }, 500);
+  };
+
+  const stopRecording = () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recordDiscardRef.current = false;
+      try { recorder.stop(); } catch { /* onstop still fires */ }
+    } else {
+      stopListening();
+    }
+  };
+
+  const transcribeRecording = async (blob: Blob, ext: string) => {
+    if (blob.size < 1000) {
+      setStatusMessage("That recording was too short — tap to answer and speak for a few seconds.");
+      return;
+    }
+    setIsTranscribing(true);
+    setStatusMessage("Transcribing your answer…");
+    try {
+      const form = new FormData();
+      form.append("audio", blob, `answer.${ext}`);
+      form.append("hint", `${question.question} ${question.keyConcepts.join(", ")}`);
+      const response = await fetch("/api/transcribe/", { method: "POST", body: form, signal: AbortSignal.timeout(90_000) });
+      if (!response.ok) throw new Error("Transcription unavailable");
+      const data = (await response.json()) as { transcript?: unknown };
+      const transcript = typeof data.transcript === "string" ? data.transcript.trim() : "";
+      if (!transcript) throw new Error("Empty transcript");
+      setAnswer((prev) => `${prev}${prev ? " " : ""}${transcript}`);
+      setStatusMessage("Transcript ready — edit it below if needed, then tap Evaluate.");
+      document.getElementById("sim-answer")?.focus();
+    } catch {
+      // Fall back to browser speech recognition (en-IN) and let the
+      // student speak again; typed mode remains available too.
+      setStatusMessage("Server transcription failed — switching to browser speech recognition. Please speak your answer again.");
+      startBrowserRecognition();
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
+  const startListening = () => { void startRecording(); };
 
   const speakText = (text: string) => {
     if (
@@ -470,6 +722,7 @@ export function MockInterviewSimulator({
     setAnswer("");
     setEvaluation(null);
     setShowFollowUp(false);
+    setFlipped(false);
   };
 
   const handleNextQuestion = () => {
@@ -478,9 +731,10 @@ export function MockInterviewSimulator({
     setAnswer("");
     setEvaluation(null);
     setShowFollowUp(false);
+    setFlipped(false);
   };
 
-  const handleScore = () => {
+  const handleScore = async () => {
     stopListening();
 
     const combined = `${answer} ${interimText}`.trim();
@@ -491,25 +745,74 @@ export function MockInterviewSimulator({
       );
       return;
     }
+    if (combined.length > 6000) {
+      setStatusMessage("Answer is too long to score. Keep it under 6,000 characters.");
+      return;
+    }
 
     setStatusMessage(null);
+    setIsProcessing(true);
     setAnswer(combined);
     setInterimText("");
-    const result = evaluateAnswer(combined, question, track.slug === "hr");
+
+    // Keyword scoring is always available locally and is the labelled
+    // fallback whenever the AI route is unconfigured, rate-limited, or down.
+    const fallback = evaluateAnswer(combined, question, track.slug === "hr");
+    let result: EvaluationResult = fallback;
+
+    try {
+      const response = await fetch("/api/score/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question.question, answer: combined }),
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (!response.ok) throw new Error("AI scoring unavailable");
+      const data = (await response.json()) as Record<string, unknown>;
+      const score = (value: unknown) =>
+        typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10
+          ? Math.round(value * 10) / 10
+          : null;
+      const accuracy = score(data.accuracy);
+      const depth = score(data.depth);
+      const clarity = score(data.clarity);
+      const feedback = typeof data.feedback === "string" ? data.feedback.trim() : "";
+      const followUp = typeof data.followUp === "string" ? data.followUp.trim() : "";
+      if (accuracy === null || depth === null || clarity === null || !feedback || !followUp) {
+        throw new Error("Invalid AI scoring response");
+      }
+      result = {
+        ...fallback,
+        accuracy,
+        depth,
+        structure: clarity,
+        overall: Math.round(((accuracy + depth + clarity) / 3) * 10) / 10,
+        strengths: [],
+        improvements: [],
+        feedback,
+        followUp,
+        scoringMode: "ai",
+      };
+    } catch {
+      result = fallback;
+    }
+
     setEvaluation(result);
     recordAttempt(track.slug, result.overall);
     setShowFollowUp(true);
-
+    setIsProcessing(false);
   };
 
   const primarySkill = resumeSkill.split(",")[0]?.trim();
 
-  const resumeAwareFollowUp = primarySkill
-    ? `${question.adaptiveFollowUp} (Resume probe: how does this apply to your ${primarySkill} project?)`
-    : question.adaptiveFollowUp;
+  const resumeAwareFollowUp = evaluation?.followUp
+    ? evaluation.followUp
+    : primarySkill
+      ? `${question.adaptiveFollowUp} (Resume probe: how does this apply to your ${primarySkill} project?)`
+      : question.adaptiveFollowUp;
 
   return (
-    <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
+    <div className="room-panel rounded-3xl p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-semibold text-brand-200">
@@ -530,11 +833,10 @@ export function MockInterviewSimulator({
           <button
             type="button"
             onClick={() => setMode("voice")}
-            disabled={!speechSupported}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               mode === "voice"
                 ? "bg-brand-700 text-white"
-                : "text-ink-muted hover:text-ink disabled:opacity-40"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             <Mic className="h-3.5 w-3.5" aria-hidden="true" />
@@ -624,7 +926,9 @@ export function MockInterviewSimulator({
         />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
+      <div className="flip mt-5" data-flipped={flipped}>
+       <div className="flip-inner">
+        <div className="flip-face rounded-2xl p-5 text-[#F7FAF8]" style={{ background: "#084C38" }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="rounded-md bg-brand-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
@@ -670,9 +974,24 @@ export function MockInterviewSimulator({
           </div>
         </div>
 
-        <p className="mt-3 text-base font-bold leading-snug text-ink sm:text-lg">
+        <p className="mt-4 text-2xl font-extrabold leading-snug sm:text-4xl">
           &ldquo;{question.question}&rdquo;
         </p>
+        <button type="button" onClick={() => setFlipped(true)} aria-expanded={flipped}
+          className="mt-4 rounded-full border border-white/40 px-4 py-1.5 text-xs font-bold">
+          Flip for a hint
+        </button>
+        </div>
+        <div className="flip-face flip-back rounded-2xl border border-[rgba(8,76,56,.25)] bg-[#F7FAF8] p-5 text-[#084C38]">
+          <p className="text-xs font-bold uppercase tracking-wider opacity-70">Hint — concepts to cover</p>
+          <p className="mt-2 text-sm leading-relaxed">{question.keyConcepts.join(" · ")}</p>
+          <p className="mt-3 text-sm leading-relaxed"><strong>Structure:</strong> {question.sampleOutline}</p>
+          <button type="button" onClick={() => setFlipped(false)} aria-expanded={flipped}
+            className="mt-4 rounded-full border border-[rgba(8,76,56,.4)] px-4 py-1.5 text-xs font-bold">
+            Back to question
+          </button>
+        </div>
+       </div>
       </div>
 
       <div className="mt-5">
@@ -683,7 +1002,7 @@ export function MockInterviewSimulator({
           >
             Your Answer Transcript{" "}
             {mode === "voice"
-              ? "(Live Speech-to-Text + Editable)"
+              ? "(Record, tap Stop, then edit the transcript before Evaluate)"
               : "(Typed Accessibility Mode)"}
           </label>
 
@@ -697,6 +1016,11 @@ export function MockInterviewSimulator({
           </span>
         </div>
 
+        {micUnavailable && (
+          <p className="mt-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink" role="status">
+            Microphone blocked or unsupported — type your answer in the text box below.
+          </p>
+        )}
         <textarea
           id="sim-answer"
           rows={compact ? 4 : 5}
@@ -708,6 +1032,7 @@ export function MockInterviewSimulator({
               trackInterviewStart("text");
             }
 
+            interimRef.current = "";
             setInterimText("");
             setAnswer(value);
           }}
@@ -731,34 +1056,39 @@ export function MockInterviewSimulator({
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          {mode === "voice" && speechSupported && (
+        <div className="mt-5 rounded-3xl px-4 py-5 text-center" style={{ background: "#084C38" }}>
+          <div className="wave" data-live={isListening} aria-hidden="true">
+            {levels.map((v, i) => (
+              <span key={i} style={{ height: `${isListening ? 4 + v * 40 : 4}px` }} />
+            ))}
+          </div>
+          <p className="mt-1 text-xs font-semibold text-[#F7FAF8]/80" role="status">
+            {isTranscribing ? "Transcribing your answer…" : isProcessing ? "Checking your answer" : isListening ? `Recording — ${Math.floor(recordSecondsLeft / 60)}:${String(recordSecondsLeft % 60).padStart(2, "0")} left, tap Stop when done` : "Tap to answer"}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-col items-center justify-center gap-3">
+          {mode === "voice" && (
             <button
               type="button"
-              onClick={isListening ? stopListening : startListening}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm transition-colors ${
-                isListening
-                  ? "bg-red-600 text-white hover:bg-red-700"
-                  : "bg-[#1B4634] text-white hover:bg-[#24503C]"
+              onClick={isListening ? stopRecording : startListening}
+              aria-label={isProcessing ? "Checking your answer" : isListening ? "Stop" : "Tap to answer"}
+              aria-pressed={isListening}
+              disabled={isProcessing || isTranscribing}
+              style={{color:"#084C38"}}
+              className={`room-action mx-auto inline-flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full px-2 text-center text-[10px] font-extrabold leading-tight text-[#084C38] shadow-lg disabled:opacity-70 ${
+                isListening ? "ring-4 ring-[#FF6B7A]/60" : ""
               }`}
             >
-              {isListening ? (
-                <>
-                  <MicOff className="h-4 w-4" aria-hidden="true" />
-                  Stop Recording
-                </>
-              ) : (
-                <>
-                  <Mic className="h-4 w-4" aria-hidden="true" />
-                  Start Speaking (en-IN)
-                </>
-              )}
+              {isProcessing ? <span className="h-8 w-8 animate-spin rounded-full border-4 border-[#084C38]/25 border-t-[#084C38]" aria-hidden="true" /> : isListening ? <Square className="h-8 w-8" aria-hidden="true" /> : <Mic className="h-10 w-10" aria-hidden="true" />}
+              {isProcessing ? "Checking your answer" : isListening ? "Stop" : "Tap to answer"}
             </button>
           )}
 
+          <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={handleScore}
+            disabled={isProcessing}
             className="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -770,6 +1100,7 @@ export function MockInterviewSimulator({
             onClick={() => {
               stopListening();
               setAnswer("");
+              interimRef.current = "";
               setInterimText("");
               setEvaluation(null);
               setShowFollowUp(false);
@@ -780,6 +1111,12 @@ export function MockInterviewSimulator({
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset
           </button>
+          </div>
+          <p className="max-w-xl text-center text-xs leading-relaxed text-ink-subtle">
+            When you record, your audio is sent through our server to our AI provider for
+            transcription and is not stored by us; when you evaluate, your question and answer
+            transcript are sent for scoring. See the <Link href="/privacy/" className="font-bold underline">privacy page</Link>.
+          </p>
         </div>
       </div>
 
@@ -792,8 +1129,10 @@ export function MockInterviewSimulator({
               </h4>
 
               <p className="text-xs text-ink-subtle">
-                Formative coaching estimate ({evaluation.wordCount} words), scored on-device in your browser.
-                Use it to spot gaps, then re-answer aloud.
+                {evaluation.scoringMode === "ai"
+                  ? `AI scoring (${evaluation.wordCount} words).`
+                  : `Keyword fallback scoring (${evaluation.wordCount} words) — AI scoring was unavailable, so this estimate was calculated in your browser.`}{" "}
+                Formative coaching only. Use it to spot gaps, then re-answer aloud.
               </p>
             </div>
 
@@ -808,45 +1147,36 @@ export function MockInterviewSimulator({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3" aria-label="Scores">
             {[
-              {
-                label:
-                  track.slug === "hr"
-                    ? "STAR Structure"
-                    : "Technical Accuracy",
-                score: evaluation.accuracy,
-              },
-              {
-                label: "Depth & Trade-Offs",
-                score: evaluation.depth,
-              },
-              {
-                label: "Communication Structure",
-                score: evaluation.structure,
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-border bg-surface p-3.5"
-              >
-                <div className="flex items-center justify-between text-xs font-bold text-ink-muted">
-                  <span>{item.label}</span>
-                  <span className="font-mono text-sm text-brand-200">
-                    {item.score}/10
-                  </span>
-                </div>
-
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-50">
-                  <div
-                    className="h-full rounded-full bg-brand-600 transition-all"
-                    style={{ width: `${item.score * 10}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              { label: "Accuracy", score: shown.accuracy },
+              { label: "Depth", score: shown.depth },
+              { label: "Clarity", score: shown.clarity },
+            ].map((item) => {
+              const r = 34, c = 2 * Math.PI * r;
+              return (
+              <div key={item.label} className="flex flex-col items-center rounded-xl border border-border bg-surface p-3.5 text-center">
+                <svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label={`${item.label} ${item.score.toFixed(1)} out of 10`}>
+                  <circle cx="44" cy="44" r={r} fill="none" stroke="rgba(8,76,56,.12)" strokeWidth="8"/>
+                  <circle cx="44" cy="44" r={r} fill="none" stroke="#084C38" strokeWidth="8" strokeLinecap="round"
+                    strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(10,item.score)/10)}
+                    transform="rotate(-90 44 44)" style={{transition:"stroke-dashoffset .2s linear"}}/>
+                  <text x="44" y="49" textAnchor="middle" fontSize="17" fontWeight="800" fill="#084C38">{item.score.toFixed(1)}</text>
+                </svg>
+                <span className="mt-1 text-xs font-bold text-ink-muted">{item.label} /10</span>
+              </div>);})}
           </div>
 
+          {evaluation.feedback && (
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
+                AI Feedback
+              </h5>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{evaluation.feedback}</p>
+            </div>
+          )}
+
+          {(evaluation.strengths.length > 0 || evaluation.improvements.length > 0) && (
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-border bg-surface p-4">
               <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
@@ -872,6 +1202,7 @@ export function MockInterviewSimulator({
               </ul>
             </div>
           </div>
+          )}
 
           {showFollowUp && (
             <div className="rounded-xl border border-saffron-500/40 bg-saffron-50 p-4">

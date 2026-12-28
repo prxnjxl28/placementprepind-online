@@ -1,7 +1,7 @@
 
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 import { Navbar } from "@/components/Navbar";
@@ -19,17 +19,16 @@ import {
   getWebsiteJsonLd,
 } from "@/lib/site";
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-jakarta",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
-  axes: ["opsz", "SOFT", "WONK"],
 });
 
 const jetbrains = JetBrains_Mono({
@@ -45,6 +44,7 @@ const SEARCH_ITEMS: SearchItem[] = [
   { title: "Company Modes", sub: "31 companies hiring in India", href: "/companies/", kind: "Page" },
   { title: "Role Modes", sub: "12 roles, what each tests", href: "/roles/", kind: "Page" },
   { title: "Aptitude", sub: "Quant, Logical, Verbal — OA timed tests", href: "/aptitude/", kind: "Page" },
+  { title: "Daily Quiz", sub: "10 questions a day, same set for everyone, streak", href: "/daily-quiz/", kind: "Page" },
   { title: "Scoring Rubric", sub: "How the 0–10 score works", href: "/rubric/", kind: "Page" },
   ...COMPANIES.map((c) => ({ title: `${c.name} Mode`, sub: `${c.category} · ${c.roles}`, href: `/companies/${c.slug}/`, kind: "Company" })),
   ...ROLES.map((r) => ({ title: r.name, sub: r.tagline, href: `/roles/${r.slug}/`, kind: "Role" })),
@@ -119,7 +119,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${bricolage.variable} ${jetbrains.variable}`}
     >
       <head>
         
