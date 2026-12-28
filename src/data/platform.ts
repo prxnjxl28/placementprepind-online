@@ -147,8 +147,8 @@ export const TECH_STACK = [
   },
   {
     layer: "LLM Inference",
-    choice: "Planned: hosted LLM API",
-    why: "Capstone design target for follow-up generation and deeper evaluation. The live site scores on-device today; no LLM call is made from this page.",
+    choice: "Hosted LLM API via a Next.js server route",
+    why: "The question and answer transcript are sent server-side to the configured AI provider for accuracy, depth, clarity, feedback, and a follow-up. The API key stays in server environment variables; keyword scoring is the labelled fallback.",
   },
   {
     layer: "Voice Synthesis & Capture",
@@ -170,8 +170,8 @@ export const DATA_FLOW_TABLE = [
   },
   {
     data: "Transcript text",
-    whereItGoes: "Scored on-device in your browser on this site; a future signed-in backend would send it for deeper evaluation only with notice",
-    storedByUs: "No account exists today — practice progress stays in your browser",
+    whereItGoes: "When you tap Evaluate, the question and answer transcript are sent through our server to our AI provider for scoring. If AI scoring is unavailable, keyword scoring runs in your browser instead.",
+    storedByUs: "Not stored by PlacementPrep; the AI provider processes it under its own policy. Practice progress stays in your browser",
   },
   {
     data: "Resume files",
@@ -249,7 +249,7 @@ export const HOME_FAQS = [
   {
     question: "What is PlacementPrep India?",
     answer:
-      "PlacementPrep India (placementprepind.online) is the public placement-preparation hub and SEO portal — an autonomous voice-based AI mock interview and rubric-driven assessment platform developed as a B.Tech CSE final-year capstone project for Indian campus placements.",
+      "PlacementPrep India (placementprepind.online) is the public placement-preparation hub and SEO portal — an voice-based mock interview and rubric-driven assessment platform developed as a B.Tech CSE final-year capstone project for Indian campus placements.",
   },
   {
     question: "Is PlacementPrep India free for Indian college students?",
