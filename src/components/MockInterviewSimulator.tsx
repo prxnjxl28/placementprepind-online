@@ -32,6 +32,9 @@ interface EvaluationResult {
   strengths: string[];
   improvements: string[];
   wordCount: number;
+  feedback?: string;
+  followUp?: string;
+  scoringMode: "ai" | "keyword-fallback";
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -231,6 +234,7 @@ function evaluateAnswer(
     strengths,
     improvements,
     wordCount,
+    scoringMode: "keyword-fallback",
   };
 }
 
@@ -585,7 +589,7 @@ export function MockInterviewSimulator({
     setFlipped(false);
   };
 
-  const handleScore = () => {
+  const handleScore = async () => {
     stopListening();
 
     const combined = `${answer} ${interimText}`.trim();
@@ -596,26 +600,71 @@ export function MockInterviewSimulator({
       );
       return;
     }
+    if (combined.length > 6000) {
+      setStatusMessage("Answer is too long to score. Keep it under 6,000 characters.");
+      return;
+    }
 
     setStatusMessage(null);
     setIsProcessing(true);
     setAnswer(combined);
     setInterimText("");
-    const result = evaluateAnswer(combined, question, track.slug === "hr");
-    window.setTimeout(() => {
-      setEvaluation(result);
-      recordAttempt(track.slug, result.overall);
-      setShowFollowUp(true);
-      setIsProcessing(false);
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
 
+    // Keyword scoring is always available locally and is the labelled
+    // fallback whenever the AI route is unconfigured, rate-limited, or down.
+    const fallback = evaluateAnswer(combined, question, track.slug === "hr");
+    let result: EvaluationResult = fallback;
+
+    try {
+      const response = await fetch("/api/score/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question.question, answer: combined }),
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (!response.ok) throw new Error("AI scoring unavailable");
+      const data = (await response.json()) as Record<string, unknown>;
+      const score = (value: unknown) =>
+        typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10
+          ? Math.round(value * 10) / 10
+          : null;
+      const accuracy = score(data.accuracy);
+      const depth = score(data.depth);
+      const clarity = score(data.clarity);
+      const feedback = typeof data.feedback === "string" ? data.feedback.trim() : "";
+      const followUp = typeof data.followUp === "string" ? data.followUp.trim() : "";
+      if (accuracy === null || depth === null || clarity === null || !feedback || !followUp) {
+        throw new Error("Invalid AI scoring response");
+      }
+      result = {
+        ...fallback,
+        accuracy,
+        depth,
+        structure: clarity,
+        overall: Math.round(((accuracy + depth + clarity) / 3) * 10) / 10,
+        strengths: [],
+        improvements: [],
+        feedback,
+        followUp,
+        scoringMode: "ai",
+      };
+    } catch {
+      result = fallback;
+    }
+
+    setEvaluation(result);
+    recordAttempt(track.slug, result.overall);
+    setShowFollowUp(true);
+    setIsProcessing(false);
   };
 
   const primarySkill = resumeSkill.split(",")[0]?.trim();
 
-  const resumeAwareFollowUp = primarySkill
-    ? `${question.adaptiveFollowUp} (Resume probe: how does this apply to your ${primarySkill} project?)`
-    : question.adaptiveFollowUp;
+  const resumeAwareFollowUp = evaluation?.followUp
+    ? evaluation.followUp
+    : primarySkill
+      ? `${question.adaptiveFollowUp} (Resume probe: how does this apply to your ${primarySkill} project?)`
+      : question.adaptiveFollowUp;
 
   return (
     <div className="room-panel rounded-3xl p-5 sm:p-8">
@@ -917,6 +966,11 @@ export function MockInterviewSimulator({
             Reset
           </button>
           </div>
+          <p className="max-w-xl text-center text-xs leading-relaxed text-ink-subtle">
+            When you evaluate, your question and answer transcript are sent to our AI provider
+            for scoring. If AI scoring is unavailable, labelled keyword scoring runs in your
+            browser instead. See the <Link href="/privacy/" className="font-bold underline">privacy page</Link>.
+          </p>
         </div>
       </div>
 
@@ -929,8 +983,10 @@ export function MockInterviewSimulator({
               </h4>
 
               <p className="text-xs text-ink-subtle">
-                Formative coaching estimate ({evaluation.wordCount} words), scored on-device in your browser.
-                Use it to spot gaps, then re-answer aloud.
+                {evaluation.scoringMode === "ai"
+                  ? `AI scoring (${evaluation.wordCount} words).`
+                  : `Keyword fallback scoring (${evaluation.wordCount} words) — AI scoring was unavailable, so this estimate was calculated in your browser.`}{" "}
+                Formative coaching only. Use it to spot gaps, then re-answer aloud.
               </p>
             </div>
 
@@ -965,6 +1021,16 @@ export function MockInterviewSimulator({
               </div>);})}
           </div>
 
+          {evaluation.feedback && (
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
+                AI Feedback
+              </h5>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{evaluation.feedback}</p>
+            </div>
+          )}
+
+          {(evaluation.strengths.length > 0 || evaluation.improvements.length > 0) && (
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-border bg-surface p-4">
               <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
@@ -990,6 +1056,7 @@ export function MockInterviewSimulator({
               </ul>
             </div>
           </div>
+          )}
 
           {showFollowUp && (
             <div className="rounded-xl border border-saffron-500/40 bg-saffron-50 p-4">
