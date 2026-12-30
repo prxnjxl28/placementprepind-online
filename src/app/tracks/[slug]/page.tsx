@@ -91,15 +91,15 @@ export default async function TrackDetailPage({
           </nav>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold uppercase text-brand-200">
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
               {track.category}
             </span>
-            <span className="rounded-full bg-surface px-3 py-1 font-mono text-xs font-semibold text-ink-muted ring-1 ring-border">
+            <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink-muted ring-1 ring-border">
               Beginner • Intermediate • Advanced
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             {track.name} Mock Interview
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted sm:text-lg">
@@ -107,7 +107,7 @@ export default async function TrackDetailPage({
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+            <span className="text-xs font-bold text-ink-subtle">
               Frequently Asked By:
             </span>
             {track.targetCompanies.map((company) => (
@@ -141,7 +141,7 @@ export default async function TrackDetailPage({
 
       {/* 3 Difficulty Tiers */}
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">
+        <h2 className="text-2xl font-semibold text-ink">
           3-Level {track.shortName} Placement Syllabus
         </h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
@@ -151,7 +151,7 @@ export default async function TrackDetailPage({
             { level: "Advanced", badge: "bg-brand-50 text-ink", items: track.difficultyBreakdown.advanced },
           ].map((tier) => (
             <div key={tier.level} className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
-              <span className={`inline-block rounded-md px-2.5 py-1 font-mono text-xs font-bold ${tier.badge}`}>
+              <span className={`inline-block rounded-md px-2.5 py-1 text-xs font-bold ${tier.badge}`}>
                 {tier.level} Tier
               </span>
               <ul className="mt-4 space-y-2.5 text-sm text-ink-muted">
@@ -174,7 +174,7 @@ export default async function TrackDetailPage({
 
       {/* Sample Spoken Questions & Adaptive Follow-Ups */}
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">
+        <h2 className="text-2xl font-semibold text-ink">
           High-Frequency Spoken {track.shortName} Questions &amp; Rubric Criteria
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
@@ -192,18 +192,18 @@ export default async function TrackDetailPage({
               className="rounded-2xl border border-border bg-surface p-6 shadow-soft"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs font-bold text-brand-300">
-                  QUESTION 0{idx + 1}
+                <span className="text-xs font-semibold text-brand-300">
+                  Question 0{idx + 1}
                 </span>
-                <span className="rounded-md bg-canvas px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-muted ring-1 ring-border">
+                <span className="rounded-md bg-canvas px-2.5 py-0.5 text-xs font-semibold text-ink-muted ring-1 ring-border">
                   {q.difficulty}
                 </span>
               </div>
 
-              <h3 className="mt-3 text-lg font-extrabold text-ink">{q.question}</h3>
+              <h3 className="mt-3 text-lg font-semibold text-ink">{q.question}</h3>
 
               <div className="mt-4 rounded-xl border border-saffron-500/30 bg-saffron-50 p-4">
-                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-saffron-700">
+                <div className="text-[11px] font-bold text-saffron-700">
                   Adaptive Follow-Up Probe
                 </div>
                 <p className="mt-1 text-sm font-semibold text-ink">{q.adaptiveFollowUp}</p>
@@ -211,7 +211,7 @@ export default async function TrackDetailPage({
 
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                  <h4 className="text-xs font-bold text-ink-subtle">
                     What the Rubric Checks
                   </h4>
                   <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
@@ -221,7 +221,7 @@ export default async function TrackDetailPage({
                   </ul>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                  <h4 className="text-xs font-bold text-ink-subtle">
                     High-Scoring Answer Blueprint
                   </h4>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">{q.sampleOutline}</p>
@@ -235,7 +235,7 @@ export default async function TrackDetailPage({
       {/* FAQs */}
       {track.faqs.length > 0 && (
         <section className="mx-auto max-w-4xl px-4 pt-16 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold text-ink">
+          <h2 className="text-2xl font-semibold text-ink">
             {track.shortName} Interview FAQs
           </h2>
           <div className="mt-5">
@@ -246,7 +246,7 @@ export default async function TrackDetailPage({
 
       {/* Related Tracks Internal Links */}
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
-        <h2 className="text-xl font-extrabold text-ink">Continue Practicing Related Tracks</h2>
+        <h2 className="text-xl font-semibold text-ink">Continue Practicing Related Tracks</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {relatedTracks.map((rel) => (
             <Link
@@ -254,10 +254,10 @@ export default async function TrackDetailPage({
               href={`/tracks/${rel.slug}/`}
               className="group rounded-2xl border border-border bg-surface p-5 shadow-soft transition-colors hover:border-brand-600"
             >
-              <span className="font-mono text-[11px] font-bold uppercase text-brand-300">
+              <span className="text-[11px] font-bold text-brand-300">
                 {rel.category}
               </span>
-              <h3 className="mt-1.5 text-base font-extrabold text-ink group-hover:text-brand-300">
+              <h3 className="mt-1.5 text-base font-semibold text-ink group-hover:text-brand-300">
                 {rel.name}
               </h3>
               <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand-300">
