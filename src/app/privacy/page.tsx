@@ -34,11 +34,11 @@ export default function PrivacyPage() {
             </Link>{" "}
             / <span className="text-ink">Privacy &amp; Data Flows</span>
           </nav>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            DPDP ACT 2023 &amp; PRIVACY BY DESIGN
+            DPDP Act 2023 &amp; privacy by design
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             Privacy Policy &amp; Transparent Data-Flow Disclosure
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted">
@@ -52,13 +52,13 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">
+        <h2 className="text-2xl font-semibold text-ink">
           Exactly Where Your Data Goes
         </h2>
         <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-surface shadow-soft">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-canvas text-xs font-bold uppercase tracking-wider text-ink-subtle">
+              <tr className="border-b border-border bg-canvas text-xs font-bold text-ink-subtle">
                 <th className="px-4 py-3.5">Data Type</th>
                 <th className="px-4 py-3.5">Where It Goes</th>
                 <th className="px-4 py-3.5">Stored by PlacementPrep?</th>
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
           <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
             <div className="flex items-center gap-2 text-brand-300">
               <Lock className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-lg font-extrabold text-ink">Security Controls (NFR3)</h2>
+              <h2 className="text-lg font-semibold text-ink">Security Controls (NFR3)</h2>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <li>• Passwords hashed with bcrypt and unique salts.</li>
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
           <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
             <div className="flex items-center gap-2 text-brand-300">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-lg font-extrabold text-ink">Ethical AI Safeguards</h2>
+              <h2 className="text-lg font-semibold text-ink">Ethical AI Safeguards</h2>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <li>• Explicit consent screen before a student&apos;s first authenticated session.</li>
