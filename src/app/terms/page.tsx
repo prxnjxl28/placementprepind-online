@@ -27,11 +27,11 @@ export default function TermsPage() {
         <nav aria-label="Breadcrumb" className="text-xs font-semibold text-ink-subtle">
           <Link href="/" className="hover:text-brand-300">Home</Link> / <span className="text-ink">Terms</span>
         </nav>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Terms of Use</h1>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Terms of Use</h1>
         <div className="mt-8 space-y-6">
           {SECTIONS.map(([title, body]) => (
             <section key={title} className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
-              <h2 className="text-lg font-extrabold text-ink">{title}</h2>
+              <h2 className="text-lg font-semibold text-ink">{title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
             </section>
           ))}
