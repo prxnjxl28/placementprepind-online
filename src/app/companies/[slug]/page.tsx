@@ -37,8 +37,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <Link href="/companies/" className="hover:text-brand-300">Company Modes</Link> /{" "}
             <span className="text-ink">{c.name}</span>
           </nav>
-          <span className="mt-4 inline-block rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-200">{c.category}</span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">{c.name} Mode</h1>
+          <span className="mt-4 inline-block rounded-md bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-200">{c.category}</span>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{c.name} Mode</h1>
           <p className="mt-3 text-base text-ink-muted">{c.roles}</p>
           <div className="mt-5 flex flex-wrap gap-1.5">
             {c.focus.map((f) => (
@@ -54,7 +54,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </p>
         <div className="mt-10"><ShareBar title={`${c.name} interview practice`} /></div>
         <div className="mt-10 rounded-2xl border border-border bg-surface p-6 shadow-soft">
-          <h2 className="font-extrabold text-ink">7-day sprint</h2>
+          <h2 className="font-semibold text-ink">7-day sprint</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             Days 1–2: finish this question bank aloud. Days 3–4: one mock interview daily on your weakest
             focus area. Day 5: project deep-dive + HR stories. Day 6: full timed mock. Day 7: revise hints
