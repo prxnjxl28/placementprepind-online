@@ -43,10 +43,10 @@ export default function DailyQuizPage() {
             <Link href="/" className="hover:text-brand-300">Home</Link> / <span className="text-ink">Daily Quiz</span>
           </nav>
           <div className="mt-4 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
-              <Flame className="h-3.5 w-3.5" aria-hidden="true" /> 10 QUESTIONS · NEW SET DAILY · FREE
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
+              <Flame className="h-3.5 w-3.5" aria-hidden="true" /> 10 questions · New set daily · Free
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Daily Quiz</h1>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">Daily Quiz</h1>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
               Five minutes a day keeps OA season from ambushing you. Ten questions —
               aptitude plus technical MCQ — the same set for everyone today, instant
@@ -66,7 +66,7 @@ export default function DailyQuizPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-4 pb-12 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">How the Daily Quiz works</h2>
+        <h2 className="text-2xl font-semibold text-ink">How the Daily Quiz works</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {HOW_IT_WORKS.map((item) => (
             <div key={item.title} className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
@@ -78,7 +78,7 @@ export default function DailyQuizPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">Done for today? Keep going</h2>
+        <h2 className="text-2xl font-semibold text-ink">Done for today? Keep going</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Link
             href="/aptitude/"
