@@ -28,10 +28,10 @@ export default function CompaniesPage() {
             <Link href="/" className="hover:text-brand-300">Home</Link> / <span className="text-ink">Company Modes</span>
           </nav>
           <div className="mt-4 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
-              <Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {COMPANIES.length} COMPANIES HIRING IN INDIA
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
+              <Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {COMPANIES.length} companies hiring in India
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Company Modes</h1>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">Company Modes</h1>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
               Pick your target company. See its interview rounds, what it actually tests, and practise a
               question bank built from public sources (official prep + candidate experiences, linked per question) — answer aloud first, hint second, mark it done.
