@@ -65,7 +65,7 @@ export default function ComparePage() {
             </Link>{" "}
             / <span className="text-ink">Platform Comparison</span>
           </nav>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             PlacementPrep India vs. Existing Interview Tools
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
@@ -81,7 +81,7 @@ export default function ComparePage() {
         <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-soft">
           <table className="w-full min-w-[920px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-canvas text-xs font-bold uppercase tracking-wider text-ink-subtle">
+              <tr className="border-b border-border bg-canvas text-xs font-bold text-ink-subtle">
                 <th className="px-4 py-4">Dimension</th>
                 <th className="px-4 py-4">Coding Platforms</th>
                 <th className="px-4 py-4">Peer Platforms</th>
@@ -120,13 +120,13 @@ export default function ComparePage() {
         </p>
 
         <div className="mt-14">
-          <h2 className="text-2xl font-extrabold text-ink">
+          <h2 className="text-2xl font-semibold text-ink">
             Category-by-Category Literature &amp; Gap Review
           </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {CATEGORIES.map((cat) => (
               <article key={cat.name} className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
-                <h3 className="text-base font-extrabold text-ink">{cat.name}</h3>
+                <h3 className="text-base font-semibold text-ink">{cat.name}</h3>
                 <p className="mt-2.5 text-sm text-ink-muted">
                   <strong className="text-brand-200">Strengths:</strong> {cat.strengths}
                 </p>
