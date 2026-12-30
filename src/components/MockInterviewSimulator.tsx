@@ -288,6 +288,9 @@ export function MockInterviewSimulator({
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const scoringRef = useRef(false);
+  // Incremented on Reset so in-flight recording/transcription/scoring
+  // results from before the reset are discarded, not restored.
+  const resetGenerationRef = useRef(0);
 
   const track = useMemo(
     () =>
@@ -602,11 +605,16 @@ export function MockInterviewSimulator({
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setIsSpeaking(false);
     setStatusMessage(null);
+    const generation = resetGenerationRef.current;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       startBrowserRecognition();
+      return;
+    }
+    if (generation !== resetGenerationRef.current) {
+      stream.getTracks().forEach((t) => t.stop());
       return;
     }
     const mimeType = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
@@ -663,6 +671,7 @@ export function MockInterviewSimulator({
   };
 
   const transcribeRecording = async (blob: Blob, ext: string) => {
+    const generation = resetGenerationRef.current;
     if (blob.size < 1000) {
       setStatusMessage("That recording was too short — tap to answer and speak for a few seconds.");
       return;
@@ -678,16 +687,18 @@ export function MockInterviewSimulator({
       const data = (await response.json()) as { transcript?: unknown };
       const transcript = typeof data.transcript === "string" ? data.transcript.trim() : "";
       if (!transcript) throw new Error("Empty transcript");
+      if (generation !== resetGenerationRef.current) return;
       setAnswer((prev) => `${prev}${prev ? " " : ""}${transcript}`);
       setStatusMessage("Transcript ready — edit it below if needed, then tap Evaluate.");
       document.getElementById("sim-answer")?.focus();
     } catch {
+      if (generation !== resetGenerationRef.current) return;
       // Fall back to browser speech recognition (en-IN) and let the
       // student speak again; typed mode remains available too.
       setStatusMessage("Server transcription failed — switching to browser speech recognition. Please speak your answer again.");
       startBrowserRecognition();
     } finally {
-      setIsTranscribing(false);
+      if (generation === resetGenerationRef.current) setIsTranscribing(false);
     }
   };
 
@@ -750,6 +761,33 @@ export function MockInterviewSimulator({
     setFlipped(false);
   };
 
+  const handleReset = () => {
+    // Invalidate any in-flight recording/transcription/scoring first,
+    // then stop mic/recognition without merging interim text back in.
+    resetGenerationRef.current += 1;
+    interimRef.current = "";
+    stopListening();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+    setAnswer("");
+    setInterimText("");
+    setEvaluation(null);
+    setShowFollowUp(false);
+    setFlipped(false);
+    // Score rings zero via the evaluation effect above.
+    setIsListening(false);
+    setIsProcessing(false);
+    setIsTranscribing(false);
+    scoringRef.current = false;
+    setRecordSecondsLeft(120);
+    setMicUnavailable(false);
+    setMode("voice");
+    setFocusEvents({ tabBlur: 0, paste: 0 });
+    hasTrackedInterviewStartRef.current = false;
+    try { sessionStorage.removeItem("pp-sim-answer"); } catch { /* private mode */ }
+    setStatusMessage("Answer cleared — ready to start again.");
+  };
+
   const handleScore = async () => {
     if (scoringRef.current) return; // duplicate-submission guard
     stopListening();
@@ -768,6 +806,7 @@ export function MockInterviewSimulator({
     }
 
     setStatusMessage(null);
+    const generation = resetGenerationRef.current;
     scoringRef.current = true;
     setIsProcessing(true);
     setAnswer(combined);
@@ -815,6 +854,7 @@ export function MockInterviewSimulator({
       result = fallback;
     }
 
+    if (generation !== resetGenerationRef.current) return; // reset while scoring
     setEvaluation(result);
     recordAttempt(track.slug, result.overall);
     setShowFollowUp(true);
@@ -1119,15 +1159,7 @@ export function MockInterviewSimulator({
 
           <button
             type="button"
-            onClick={() => {
-              stopListening();
-              setAnswer("");
-              interimRef.current = "";
-              setInterimText("");
-              setEvaluation(null);
-              setShowFollowUp(false);
-              hasTrackedInterviewStartRef.current = false;
-            }}
+            onClick={handleReset}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
