@@ -42,11 +42,11 @@ export default function AboutPage() {
             </Link>{" "}
             / <span className="text-ink">About</span>
           </nav>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
             <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-            B.TECH CSE FINAL YEAR CAPSTONE PROJECT
+            B.Tech CSE final-year capstone project
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             About PlacementPrep India
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
@@ -76,14 +76,14 @@ export default function AboutPage() {
 
       {/* Team Section */}
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">Project Team &amp; Contributions</h2>
+        <h2 className="text-2xl font-semibold text-ink">Project Team &amp; Contributions</h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {SITE_CONFIG.team.map((member) => (
             <article key={member.enrollment} className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
-              <span className="font-mono text-xs font-bold uppercase text-brand-300">
+              <span className="text-xs font-bold text-brand-300">
                 {member.enrollment}
               </span>
-              <h3 className="mt-1.5 text-lg font-extrabold text-ink">{member.name}</h3>
+              <h3 className="mt-1.5 text-lg font-semibold text-ink">{member.name}</h3>
               <p className="text-xs font-bold text-ink-muted">{member.role}</p>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">{member.contribution}</p>
             </article>
@@ -95,7 +95,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-brand-300" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-ink">
+          <h2 className="text-2xl font-semibold text-ink">
             Architecture &amp; Technology Choices
           </h2>
         </div>
@@ -109,7 +109,7 @@ export default function AboutPage() {
         <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-surface shadow-soft">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-canvas text-xs font-bold uppercase tracking-wider text-ink-subtle">
+              <tr className="border-b border-border bg-canvas text-xs font-bold text-ink-subtle">
                 <th className="px-4 py-3.5">Layer</th>
                 <th className="px-4 py-3.5">Technology Choice</th>
                 <th className="px-4 py-3.5">Engineering Justification</th>
@@ -119,7 +119,7 @@ export default function AboutPage() {
               {TECH_STACK.map((row) => (
                 <tr key={row.layer}>
                   <td className="px-4 py-3.5 font-bold text-ink">{row.layer}</td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-semibold text-brand-200">
+                  <td className="px-4 py-3.5 text-xs font-semibold text-brand-200">
                     {row.choice}
                   </td>
                   <td className="px-4 py-3.5 text-ink-muted">{row.why}</td>
@@ -134,17 +134,17 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <Globe2 className="h-5 w-5 text-brand-300" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-ink">
+          <h2 className="text-2xl font-semibold text-ink">
             UN Sustainable Development Goals (SDG) Alignment
           </h2>
         </div>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {SDG_ALIGNMENT.map((item) => (
             <article key={item.sdg} className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
-              <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold text-brand-200">
+              <span className="rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-200">
                 {item.sdg}
               </span>
-              <h3 className="mt-3 text-base font-extrabold text-ink">{item.title}</h3>
+              <h3 className="mt-3 text-base font-semibold text-ink">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">{item.contribution}</p>
               <p className="mt-3 border-t border-border pt-3 text-xs text-ink-subtle">
                 <strong>Evidenced by:</strong> {item.evidence}
@@ -158,17 +158,17 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <Milestone className="h-5 w-5 text-brand-300" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-ink">Capstone Roadmap (2026 – 2027)</h2>
+          <h2 className="text-2xl font-semibold text-ink">Capstone Roadmap (2026 – 2027)</h2>
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {ROADMAP_MILESTONES.map((m) => (
             <div key={m.milestone} className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-brand-300">
+                <span className="text-xs font-semibold text-brand-300">
                   {m.milestone} • {m.date}
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                     m.status === "Completed"
                       ? "bg-brand-50 text-brand-200"
                       : m.status === "In Progress"
