@@ -37,8 +37,8 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
             <Link href="/roles/" className="hover:text-brand-300">Role Modes</Link> /{" "}
             <span className="text-ink">{r.name}</span>
           </nav>
-          <span className="mt-4 inline-block rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-200">{r.category}</span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">{r.name} Mode</h1>
+          <span className="mt-4 inline-block rounded-md bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-200">{r.category}</span>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{r.name} Mode</h1>
           <p className="mt-3 text-base text-ink-muted">{r.tagline}</p>
           <div className="mt-5 flex flex-wrap gap-1.5">
             {r.tested.map((t) => (
@@ -60,13 +60,13 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
-            <h3 className="font-extrabold text-ink">Skills to build</h3>
+            <h3 className="font-semibold text-ink">Skills to build</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-muted">
               {r.skills.map((s) => <li key={s}>{s}</li>)}
             </ul>
           </div>
           <div className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
-            <h3 className="font-extrabold text-ink">Who hires for this in India</h3>
+            <h3 className="font-semibold text-ink">Who hires for this in India</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">{r.companies.join(" · ")}</p>
             <p className="mt-2 text-sm text-ink-muted">
               Then sharpen company-specific patterns in{" "}
@@ -76,7 +76,7 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
         </div>
         <div className="mt-10"><ShareBar title={`${r.name} interview practice`} /></div>
         <div className="mt-10 rounded-2xl border border-border bg-surface p-6 shadow-soft">
-          <h2 className="font-extrabold text-ink">7-day sprint</h2>
+          <h2 className="font-semibold text-ink">7-day sprint</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             Days 1–3: finish this bank aloud, weakest topic first. Days 4–5: one mock interview daily.
             Day 6: project/portfolio deep-dive + HR stories. Day 7: revise missed hints and rest.
