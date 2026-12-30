@@ -19,7 +19,7 @@ export default function ContactPage() {
         <nav aria-label="Breadcrumb" className="text-xs font-semibold text-ink-subtle">
           <Link href="/" className="hover:text-brand-300">Home</Link> / <span className="text-ink">Contact</span>
         </nav>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Contact</h1>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Contact</h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
           Found a wrong question, a broken page, or a company pattern we should add?
           The fastest route is a GitHub issue on the public repository — it is tracked
@@ -28,7 +28,7 @@ export default function ContactPage() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <a href={`${SITE_CONFIG.repoUrl}/issues`} target="_blank" rel="noopener noreferrer"
             className="rounded-2xl border border-border bg-surface p-6 shadow-soft transition hover:border-brand-600">
-            <h2 className="flex items-center gap-1.5 text-lg font-extrabold text-ink">
+            <h2 className="flex items-center gap-1.5 text-lg font-semibold text-ink">
               Report or suggest <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -37,7 +37,7 @@ export default function ContactPage() {
             </p>
           </a>
           <Link href="/about/" className="rounded-2xl border border-border bg-surface p-6 shadow-soft transition hover:border-brand-600">
-            <h2 className="text-lg font-extrabold text-ink">About the team</h2>
+            <h2 className="text-lg font-semibold text-ink">About the team</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               PlacementPrep India is a B.Tech CSE capstone project. Meet the team and
               see what is built versus planned.
