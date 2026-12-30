@@ -12,6 +12,7 @@ import { ROLES } from "@/data/roles";
 import { INTERVIEW_TRACKS } from "@/data/tracks";
 import { PREP_GUIDES } from "@/data/guides";
 import { Footer } from "@/components/Footer";
+import IntroExperience from "@/components/IntroExperience";
 import { JsonLd } from "@/components/JsonLd";
 import {
   SITE_CONFIG,
@@ -122,7 +123,13 @@ export default function RootLayout({
       className={`${inter.variable} ${bricolage.variable} ${jetbrains.variable}`}
     >
       <head>
-        
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(location.pathname==='/'&&!sessionStorage.getItem('pp-intro-seen'))document.documentElement.dataset.intro='show'}catch(e){}",
+          }}
+        />
+
         <JsonLd data={getOrganizationJsonLd()} />
         <JsonLd data={getWebsiteJsonLd()} />
       </head>
@@ -132,6 +139,7 @@ export default function RootLayout({
           Skip to main content
         </a>
 
+        <IntroExperience />
         <Navbar />
         <CommandPalette items={SEARCH_ITEMS} />
         <MobileNav />

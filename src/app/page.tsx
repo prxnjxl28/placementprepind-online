@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Mic, Sparkles, Layers } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mic, Layers } from "lucide-react";
 import { buildPageMetadata, getSoftwareApplicationJsonLd } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { MockInterviewSimulator } from "@/components/MockInterviewSimulator";
@@ -23,10 +23,10 @@ export const metadata = buildPageMetadata({
 });
 
 const KEY_STATS = [
-  { value: "1,550", label: "Sourced company questions across 31 companies hiring in India" },
-  { value: "31 + 12", label: "Company modes and role modes, Easy / Medium / Hard" },
-  { value: "0–10", label: "Schema-validated rubric (Accuracy, Depth, Clarity)" },
-  { value: "₹0 Free", label: "Browser-only practice with typed-answer fallback" },
+  { value: "1,550", label: "Company questions, 31 companies" },
+  { value: "31 + 12", label: "Company + role modes" },
+  { value: "0–10", label: "Accuracy · Depth · Clarity score" },
+  { value: "₹0 Free", label: "Free, no signup" },
 ];
 
 const MODES = [
@@ -57,64 +57,69 @@ export default function HomePage() {
     <div className="room">
       <JsonLd data={getSoftwareApplicationJsonLd()} />
 
-      {/* Live question hero */}
+      {/* Clean product hero */}
       <section className="room-hero">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-16 lg:px-8">
+        <div className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col justify-center px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-xs font-bold">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>PLACEMENTPREP INDIA • FREE VOICE MOCKS</span>
-              <span className="hidden sm:inline">• Built for Indian Campus Placements</span>
-            </div>
-            <h1 className="mt-6 text-4xl tracking-tight sm:text-5xl lg:text-6xl">
+            <p className="text-sm font-semibold tracking-wide opacity-80">
+              PlacementPrep India · Free voice mock interviews
+            </p>
+            <h1 className="mt-5 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               Practise your placement interview out loud.
             </h1>
-            <p className="mt-3 text-base font-semibold opacity-90 sm:text-lg">Free voice mock interviews with a 0-10 score.</p>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed opacity-85 sm:text-lg">
-              Free, in 2 minutes. Coding puzzles train silent typing. Real campus interviews test thinking aloud under
-              pressure. Practice autonomous <strong>voice-based AI mock interviews</strong> across 9
-              CS &amp; HR tracks with resume-aware follow-ups and a transparent 0–10 scoring rubric —
-              free in your browser.
+            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed opacity-85">
+              Speak your answer, get a clear 0–10 score on accuracy, depth and clarity —
+              free in your browser, no signup.
             </p>
-            <Link href="/mock-interview/"
-              className="mt-7 inline-flex items-center gap-2 rounded-full border-2 border-current bg-transparent px-7 py-4 text-base font-extrabold">
-              <Mic className="h-5 w-5" aria-hidden="true" />
-              Start a free mock interview
-            </Link>
-          </div>
-
-          {/* Live demo = the room itself */}
-          <div className="mt-10" aria-labelledby="demo-heading">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-wider opacity-70">HANDS-ON PREVIEW</p>
-                <h2 id="demo-heading" className="mt-1 text-2xl font-extrabold sm:text-3xl">
-                  Test Your Spoken Clarity in 60 Seconds
-                </h2>
-              </div>
-              <Link href="/mock-interview/" className="inline-flex items-center gap-1 text-sm font-bold underline-offset-4 hover:underline">
-                Open full-screen simulator <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/mock-interview/"
+                className="room-action inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold">
+                <Mic className="h-5 w-5" aria-hidden="true" />
+                Start a free mock interview
+              </Link>
+              <Link href="/companies/"
+                className="inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-4 text-base font-semibold">
+                Pick your company <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <MockInterviewSimulator compact />
+            <p className="mt-5 text-sm opacity-70">2 minutes · Voice or typed · Built for Indian campus placements</p>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mx-auto mt-16 grid w-full max-w-4xl grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-8 text-center lg:grid-cols-4">
             {KEY_STATS.map((stat) => (
-              <div key={stat.value} className="rounded-2xl border border-white/20 p-5">
-                <div className="font-mono text-2xl font-extrabold">{stat.value}</div>
-                <p className="mt-1.5 text-xs font-medium leading-relaxed opacity-80">{stat.label}</p>
+              <div key={stat.value} className="flex flex-col">
+                <dt className="order-2 mt-1 block text-xs leading-relaxed opacity-70">{stat.label}</dt>
+                <dd className="order-1 text-3xl font-semibold tracking-tight">{stat.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
+      </section>
+
+      {/* Interactive demo, below the hero */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8" aria-labelledby="demo-heading">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold opacity-60">Interactive demo</p>
+            <h2 id="demo-heading" className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Try one question right here
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed opacity-75">
+              This is the real simulator, embedded. Pick a track, answer out loud or type, and see your score.
+            </p>
+          </div>
+          <Link href="/mock-interview/" className="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">
+            Open full-screen simulator <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <MockInterviewSimulator compact />
       </section>
 
       <ProgressStrip />
 
       {/* One searchable picker: companies + roles */}
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8" aria-labelledby="picker-heading">
-        <h2 id="picker-heading" className="text-2xl font-extrabold sm:text-3xl">Pick your company or role</h2>
+        <h2 id="picker-heading" className="text-2xl font-semibold sm:text-3xl">Pick your company or role</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed opacity-75">
           Company Modes and Role Modes in one place — search, tap, practise.
         </p>
@@ -126,8 +131,8 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8" aria-labelledby="tracks-heading">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs font-bold uppercase tracking-wider opacity-70">9 BUILT-IN PLACEMENT DOMAINS</p>
-            <h2 id="tracks-heading" className="mt-2 text-3xl font-extrabold tracking-tight">
+            <p className="font-semibold text-sm opacity-70">9 placement domains</p>
+            <h2 id="tracks-heading" className="mt-2 text-3xl font-semibold tracking-tight">
               Dedicated Technical &amp; HR Interview Tracks
             </h2>
             <p className="mt-2 text-base opacity-75">
@@ -135,7 +140,7 @@ export default function HomePage() {
               follow-up questions, and domain-anchored scoring criteria.
             </p>
           </div>
-          <Link href="/tracks/" className="inline-flex items-center gap-1.5 rounded-xl border border-current/25 px-4 py-2.5 text-sm font-bold">
+          <Link href="/tracks/" className="inline-flex items-center gap-1.5 rounded-xl border border-current/25 px-4 py-2.5 text-sm font-semibold">
             View All 9 Tracks <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -146,9 +151,9 @@ export default function HomePage() {
         <div className="grid gap-5 sm:grid-cols-2">
           {MODES.map((m) => (
             <div key={m.href} className="room-card">
-              <h2 className="text-xl font-extrabold">{m.title}</h2>
+              <h2 className="text-xl font-semibold">{m.title}</h2>
               <p className="mt-2 text-sm leading-relaxed opacity-75">{m.body}</p>
-              <Link href={m.href} className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+              <Link href={m.href} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
                 {m.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -162,17 +167,17 @@ export default function HomePage() {
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             1,550 COMPANY QUESTIONS • 31 COMPANIES • FREE
           </span>
-          <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
             Ready to Practice Your Next Placement Interview Aloud?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed opacity-85 sm:text-base">
             Voice mocks, 31 company modes, 12 role modes and a timed exam IDE — everything free, right here, no signup.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a href="/mock-interview/" style={{color:"#084C38"}} className="room-action inline-flex text-[#084C38] items-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold">
+            <a href="/mock-interview/" style={{color:"#084C38"}} className="room-action inline-flex text-[#084C38] items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold">
               Open Voice Mock <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <Link href="/rubric/" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3.5 text-sm font-bold">
+            <Link href="/rubric/" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3.5 text-sm font-semibold">
               Inspect the 0–10 Scoring Rubric
             </Link>
           </div>
