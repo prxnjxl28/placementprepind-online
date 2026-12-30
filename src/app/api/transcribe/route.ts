@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createRateLimiter, isSameOrigin } from "@/lib/api-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,51 +8,19 @@ export const dynamic = "force-dynamic";
 // normally well under this; the cap only stops abuse.
 const MAX_AUDIO_BYTES = 12 * 1024 * 1024;
 const MAX_HINT_CHARS = 500;
-const WINDOW_MS = 60_000;
-
-type RateBucket = { count: number; resetAt: number };
-
-// Best-effort per-instance limiter, same approach as /api/score.
-const buckets = new Map<string, RateBucket>();
-
-function rateLimitPerMinute(): number {
-  const parsed = Number(process.env.STT_RATE_LIMIT_PER_MINUTE);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.min(30, Math.floor(parsed)) : 10;
-}
-
-function checkRateLimit(request: Request): { ok: boolean; retryAfter: number } {
-  const now = Date.now();
-  const key =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-  const existing = buckets.get(key);
-  if (!existing || existing.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return { ok: true, retryAfter: 0 };
-  }
-  if (existing.count >= rateLimitPerMinute()) {
-    return { ok: false, retryAfter: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)) };
-  }
-  existing.count += 1;
-  if (buckets.size > 5_000) {
-    for (const [bucketKey, bucket] of buckets) {
-      if (bucket.resetAt <= now) buckets.delete(bucketKey);
-    }
-  }
-  return { ok: true, retryAfter: 0 };
-}
+const checkRateLimit = createRateLimiter({ envName: "STT_RATE_LIMIT_PER_MINUTE", fallback: 10, cap: 30 });
 
 function jsonError(message: string, status: number, headers?: HeadersInit) {
-  return NextResponse.json(
-    { error: message },
-    { status, headers: { "Cache-Control": "no-store", ...headers } }
-  );
+  return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
 const AUDIO_EXTENSIONS = /\.(mp4|m4a|mp3|mpeg|mpga|wav|webm|ogg|oga|flac)$/i;
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return jsonError("Cross-origin transcription requests are not allowed.", 403);
+  if (!(request.headers.get("content-type") || "").includes("multipart/form-data")) {
+    return jsonError("Expected a multipart audio upload.", 415);
+  }
   const limit = checkRateLimit(request);
   if (!limit.ok) {
     return jsonError("Too many transcription requests. Please wait a minute and try again.", 429, {
@@ -78,6 +47,13 @@ export async function POST(request: Request) {
   if (audio.size > MAX_AUDIO_BYTES) {
     return jsonError("Recording is too large. Keep it under 2 minutes.", 413);
   }
+  const head = new Uint8Array(await audio.slice(0, 12).arrayBuffer());
+  const ascii = (a: number, b: number) => String.fromCharCode(...head.slice(a, b));
+  const magicOk =
+    ascii(0, 4) === "RIFF" || ascii(0, 4) === "OggS" || ascii(0, 4) === "fLaC" ||
+    ascii(0, 3) === "ID3" || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0) ||
+    ascii(4, 8) === "ftyp" || (head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3);
+  if (!magicOk) return jsonError("That file is not an audio recording.", 400);
   const isAudio =
     audio.type.startsWith("audio/") || audio.type === "video/mp4" || AUDIO_EXTENSIONS.test(audio.name);
   if (!isAudio) {
