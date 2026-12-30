@@ -98,7 +98,7 @@ export default async function GuideDetailPage({
 
         <header className="mt-5 border-b border-border pb-8">
           <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-ink-subtle">
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#14382A] px-2.5 py-1 font-mono text-brand-200">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#14382A] px-2.5 py-1 text-brand-200">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               {guide.category}
             </span>
@@ -108,7 +108,7 @@ export default async function GuideDetailPage({
             </span>
             <time dateTime={guide.updatedAt}>Updated {guide.updatedAt}</time>
           </div>
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
             {guide.title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
@@ -118,7 +118,7 @@ export default async function GuideDetailPage({
 
         {/* Key Takeaways */}
         <aside className="mt-8 rounded-2xl border border-[#2A5540] bg-[#14382A]/70 p-6">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-brand-200">
+          <h2 className="text-xs font-bold text-brand-200">
             Key Takeaways
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-ink">
@@ -135,7 +135,7 @@ export default async function GuideDetailPage({
         <div className="mt-10 space-y-10">
           {guide.sections.map((sec) => (
             <section key={sec.heading}>
-              <h2 className="text-2xl font-extrabold text-ink">{sec.heading}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{sec.heading}</h2>
               <div className="mt-3 space-y-4 text-base leading-relaxed text-ink-muted">
                 {sec.paragraphs.map((p, idx) =>
                   typeof p === "string" ? (
@@ -185,7 +185,7 @@ export default async function GuideDetailPage({
         {/* Related Practice Tracks */}
         {relatedTracks.length > 0 && (
           <section className="mt-14 border-t border-border pt-10">
-            <h2 className="text-xl font-extrabold text-ink">
+            <h2 className="text-xl font-semibold text-ink">
               Put This Guide Into Spoken Practice
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -196,10 +196,10 @@ export default async function GuideDetailPage({
                   className="group flex items-center justify-between rounded-2xl border border-[#1E4231] bg-[#122B20] p-4 shadow-soft hover:border-brand-600"
                 >
                   <div>
-                    <span className="font-mono text-[11px] font-bold uppercase text-brand-300">
+                    <span className="text-[11px] font-bold text-brand-300">
                       {track.category}
                     </span>
-                    <div className="font-extrabold text-ink group-hover:text-brand-300">
+                    <div className="font-semibold text-ink group-hover:text-brand-300">
                       {track.name}
                     </div>
                   </div>
