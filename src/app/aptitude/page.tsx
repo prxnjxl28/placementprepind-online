@@ -44,10 +44,10 @@ export default function AptitudePage() {
             <Link href="/" className="hover:text-brand-300">Home</Link> / <span className="text-ink">Aptitude</span>
           </nav>
           <div className="mt-4 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
-              <Calculator className="h-3.5 w-3.5" aria-hidden="true" /> {APTITUDE_BANK.length} ORIGINAL QUESTIONS · FREE
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
+              <Calculator className="h-3.5 w-3.5" aria-hidden="true" /> {APTITUDE_BANK.length} original questions · Free
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">Aptitude</h1>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">Aptitude</h1>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
               The first round of almost every campus drive is an aptitude test — TCS NQT, Infosys,
               Wipro, Accenture, HCLTech and Deloitte all filter here before interviews begin.
@@ -76,7 +76,7 @@ export default function AptitudePage() {
       </section>
 
       <section id="aptitude-prepare" className="mx-auto max-w-4xl scroll-mt-24 px-4 pb-12 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">Prepare — formula &amp; rule cheat-sheet</h2>
+        <h2 className="text-2xl font-semibold text-ink">Prepare — formula &amp; rule cheat-sheet</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
           The shortcuts that actually save time in the test hall, grouped by section. Revise the
           weak topics from your result here, then run a fresh set.
@@ -88,7 +88,7 @@ export default function AptitudePage() {
               <p className="mt-1 text-sm text-ink-muted">{s.blurb}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {s.topics.map((t) => (
-                  <span key={t} className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-subtle ring-1 ring-border">
+                  <span key={t} className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold text-ink-subtle ring-1 ring-border">
                     {t}
                   </span>
                 ))}
@@ -117,7 +117,7 @@ export default function AptitudePage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold text-ink">Which companies test aptitude first?</h2>
+        <h2 className="text-2xl font-semibold text-ink">Which companies test aptitude first?</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {APTITUDE_COMPANIES.map((c) => (
             <Link
