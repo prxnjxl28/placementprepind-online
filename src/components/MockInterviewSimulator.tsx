@@ -261,7 +261,7 @@ export function MockInterviewSimulator({
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [recordSecondsLeft, setRecordSecondsLeft] = useState(120);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(true);
+  const [, setSpeechSupported] = useState(true);
   const [micUnavailable, setMicUnavailable] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
@@ -287,6 +287,7 @@ export function MockInterviewSimulator({
   const recordDiscardRef = useRef(false);
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const scoringRef = useRef(false);
 
   const track = useMemo(
     () =>
@@ -310,6 +311,21 @@ export function MockInterviewSimulator({
   };
 
   const question = pool[questionIndex % pool.length];
+
+  // Answer persistence: survive an accidental reload within the tab session.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("pp-sim-answer");
+      if (saved) setAnswer(saved.slice(0, 6000));
+    } catch { /* private mode */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    try {
+      if (answer) sessionStorage.setItem("pp-sim-answer", answer.slice(0, 6000));
+      else sessionStorage.removeItem("pp-sim-answer");
+    } catch { /* private mode */ }
+  }, [answer]);
 
   useEffect(() => {
     if (!evaluation) { setShown({ accuracy: 0, depth: 0, clarity: 0 }); return; }
@@ -735,6 +751,7 @@ export function MockInterviewSimulator({
   };
 
   const handleScore = async () => {
+    if (scoringRef.current) return; // duplicate-submission guard
     stopListening();
 
     const combined = `${answer} ${interimText}`.trim();
@@ -751,6 +768,7 @@ export function MockInterviewSimulator({
     }
 
     setStatusMessage(null);
+    scoringRef.current = true;
     setIsProcessing(true);
     setAnswer(combined);
     setInterimText("");
@@ -800,6 +818,7 @@ export function MockInterviewSimulator({
     setEvaluation(result);
     recordAttempt(track.slug, result.overall);
     setShowFollowUp(true);
+    scoringRef.current = false;
     setIsProcessing(false);
   };
 
@@ -1024,6 +1043,8 @@ export function MockInterviewSimulator({
         <textarea
           id="sim-answer"
           rows={compact ? 4 : 5}
+          maxLength={6000}
+          aria-label="Your answer"
           value={answer + (interimText ? ` ${interimText}` : "")}
           onChange={(e) => {
             const value = e.target.value;
@@ -1088,8 +1109,9 @@ export function MockInterviewSimulator({
           <button
             type="button"
             onClick={handleScore}
-            disabled={isProcessing}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800"
+            disabled={isProcessing || isTranscribing}
+            aria-busy={isProcessing}
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-60"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             Evaluate Against 0–10 Rubric

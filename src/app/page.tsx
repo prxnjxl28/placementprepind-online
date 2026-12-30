@@ -7,6 +7,7 @@ import ProgressStrip from "@/components/ProgressStrip";
 import CompanyRing from "@/components/CompanyRing";
 import ModePicker from "@/components/ModePicker";
 import TrackGrid from "@/components/TrackGrid";
+import { APTITUDE_BANK } from "@/data/aptitude";
 
 export const metadata = buildPageMetadata({
   title: "Free Voice AI Mock Interviews for Indian Campus Placements",
@@ -41,7 +42,7 @@ const MODES = [
   },
   {
     title: "Aptitude — Quant, Logical & Verbal for the OA round",
-    body: "TCS NQT, Infosys, Wipro and Accenture filter on aptitude first. 120 original questions with explanations, a formula cheat-sheet, and an OA timed mode with a sectional countdown.",
+    body: `TCS NQT, Infosys, Wipro and Accenture filter on aptitude first. ${APTITUDE_BANK.length} original questions with explanations, a formula cheat-sheet, and an OA timed mode with a sectional countdown.`,
     href: "/aptitude/", cta: "Start an aptitude test",
   },
   {

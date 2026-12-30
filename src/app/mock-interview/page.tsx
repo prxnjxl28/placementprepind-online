@@ -38,19 +38,19 @@ export default function MockInterviewPage() {
             </Link>{" "}
             / <span className="text-ink">Free Mock Simulator</span>
           </nav>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#084C38] sm:text-5xl">
             Free Voice &amp; Text Mock Interview Simulator
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-muted">
             Practice thinking aloud across all 9 campus-placement domains right in your browser.
-            Uses the Browser Web Speech API with automatic silence-restart and a full keyboard-only
-            typed fallback mode.
+            Record your answer for AI transcription (typed fallback always available), edit the
+            transcript, then get a 0–10 score with feedback.
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs font-semibold text-ink">
               <Mic className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
-              Chrome &amp; Safari en-IN Speech Capture
+              Works on Chrome, Safari &amp; iPhone
             </div>
             <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs font-semibold text-ink">
               <Keyboard className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
@@ -58,7 +58,7 @@ export default function MockInterviewPage() {
             </div>
             <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs font-semibold text-ink">
               <ShieldCheck className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
-              Zero Audio Recorded or Stored
+              Audio Sent for Transcription, Not Stored by Us
             </div>
           </div>
         </div>

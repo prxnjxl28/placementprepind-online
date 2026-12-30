@@ -53,7 +53,7 @@ const SEARCH_ITEMS: SearchItem[] = [
 ];
 
 const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
-const gaId = process.env.NEXT_PUBLIC_GA_ID;
+const gaId = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID || "") ? process.env.NEXT_PUBLIC_GA_ID : undefined;
 
 export const viewport: Viewport = {
   themeColor: "#084C38",
@@ -64,7 +64,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: "PlacementPrep India Ã¢â‚¬â€ Free Voice AI Mock Interviews",
+    default: "PlacementPrep India — Free Voice AI Mock Interviews",
     template: "%s | PlacementPrep India",
   },
   description: SITE_CONFIG.description,
@@ -92,20 +92,20 @@ export const metadata: Metadata = {
     locale: SITE_CONFIG.locale,
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.fullBrand,
-    title: "PlacementPrep India Ã¢â‚¬â€ Free Voice AI Mock Interviews",
+    title: "PlacementPrep India — Free Voice AI Mock Interviews",
     description: SITE_CONFIG.description,
     images: [
       {
         url: "/og-image.svg",
         width: 1200,
         height: 630,
-        alt: "PlacementPrep India Ã¢â‚¬â€ Voice-Based AI Mock Interview Platform",
+        alt: "PlacementPrep India — Voice-Based AI Mock Interview Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PlacementPrep India Ã¢â‚¬â€ Free Voice AI Mock Interviews",
+    title: "PlacementPrep India — Free Voice AI Mock Interviews",
     description: SITE_CONFIG.description,
     images: ["/og-image.svg"],
   },
