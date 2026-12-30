@@ -52,11 +52,11 @@ export default function TracksIndexPage() {
             / <span className="text-ink">9 Placement Tracks</span>
           </nav>
           <div className="mt-4 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              FR1 • 9 DOMAINS × 3 DIFFICULTY LEVELS
+              FR1 • 9 domains × 3 difficulty levels
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
               9 Built-In Campus Placement Interview Tracks
             </h1>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
@@ -77,14 +77,14 @@ export default function TracksIndexPage() {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-200">
+                  <span className="rounded-md bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-200">
                     {track.category}
                   </span>
                   <span className="font-mono text-xs text-ink-subtle">
                     {track.questions.length} Sample Qs + Follow-Ups
                   </span>
                 </div>
-                <h2 className="mt-3 text-xl font-extrabold text-ink">
+                <h2 className="mt-3 text-xl font-semibold text-ink">
                   <Link href={`/tracks/${track.slug}/`} className="hover:text-brand-300">
                     {track.name}
                   </Link>
