@@ -42,11 +42,11 @@ export default function RubricPage() {
             </Link>{" "}
             / <span className="text-ink">Scoring Rubric</span>
           </nav>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#14382A] px-3 py-1 font-mono text-xs font-bold text-brand-200">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#14382A] px-3 py-1 text-xs font-bold text-brand-200">
             <Scale className="h-3.5 w-3.5" aria-hidden="true" />
-            OPEN ASSESSMENT STANDARD
+            Open assessment standard
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             How PlacementPrep India Scores Spoken Answers (0–10 Rubric)
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted">
@@ -67,15 +67,15 @@ export default function RubricPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-mono text-xs font-bold text-brand-300">
-                    DIMENSION 0{idx + 1} • {dim.weight.toUpperCase()}
+                  <span className="text-xs font-semibold text-brand-300">
+                    Dimension 0{idx + 1} • {dim.weight}
                   </span>
-                  <h2 className="mt-1 text-2xl font-extrabold text-ink">{dim.name}</h2>
+                  <h2 className="mt-1 text-2xl font-semibold text-ink">{dim.name}</h2>
                   <p className="text-xs font-semibold text-saffron-700">
                     HR Track Equivalent: {dim.hrVariant}
                   </p>
                 </div>
-                <span className="rounded-xl bg-brand-700 px-4 py-2 font-mono text-sm font-extrabold text-white">
+                <span className="rounded-xl bg-brand-700 px-4 py-2 font-mono text-sm font-semibold text-white">
                   Scale: {dim.scale}
                 </span>
               </div>
@@ -84,15 +84,15 @@ export default function RubricPage() {
 
               <div className="mt-6 grid gap-4 md:grid-cols-3">
                 <div className="rounded-xl border border-red-900 bg-[#2B120E] p-4">
-                  <div className="font-mono text-xs font-bold text-red-300">LOW ANCHOR</div>
+                  <div className="text-xs font-semibold text-red-300">Low anchor</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dim.anchors.low}</p>
                 </div>
                 <div className="rounded-xl border border-saffron-500/30 bg-[#2A2113] p-4">
-                  <div className="font-mono text-xs font-bold text-saffron-700">MEDIUM ANCHOR</div>
+                  <div className="text-xs font-semibold text-saffron-700">Medium anchor</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dim.anchors.medium}</p>
                 </div>
                 <div className="rounded-xl border border-[#2A5540] bg-[#14382A] p-4">
-                  <div className="font-mono text-xs font-bold text-brand-200">HIGH ANCHOR</div>
+                  <div className="text-xs font-semibold text-brand-200">High anchor</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{dim.anchors.high}</p>
                 </div>
               </div>
@@ -101,15 +101,15 @@ export default function RubricPage() {
         </div>
 
         <div className="mt-14">
-          <h2 className="text-2xl font-extrabold text-ink">
+          <h2 className="text-2xl font-semibold text-ink">
             Calibration Targets &amp; Quality Verification
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {TARGET_METRICS.map((m) => (
               <div key={m.metric} className="rounded-2xl border border-[#1E4231] bg-[#122B20] p-5 shadow-soft">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-extrabold text-ink">{m.metric}</h3>
-                  <span className="rounded-lg bg-[#14382A] px-2.5 py-1 font-mono text-xs font-bold text-brand-200">
+                  <h3 className="text-base font-semibold text-ink">{m.metric}</h3>
+                  <span className="rounded-lg bg-[#14382A] px-2.5 py-1 text-xs font-bold text-brand-200">
                     {m.target}
                   </span>
                 </div>
