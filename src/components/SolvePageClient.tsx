@@ -18,7 +18,7 @@ export default function SolvePageClient() {
   if (!owner || !item) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-        <h1 className="text-3xl font-extrabold text-ink">Pick a question first</h1>
+        <h1 className="text-3xl font-semibold text-ink">Pick a question first</h1>
         <p className="mt-3 text-ink-muted">Open a company or role mode and hit Solve — it opens here, full page.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href="/companies/" className="rounded-2xl bg-brand-700 px-5 py-3 text-sm font-bold text-white hover:bg-brand-800">Company Modes</Link>
@@ -35,12 +35,12 @@ export default function SolvePageClient() {
         <Link href={back} className="inline-flex items-center gap-1 text-brand-300 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {owner.name}</Link>
         <span className="text-ink-subtle">/ Exam workspace · Question {idx + 1} of {questions.length}</span>
       </nav>
-      <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+      <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
         <span className="rounded-md bg-brand-50 px-2.5 py-1 text-brand-200">{item.topic}</span>
         <span className="rounded-md bg-surface px-2.5 py-1 text-ink-subtle ring-1 ring-border">{item.level}</span>
         <span className="rounded-md bg-surface px-2.5 py-1 text-ink-subtle ring-1 ring-border">Timed · paste-blocked · tab-switch tracked</span>
       </div>
-      <h1 className="mt-4 max-w-4xl text-2xl font-extrabold leading-snug tracking-tight text-ink sm:text-4xl">{item.q}</h1>
+      <h1 className="mt-4 max-w-4xl text-2xl font-semibold leading-snug tracking-tight text-ink sm:text-4xl">{item.q}</h1>
       <div className="mt-6">
         <SolveWorkspace key={`${owner.slug}-${idx}`} storageKey={`${isRole ? "role" : "company"}-${owner.slug}`} question={item.q} topic={item.topic} hint={item.hint} />
       </div>

@@ -31,7 +31,7 @@ export default function DifficultySelect({
 }) {
   return (
     <div className="mb-4 rounded-2xl border border-border bg-canvas p-4">
-      <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">{label}</p>
+      <p className="text-xs font-bold text-ink-subtle">{label}</p>
       <div className="mt-2.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={label}>
         {DIFFICULTIES.map((d) => {
           const n = counts[d];

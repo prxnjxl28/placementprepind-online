@@ -36,10 +36,10 @@ export function Navbar() {
             <Mic className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="text-base font-extrabold tracking-tight text-[#084C38]">
+            <span className="text-base font-semibold tracking-tight text-[#084C38]">
               PlacementPrep <span>India</span>
             </span>
-            <span className="font-mono text-[11px] font-medium text-[#084C38]/70">
+            <span className="text-[11px] font-medium text-[#084C38]/70">
               Free voice mocks
             </span>
           </span>
@@ -90,7 +90,7 @@ export function Navbar() {
           </button>
           <a
             href="/mock-interview/"
-            style={{color:"#084C38"}} className="inline-flex items-center gap-1.5 rounded-full bg-[#C6F36B] px-4 py-2 text-sm font-extrabold text-[#084C38] shadow-sm"
+            style={{color:"#084C38"}} className="inline-flex items-center gap-1.5 rounded-full bg-[#C6F36B] px-4 py-2 text-sm font-semibold text-[#084C38] shadow-sm"
           >
             Open Voice Mock
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function Navbar() {
             ))}
             <a
               href="/mock-interview/"
-              style={{color:"#084C38"}} className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#C6F36B] px-4 py-2.5 text-sm font-extrabold text-[#084C38]"
+              style={{color:"#084C38"}} className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#C6F36B] px-4 py-2.5 text-sm font-semibold text-[#084C38]"
             >
               Open Voice Mock
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

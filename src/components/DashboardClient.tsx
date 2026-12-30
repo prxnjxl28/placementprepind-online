@@ -69,7 +69,7 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
         {cards.map((c) => (
           <div key={c.label} className="rounded-3xl border border-border bg-surface p-6 shadow-soft">
             <c.icon className="h-6 w-6 text-[#d8b36a]" aria-hidden="true" />
-            <div className="mt-3 font-mono text-3xl font-extrabold text-ink">{c.value}</div>
+            <div className="mt-3 font-mono text-3xl font-semibold text-ink">{c.value}</div>
             <div className="mt-1 text-sm font-bold text-ink">{c.label}</div>
             <div className="text-xs text-ink-muted">{c.sub}</div>
           </div>
@@ -79,8 +79,8 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
       {daily && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#d8b36a]/40 bg-brand-50 p-6 shadow-soft">
           <div>
-            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#d8b36a]"><CalendarDays className="h-4 w-4" aria-hidden="true" /> Today&apos;s company</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-ink">{daily.name} Mode</h2>
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#d8b36a]"><CalendarDays className="h-4 w-4" aria-hidden="true" /> Today&apos;s company</p>
+            <h2 className="mt-1 text-2xl font-semibold text-ink">{daily.name} Mode</h2>
             <p className="text-sm text-ink-muted">{daily.total} sourced practice questions · Easy / Medium / Hard · exam IDE</p>
           </div>
           <Link href={`/companies/${daily.slug}/`} className="inline-flex items-center gap-1.5 rounded-2xl bg-brand-700 px-5 py-3 text-sm font-bold text-white hover:bg-brand-800">
@@ -91,7 +91,7 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="dash-started" className="rounded-3xl border border-border bg-surface p-6 shadow-soft">
-          <h2 id="dash-started" className="text-xl font-extrabold text-ink">In progress</h2>
+          <h2 id="dash-started" className="text-xl font-semibold text-ink">In progress</h2>
           {started.length === 0 ? (
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">Nothing started yet. Pick a <Link href="/companies/" className="font-bold text-brand-300 hover:underline">company</Link> or <Link href="/roles/" className="font-bold text-brand-300 hover:underline">role</Link> and mark questions practised — progress saves on this device, no signup.</p>
           ) : (
@@ -111,7 +111,7 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
           )}
         </section>
         <section aria-labelledby="dash-recent" className="rounded-3xl border border-border bg-surface p-6 shadow-soft">
-          <h2 id="dash-recent" className="text-xl font-extrabold text-ink">Recent voice mocks</h2>
+          <h2 id="dash-recent" className="text-xl font-semibold text-ink">Recent voice mocks</h2>
           {recent.length === 0 ? (
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">No mocks yet. <Link href="/mock-interview/" className="font-bold text-brand-300 hover:underline">Start a free 2-minute mock</Link> — speak, get scored 0–10, build your streak.</p>
           ) : (
@@ -120,7 +120,7 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
                 <li key={a.at + i} className="flex items-center justify-between rounded-2xl bg-canvas px-4 py-3 ring-1 ring-border">
                   <span className="text-sm font-bold capitalize text-ink">{a.track.replace(/-/g, " ")}</span>
                   <span className="text-xs text-ink-muted">{new Date(a.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
-                  <span className="font-mono text-sm font-extrabold text-[#d8b36a]">{a.score.toFixed(1)}/10</span>
+                  <span className="font-mono text-sm font-semibold text-[#d8b36a]">{a.score.toFixed(1)}/10</span>
                 </li>
               ))}
             </ul>

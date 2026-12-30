@@ -874,12 +874,12 @@ export function MockInterviewSimulator({
     <div className="room-panel rounded-3xl p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-semibold text-brand-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-200">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            INTERACTIVE BROWSER DEMO • ZERO INSTALL
+            Interactive browser demo • Zero install
           </span>
 
-          <h3 className="mt-2 text-xl font-extrabold text-ink sm:text-2xl">
+          <h3 className="mt-2 text-xl font-semibold text-ink sm:text-2xl">
             Try a Spoken or Typed Mock Interview Right Now
           </h3>
         </div>
@@ -924,7 +924,7 @@ export function MockInterviewSimulator({
         <div>
           <label
             htmlFor="sim-track"
-            className="block text-xs font-bold uppercase tracking-wider text-ink-subtle"
+            className="block text-xs font-bold text-ink-subtle"
           >
             1. Select Placement Track (9 Built-In)
           </label>
@@ -946,7 +946,7 @@ export function MockInterviewSimulator({
         <div>
           <label
             htmlFor="sim-resume"
-            className="block text-xs font-bold uppercase tracking-wider text-ink-subtle"
+            className="block text-xs font-bold text-ink-subtle"
           >
             3. Resume Skill Context (Optional)
           </label>
@@ -990,11 +990,11 @@ export function MockInterviewSimulator({
         <div className="flip-face rounded-2xl p-5 text-[#F7FAF8]" style={{ background: "#084C38" }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-md bg-brand-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
+            <span className="rounded-md bg-brand-700 px-2.5 py-0.5 text-xs font-semibold text-white">
               {track.shortName}
             </span>
 
-            <span className="rounded-md bg-surface px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-muted ring-1 ring-border">
+            <span className="rounded-md bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-muted ring-1 ring-border">
               {toDifficulty(question.difficulty)}
             </span>
 
@@ -1033,7 +1033,7 @@ export function MockInterviewSimulator({
           </div>
         </div>
 
-        <p className="mt-4 text-2xl font-extrabold leading-snug sm:text-4xl">
+        <p className="mt-4 text-2xl font-semibold leading-snug sm:text-4xl">
           &ldquo;{question.question}&rdquo;
         </p>
         <button type="button" onClick={() => setFlipped(true)} aria-expanded={flipped}
@@ -1042,7 +1042,7 @@ export function MockInterviewSimulator({
         </button>
         </div>
         <div className="flip-face flip-back rounded-2xl border border-[rgba(8,76,56,.25)] bg-[#F7FAF8] p-5 text-[#084C38]">
-          <p className="text-xs font-bold uppercase tracking-wider opacity-70">Hint — concepts to cover</p>
+          <p className="text-xs font-bold opacity-70">Hint — concepts to cover</p>
           <p className="mt-2 text-sm leading-relaxed">{question.keyConcepts.join(" · ")}</p>
           <p className="mt-3 text-sm leading-relaxed"><strong>Structure:</strong> {question.sampleOutline}</p>
           <button type="button" onClick={() => setFlipped(false)} aria-expanded={flipped}
@@ -1057,7 +1057,7 @@ export function MockInterviewSimulator({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="sim-answer"
-            className="text-xs font-bold uppercase tracking-wider text-ink-subtle"
+            className="text-xs font-bold text-ink-subtle"
           >
             Your Answer Transcript{" "}
             {mode === "voice"
@@ -1066,7 +1066,7 @@ export function MockInterviewSimulator({
           </label>
 
           <span
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-subtle"
+            className="inline-flex items-center gap-1.5 text-[11px] text-ink-subtle"
             title="Informational session telemetry (FR9) — never punitive"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1136,7 +1136,7 @@ export function MockInterviewSimulator({
               aria-pressed={isListening}
               disabled={isProcessing || isTranscribing}
               style={{color:"#084C38"}}
-              className={`room-action mx-auto inline-flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full px-2 text-center text-[10px] font-extrabold leading-tight text-[#084C38] shadow-lg disabled:opacity-70 ${
+              className={`room-action mx-auto inline-flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full px-2 text-center text-[10px] font-semibold leading-tight text-[#084C38] shadow-lg disabled:opacity-70 ${
                 isListening ? "ring-4 ring-[#FF6B7A]/60" : ""
               }`}
             >
@@ -1178,7 +1178,7 @@ export function MockInterviewSimulator({
         <div className="mt-6 space-y-5 rounded-2xl border border-border bg-canvas p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h4 className="text-base font-extrabold text-ink">
+              <h4 className="text-base font-semibold text-ink">
                 Instant Diagnostic Rubric Preview
               </h4>
 
@@ -1191,11 +1191,11 @@ export function MockInterviewSimulator({
             </div>
 
             <div className="rounded-xl bg-brand-700 px-4 py-2 text-center text-white">
-              <div className="font-mono text-xl font-extrabold">
+              <div className="font-mono text-xl font-semibold">
                 {evaluation.overall}/10
               </div>
 
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-brand-100">
+              <div className="text-[10px] font-semibold text-brand-100">
                 Composite
               </div>
             </div>
@@ -1223,7 +1223,7 @@ export function MockInterviewSimulator({
 
           {evaluation.feedback && (
             <div className="rounded-xl border border-border bg-surface p-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
+              <h5 className="text-xs font-bold text-brand-200">
                 AI Feedback
               </h5>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">{evaluation.feedback}</p>
@@ -1233,7 +1233,7 @@ export function MockInterviewSimulator({
           {(evaluation.strengths.length > 0 || evaluation.improvements.length > 0) && (
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-border bg-surface p-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-brand-200">
+              <h5 className="text-xs font-bold text-brand-200">
                 Strengths Detected
               </h5>
 
@@ -1245,7 +1245,7 @@ export function MockInterviewSimulator({
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-saffron-700">
+              <h5 className="text-xs font-bold text-saffron-700">
                 Actionable Improvements
               </h5>
 
@@ -1260,7 +1260,7 @@ export function MockInterviewSimulator({
 
           {showFollowUp && (
             <div className="rounded-xl border border-saffron-500/40 bg-saffron-50 p-4">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-saffron-700">
+              <div className="text-[11px] font-bold text-saffron-700">
                 Adaptive Follow-Up Probe
               </div>
 

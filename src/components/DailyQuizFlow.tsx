@@ -143,13 +143,13 @@ export default function DailyQuizFlow() {
     return (
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-            QUIZ #{quizNumber(todayKey)} · {istDateLabel()}
+            Quiz #{quizNumber(todayKey)} · {istDateLabel()}
           </span>
           {loaded && streakChip}
         </div>
-        <h2 className="mt-4 text-xl font-extrabold text-ink">Today&apos;s {DAILY_QUIZ_SIZE} questions</h2>
+        <h2 className="mt-4 text-xl font-semibold text-ink">Today&apos;s {DAILY_QUIZ_SIZE} questions</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
           5 aptitude (Quant, Logical, Verbal) + 5 technical MCQ — the exact same set for
           everyone today, so scores are comparable. Each answer locks with an instant
@@ -177,7 +177,7 @@ export default function DailyQuizFlow() {
     return (
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-ink-subtle">
-          <span className="font-mono uppercase tracking-wide">
+          <span>
             Daily Quiz #{quizNumber(todayKey)} · Question {idx + 1}/{items.length}
           </span>
           <span className="inline-flex items-center gap-3">
@@ -195,9 +195,9 @@ export default function DailyQuizFlow() {
         </div>
 
         <div className="mt-5 flex flex-wrap gap-1.5">
-          <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-200">{current.source}</span>
-          <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-subtle ring-1 ring-border">{current.topic}</span>
-          <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-subtle ring-1 ring-border">{current.level}</span>
+          <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-200">{current.source}</span>
+          <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold text-ink-subtle ring-1 ring-border">{current.topic}</span>
+          <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold text-ink-subtle ring-1 ring-border">{current.level}</span>
         </div>
         <h2 className="mt-3 text-lg font-bold leading-relaxed text-ink">{current.stem}</h2>
 
@@ -288,15 +288,15 @@ export default function DailyQuizFlow() {
   return (
     <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-brand-200">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-200">
           <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-          QUIZ #{quizNumber(todayKey)} DONE
+          Quiz #{quizNumber(todayKey)} done
         </span>
         {streakChip}
       </div>
 
       <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-2">
-        <p className="font-mono text-5xl font-extrabold text-ink">
+        <p className="font-mono text-5xl font-semibold text-ink">
           {day.score}<span className="text-2xl text-ink-subtle">/{day.total}</span>
         </p>
         <div className="pb-1 text-sm text-ink-muted">
@@ -376,13 +376,13 @@ export default function DailyQuizFlow() {
         </Link>
       </div>
 
-      <h3 className="mt-8 text-base font-extrabold text-ink">Review today&apos;s questions</h3>
+      <h3 className="mt-8 text-base font-semibold text-ink">Review today&apos;s questions</h3>
       <ol className="mt-3 space-y-3">
         {items.map((q, i) => {
           const ok = day.picks[i] === q.answer;
           return (
             <li key={i} className="rounded-xl border border-border bg-canvas p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-ink-subtle">
+              <p className="text-xs font-bold text-ink-subtle">
                 Q{i + 1} · {q.source} · {q.topic} · {q.level}
               </p>
               <p className="mt-1.5 text-sm font-bold leading-relaxed text-ink">{q.stem}</p>

@@ -25,8 +25,8 @@ export default function CompanyGrid() {
         {list.map((c) => (
           <article key={c.slug} className="flex flex-col justify-between tile-lift rounded-2xl border border-border bg-surface p-6 shadow-soft">
             <div>
-              <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-brand-200">{c.category}</span>
-              <h2 className="mt-3 text-xl font-extrabold text-ink">
+              <span className="rounded-md bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-200">{c.category}</span>
+              <h2 className="mt-3 text-xl font-semibold text-ink">
                 <Link href={`/companies/${c.slug}/`} className="hover:text-brand-300">{c.name} Mode</Link>
               </h2>
               <p className="mt-1 text-sm text-ink-muted">{c.roles}</p>

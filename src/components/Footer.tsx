@@ -19,7 +19,7 @@ export function Footer() {
                 <span className="font-display text-xl font-semibold tracking-tight text-white">
                   PlacementPrep <span className="italic text-brand-200">India</span>
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-200/60">
+                <span className="text-[11px] text-emerald-200/60">
                   Free voice AI mocks
                 </span>
               </span>
@@ -36,7 +36,7 @@ export function Footer() {
 
           {/* 9 Interview Tracks Silo */}
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-200/80">
+            <h2 className="text-[11px] font-bold text-brand-200/80">
               9 Placement Tracks
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -55,7 +55,7 @@ export function Footer() {
 
           {/* Prep Guides Silo */}
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-200/80">
+            <h2 className="text-[11px] font-bold text-brand-200/80">
               Placement Guides
             </h2>
             <ul className="mt-4 space-y-2 text-sm">
@@ -74,7 +74,7 @@ export function Footer() {
 
           {/* Platform & Links */}
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-200/80">
+            <h2 className="text-[11px] font-bold text-brand-200/80">
               Platform &amp; Capstone
             </h2>
             <ul className="mt-4 space-y-2 text-sm">

@@ -20,8 +20,8 @@ export default function RoleGrid() {
         {shown.map((r) => (
           <Link key={r.slug} href={`/roles/${r.slug}/`}
             className="dark-tile tile-lift rounded-2xl border p-5 shadow-soft">
-            <span className="text-[11px] font-bold uppercase text-[#d8b36a]">{r.category}</span>
-            <h2 className="mt-1 font-extrabold text-[#faf7f1]">{r.name}</h2>
+            <span className="text-[11px] font-bold text-[#d8b36a]">{r.category}</span>
+            <h2 className="mt-1 font-semibold text-[#faf7f1]">{r.name}</h2>
             <p className="mt-1 text-sm text-[#c9d6ce]">{r.tagline}</p>
             <p className="mt-3 text-xs font-semibold text-[#9fb3a8]">{r.tested.join(" · ")}</p>
             <p className="mt-3 text-sm font-bold text-[#d8b36a]">{r.questions.length} practice questions →</p>

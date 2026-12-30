@@ -19,7 +19,7 @@ export default function ModePicker() {
   );
   return (
     <div className="room-panel rounded-3xl p-5 sm:p-8">
-      <label htmlFor="mode-picker" className="text-xs font-bold uppercase tracking-wider opacity-70">
+      <label htmlFor="mode-picker" className="text-xs font-bold opacity-70">
         Company or role — search one picker
       </label>
       <div className="relative mt-2">
@@ -38,7 +38,7 @@ export default function ModePicker() {
       </p>
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+          <h3 className="flex items-center gap-2 text-sm font-bold">
             <Building2 className="h-4 w-4" aria-hidden="true" /> Company Modes
           </h3>
           <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto pr-1">
@@ -54,7 +54,7 @@ export default function ModePicker() {
           </ul>
         </div>
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+          <h3 className="flex items-center gap-2 text-sm font-bold">
             <Briefcase className="h-4 w-4" aria-hidden="true" /> Role Modes
           </h3>
           <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto pr-1">

@@ -166,7 +166,7 @@ export default function AptitudeFlow() {
           {attempts > 0 && <> You have finished {attempts} aptitude {attempts === 1 ? "test" : "tests"} on this device.</>}
         </p>
 
-        <p className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-subtle">Section</p>
+        <p className="mt-5 text-xs font-bold text-ink-subtle">Section</p>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {choices.map(({ key, label, blurb }) => {
             const Icon = SECTION_ICONS[key];
@@ -190,14 +190,14 @@ export default function AptitudeFlow() {
 
         <div className="mt-5 grid gap-5 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-ink-subtle">Mode</p>
+            <p className="text-xs font-bold text-ink-subtle">Mode</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button onClick={() => setMode("practice")} className={seg(mode === "practice")}>Practice</button>
               <button onClick={() => setMode("oa")} className={seg(mode === "oa")}>OA timed</button>
             </div>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-ink-subtle">Difficulty</p>
+            <p className="text-xs font-bold text-ink-subtle">Difficulty</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {(["All", "Easy", "Medium", "Hard"] as Difficulty[]).map((d) => (
                 <button key={d} onClick={() => setDifficulty(d)} className={seg(difficulty === d)}>{d}</button>
@@ -205,7 +205,7 @@ export default function AptitudeFlow() {
             </div>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-ink-subtle">Questions</p>
+            <p className="text-xs font-bold text-ink-subtle">Questions</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {([5, 10, 20] as const).map((n) => (
                 <button key={n} onClick={() => setCount(n)} className={seg(count === n)}>{n}</button>
@@ -252,7 +252,7 @@ export default function AptitudeFlow() {
         </div>
 
         <div>
-          <div className="flex justify-between text-xs font-bold uppercase tracking-wide text-ink-subtle">
+          <div className="flex justify-between text-xs font-bold text-ink-subtle">
             <span>Question {idx + 1} of {items.length}</span>
             <span>{SECTION_LABEL[current.section]} · {current.level} · {mode === "oa" ? "OA timed" : "Practice"}</span>
           </div>
@@ -284,7 +284,7 @@ export default function AptitudeFlow() {
         </div>
 
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft sm:p-6">
-          <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
+          <div className="flex flex-wrap gap-2 text-[11px] font-bold">
             <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-200">{current.topic}</span>
             <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{current.level}</span>
           </div>
@@ -437,15 +437,15 @@ export default function AptitudeFlow() {
         <div className="mt-3 grid grid-cols-3 gap-3 text-center">
           <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
             <p className="text-xl font-bold text-ink">{overallPct}%</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Overall</p>
+            <p className="text-[11px] font-bold text-ink-subtle">Overall</p>
           </div>
           <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
             <p className="text-xl font-bold text-ink">{fmtTime(elapsed)}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Time taken</p>
+            <p className="text-[11px] font-bold text-ink-subtle">Time taken</p>
           </div>
           <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
             <p className="text-xl font-bold text-ink">{perQuestionSec}s</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Per question</p>
+            <p className="text-[11px] font-bold text-ink-subtle">Per question</p>
           </div>
         </div>
         <p className="mt-3 text-sm text-ink-muted">{verdict}</p>

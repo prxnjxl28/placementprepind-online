@@ -270,13 +270,13 @@ export default function SolveWorkspace({
     : { lo: 60, hi: 150 };
 
   const fieldCls = "w-full bg-[#0D261B] px-3 py-2.5 text-sm text-ink placeholder:text-ink-subtle/70 focus:outline-none";
-  const microLabel = "text-[10px] font-bold uppercase tracking-[0.14em] text-ink-subtle";
+  const microLabel = "text-[10px] font-bold text-ink-subtle";
 
   return (
     <div ref={rootRef} className="mt-4 overflow-hidden rounded-2xl border border-[#2A5540] bg-[#081A11] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)]">
       {/* ── Exam chrome ─────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#1E4231] bg-[#0B2117] px-3.5 py-2.5 sm:px-4">
-        <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D8B36A]">
+        <span className="flex items-center gap-2 text-[11px] font-bold text-[#D8B36A]">
           <span className={`h-2 w-2 rounded-full ${running ? "animate-pulse bg-[#2FBF8F]" : "bg-[#D8B36A]"}`} />
           Exam mode
         </span>
@@ -361,7 +361,7 @@ export default function SolveWorkspace({
               </select>
               <button onClick={doRun} disabled={!RUNNABLE.has(draft.language) || run.kind === "running"}
                 title={RUNNABLE.has(draft.language) ? "Run your code" : "In-browser execution: Python & JavaScript"}
-                className="flex items-center gap-1 rounded-md bg-[#D8B36A] px-3 py-1.5 text-xs font-black uppercase tracking-wide text-[#0A1E15] transition hover:bg-[#E8CD8F] disabled:cursor-not-allowed disabled:opacity-35">
+                className="flex items-center gap-1 rounded-md bg-[#D8B36A] px-3 py-1.5 text-xs font-semibold text-[#0A1E15] transition hover:bg-[#E8CD8F] disabled:cursor-not-allowed disabled:opacity-35">
                 <Play size={13} strokeWidth={3} /> Run
               </button>
             </div>
@@ -408,7 +408,7 @@ export default function SolveWorkspace({
             {/* Test bench + console */}
             <div className="border-t border-[#1E4231] bg-[#081A11]">
               <button onClick={() => setBenchOpen(!benchOpen)} aria-expanded={benchOpen}
-                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-[0.14em] text-ink-muted hover:text-ink">
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-bold text-ink-muted hover:text-ink">
                 <TerminalSquare size={14} className="text-[#D8B36A]" /> Test bench &amp; console
                 {run.kind === "done" && run.pass !== null && (
                   <span className={`ml-1 flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] ${run.pass ? "bg-[#123528] text-[#2FBF8F]" : "bg-[#33150F] text-red-400"}`}>
@@ -473,7 +473,7 @@ export default function SolveWorkspace({
                   <div key={i} onClick={() => set({ selected: i })}
                     className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition ${active ? "border-[#D8B36A] bg-[#1A2E1A]" : "border-[#2A5540] bg-[#0D261B] hover:border-[#3A6B50]"}`}>
                     <span role="radio" aria-checked={active} aria-label={`Option ${"ABCD"[i]}`}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${active ? "border-[#D8B36A] bg-[#D8B36A] text-[#0A1E15]" : "border-[#3A6B50] text-ink-muted"}`}>
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold ${active ? "border-[#D8B36A] bg-[#D8B36A] text-[#0A1E15]" : "border-[#3A6B50] text-ink-muted"}`}>
                       {"ABCD"[i]}
                     </span>
                     {mcq ? (
@@ -514,7 +514,7 @@ export default function SolveWorkspace({
 
         {/* Approach / complexity — quiet, collapsed */}
         <details className="group mt-3 rounded-xl border border-[#2A5540] bg-[#0A1E15]">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-xs font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
             Approach &amp; complexity <span className="font-semibold normal-case tracking-normal text-ink-subtle">(scratchpad)</span>
             <ChevronDown size={14} className="ml-auto transition group-open:rotate-180" />
           </summary>

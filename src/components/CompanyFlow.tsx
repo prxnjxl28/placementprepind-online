@@ -228,7 +228,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
               ? "How this role is tested, focus areas and the full question bank — grouped topic-wise with hints."
               : `${name}'s rounds, focus areas and the full question bank — grouped topic-wise with hints and sources.`}
           </p>
-          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-brand-300">
+          <p className="mt-3 text-xs font-bold text-brand-300">
             {rounds.length} rounds · {questions.length} questions
           </p>
         </button>
@@ -241,7 +241,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
           <p className="mt-1 text-sm text-ink-muted">
             A random timed set — Interview, MCQ or Code. One question at a time, scored at the end.
           </p>
-          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-brand-300">
+          <p className="mt-3 text-xs font-bold text-brand-300">
             5 or 10 questions · reshuffle anytime
           </p>
         </button>
@@ -299,7 +299,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
               <details key={topic} className="group rounded-2xl border border-border bg-surface shadow-soft">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
                   <span className="font-bold text-ink">{topic}</span>
-                  <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink-subtle">
+                  <span className="flex items-center gap-2 text-xs font-bold text-ink-subtle">
                     {qs.length} {qs.length === 1 ? "question" : "questions"}
                     <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
                   </span>
@@ -307,7 +307,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
                 <div className="space-y-4 border-t border-border p-4">
                   {qs.map((q, i) => (
                     <article key={i}>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                         <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{q.level}</span>
                         {q.basis && (
                           <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">
@@ -357,7 +357,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
           <h2 className="text-lg font-bold text-ink">Test yourself — {name}</h2>
           <p className="mt-1 text-sm text-ink-muted">Random set, one question at a time, timer running.</p>
 
-          <p className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-subtle">Type</p>
+          <p className="mt-5 text-xs font-bold text-ink-subtle">Type</p>
           <div className="mt-2 grid gap-3 sm:grid-cols-3">
             {KIND_META.map(({ kind: k, label, blurb, Icon }) => (
               <button
@@ -376,14 +376,14 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
             ))}
           </div>
 
-          <p className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-subtle">Difficulty</p>
+          <p className="mt-5 text-xs font-bold text-ink-subtle">Difficulty</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {(["All", "Easy", "Medium", "Hard"] as Difficulty[]).map((d) => (
               <button key={d} onClick={() => setDifficulty(d)} className={seg(difficulty === d)}>{d}</button>
             ))}
           </div>
 
-          <p className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-subtle">Questions</p>
+          <p className="mt-5 text-xs font-bold text-ink-subtle">Questions</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {([5, 10] as const).map((n) => (
               <button key={n} onClick={() => setCount(n)} className={seg(count === n)}>{n}</button>
@@ -429,7 +429,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
         </div>
 
         <div>
-          <div className="flex justify-between text-xs font-bold uppercase tracking-wide text-ink-subtle">
+          <div className="flex justify-between text-xs font-bold text-ink-subtle">
             <span>Question {idx + 1} of {items.length}</span>
             <span>{KIND_META.find((k) => k.kind === current.kind)?.label} · {difficulty}</span>
           </div>
@@ -444,7 +444,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-soft sm:p-6">
           {current.kind === "mcq" ? (
             <>
-              <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
+              <div className="flex flex-wrap gap-2 text-[11px] font-bold">
                 {current.mcq.topic && (
                   <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-200">{current.mcq.topic}</span>
                 )}
@@ -490,7 +490,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
             </>
           ) : (
             <>
-              <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
+              <div className="flex flex-wrap gap-2 text-[11px] font-bold">
                 <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-200">{current.q.topic}</span>
                 <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{current.q.level}</span>
               </div>
@@ -528,7 +528,7 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
                   </p>
                 )}
               </div>
-              <p className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-subtle">How did you do?</p>
+              <p className="mt-5 text-xs font-bold text-ink-subtle">How did you do?</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {([
                   ["got", "Got it"],
@@ -649,15 +649,15 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
         <div className="mt-3 grid grid-cols-3 gap-3 text-center">
           <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
             <p className="text-xl font-bold text-ink">{overallPct}%</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Overall</p>
+            <p className="text-[11px] font-bold text-ink-subtle">Overall</p>
           </div>
           <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
             <p className="text-xl font-bold text-ink">{fmtTime(elapsed)}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Time taken</p>
+            <p className="text-[11px] font-bold text-ink-subtle">Time taken</p>
           </div>
           <div className="rounded-xl bg-canvas p-3 ring-1 ring-border">
             <p className="text-xl font-bold text-ink">{perQuestionSec}s</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">Per question</p>
+            <p className="text-[11px] font-bold text-ink-subtle">Per question</p>
           </div>
         </div>
         <p className="mt-3 text-sm text-ink-muted">{verdict}</p>

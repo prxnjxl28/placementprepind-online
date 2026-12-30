@@ -24,7 +24,7 @@ export default function TrackGrid() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="room-chip">{track.category}</span>
-                <h3 className="mt-3 text-lg font-extrabold">{track.name}</h3>
+                <h3 className="mt-3 text-lg font-semibold">{track.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed opacity-75">{track.tagline}</p>
               </div>
               <svg width="64" height="64" viewBox="0 0 64 64" role="img"

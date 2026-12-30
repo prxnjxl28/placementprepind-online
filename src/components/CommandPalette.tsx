@@ -62,7 +62,7 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
                     <span className="block truncate text-sm font-bold text-ink">{r.title}</span>
                     <span className="block truncate text-xs text-ink-muted">{r.sub}</span>
                   </span>
-                  <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink-subtle ring-1 ring-border">{r.kind}</span>
+                  <span className="rounded-md bg-canvas px-2 py-0.5 text-[10px] font-bold text-ink-subtle ring-1 ring-border">{r.kind}</span>
                 </button>
               </li>
             );

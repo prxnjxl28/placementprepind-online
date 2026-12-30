@@ -46,7 +46,7 @@ export default function RolePractice({ slug, questions }: { slug: string; questi
       <div className="space-y-3">
         {shown.map((item, i) => (
             <article key={item.q} className="rounded-2xl border border-border bg-surface p-5 shadow-soft">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                 <span className="rounded-md bg-brand-50 px-2 py-0.5 text-brand-200">{item.topic}</span>
                 <span className="rounded-md bg-canvas px-2 py-0.5 text-ink-subtle ring-1 ring-border">{toDifficulty(item.level)}</span>
               </div>
