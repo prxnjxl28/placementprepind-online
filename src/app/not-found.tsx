@@ -7,10 +7,10 @@ export default function NotFound() {
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-300">
         <Compass className="h-7 w-7" aria-hidden="true" />
       </div>
-      <p className="mt-5 font-mono text-xs font-bold uppercase tracking-wider text-brand-300">
-        404 • PAGE NOT FOUND
+      <p className="mt-5 text-xs font-bold text-brand-300">
+        404 • Page not found
       </p>
-      <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">
         We couldn&apos;t find that placement resource
       </h1>
       <p className="mt-3 text-base text-ink-muted">
