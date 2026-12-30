@@ -38,7 +38,7 @@ export default function MockInterviewPage() {
             </Link>{" "}
             / <span className="text-ink">Free Mock Simulator</span>
           </nav>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#084C38] sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#084C38] sm:text-5xl">
             Free Voice &amp; Text Mock Interview Simulator
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-muted">
@@ -70,7 +70,7 @@ export default function MockInterviewPage() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-6 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-extrabold text-brand-200">
+            <h2 className="text-lg font-semibold text-brand-200">
               Track your streak and scores
             </h2>
             <p className="mt-1 text-sm text-brand-200">
