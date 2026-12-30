@@ -34,7 +34,7 @@ export default function GuidesIndexPage() {
             </Link>{" "}
             / <span className="text-ink">Prep Guides</span>
           </nav>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             Campus Placement &amp; Spoken Interview Guides
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
@@ -53,7 +53,7 @@ export default function GuidesIndexPage() {
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-subtle">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-[#14382A] px-2.5 py-0.5 font-mono text-brand-200">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#14382A] px-2.5 py-0.5 text-brand-200">
                     <BookOpen className="h-3 w-3" aria-hidden="true" />
                     {guide.category}
                   </span>
@@ -63,7 +63,7 @@ export default function GuidesIndexPage() {
                   </span>
                   <span>• Updated {guide.updatedAt}</span>
                 </div>
-                <h2 className="mt-3 text-xl font-extrabold leading-snug text-ink">
+                <h2 className="mt-3 text-xl font-semibold leading-snug text-ink">
                   <Link href={`/guides/${guide.slug}/`} className="hover:text-brand-300">
                     {guide.title}
                   </Link>
