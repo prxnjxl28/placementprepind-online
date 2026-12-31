@@ -8,6 +8,7 @@ import CompanyRing from "@/components/CompanyRing";
 import ModePicker from "@/components/ModePicker";
 import TrackGrid from "@/components/TrackGrid";
 import { APTITUDE_BANK } from "@/data/aptitude";
+import Reveal from "@/components/Reveal";
 
 export const metadata = buildPageMetadata({
   title: "Free Voice AI Mock Interviews for Indian Campus Placements",
@@ -60,32 +61,64 @@ export default function HomePage() {
       {/* Clean product hero */}
       <section className="room-hero">
         <div className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col justify-center px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold tracking-wide opacity-80">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
+          <div className="mx-auto max-w-3xl text-center lg:mx-0 lg:text-left">
+            <p className="pp-rise text-sm font-semibold tracking-wide opacity-80">
               PlacementPrep India · Free voice mock interviews
             </p>
-            <h1 className="mt-5 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="pp-rise pp-rise-1 mt-5 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               Practise your placement interview out loud.
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed opacity-85">
+            <p className="pp-rise pp-rise-2 mx-auto mt-6 max-w-xl text-lg lg:mx-0 leading-relaxed opacity-85">
               Speak your answer, get a clear 0–10 score on accuracy, depth and clarity —
               free in your browser, no signup.
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div className="pp-rise pp-rise-3 mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <Link href="/mock-interview/"
-                className="room-action inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold">
+                className="room-action pp-cta inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold">
                 <Mic className="h-5 w-5" aria-hidden="true" />
-                Start a free mock interview
+                Start Free Mock Interview
               </Link>
               <Link href="/companies/"
-                className="inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-4 text-base font-semibold">
-                Pick your company <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                className="pp-cta-ghost inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-4 text-base font-semibold">
+                Explore Companies <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <p className="mt-5 text-sm opacity-70">2 minutes · Voice or typed · Built for Indian campus placements</p>
+            <p className="pp-rise pp-rise-4 mt-5 text-sm opacity-70">2 minutes · Voice or typed · Built for Indian campus placements</p>
+
+          </div>
+          <div className="pp-rise pp-rise-3 pp-hero-visual mx-auto w-full max-w-md p-6 sm:p-7" role="img" aria-label="Sample score report: accuracy, depth and clarity rings with a live voice waveform">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">Your answer, scored live</p>
+              <span className="room-chip">Sample</span>
+            </div>
+            <div className="pp-hero-wave mt-6" aria-hidden="true">
+              {[38,62,45,80,55,95,70,48,88,60,100,52,76,42,84,58,92,66,44,72].map((h,i)=>(
+                <span key={i} style={{height:`${h}%`,animationDelay:`${i*70}ms`}} />
+              ))}
+            </div>
+            <div className="mt-6 grid grid-cols-3 gap-3 text-center">
+              {[{l:"Accuracy",v:8.2},{l:"Depth",v:7.4},{l:"Clarity",v:8.8}].map((r)=>{
+                const c=2*Math.PI*30;
+                return (
+                  <div key={r.l}>
+                    <svg className="pp-ring mx-auto" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+                      <circle className="pp-ring-track" cx="38" cy="38" r="30" />
+                      <circle className="pp-ring-fill" cx="38" cy="38" r="30" strokeDasharray={c} strokeDashoffset={c*(1-r.v/10)} />
+                    </svg>
+                    <p className="-mt-12 text-base font-semibold">{r.v.toFixed(1)}</p>
+                    <p className="mt-6 text-xs opacity-75">{r.l} / 10</p>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-5 border-t border-white/15 pt-4 text-sm leading-relaxed opacity-85">
+              “Strong structure. Add one concrete example to lift depth.” — the kind of feedback you get after every answer.
+            </p>
+          </div>
           </div>
 
-          <dl className="mx-auto mt-16 grid w-full max-w-4xl grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-8 text-center lg:grid-cols-4">
+          <dl className="pp-rise pp-rise-5 mx-auto mt-16 grid w-full max-w-4xl grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-8 text-center lg:grid-cols-4">
             {KEY_STATS.map((stat) => (
               <div key={stat.value} className="flex flex-col">
                 <dt className="order-2 mt-1 block text-xs leading-relaxed opacity-70">{stat.label}</dt>
@@ -112,7 +145,7 @@ export default function HomePage() {
             Open full-screen simulator <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
-        <MockInterviewSimulator compact />
+        <Reveal><MockInterviewSimulator compact /></Reveal>
       </section>
 
       <ProgressStrip />
@@ -123,7 +156,7 @@ export default function HomePage() {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed opacity-75">
           Company Modes and Role Modes in one place — search, tap, practise.
         </p>
-        <div className="mt-6"><ModePicker /></div>
+        <Reveal><div className="mt-6"><ModePicker /></div></Reveal>
         <CompanyRing />
       </section>
 
@@ -144,13 +177,13 @@ export default function HomePage() {
             View All 9 Tracks <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
-        <TrackGrid />
+        <Reveal><TrackGrid /></Reveal>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="grid gap-5 sm:grid-cols-2">
           {MODES.map((m) => (
-            <div key={m.href} className="room-card">
+            <div key={m.href} className="room-card pp-mode-card">
               <h2 className="text-xl font-semibold">{m.title}</h2>
               <p className="mt-2 text-sm leading-relaxed opacity-75">{m.body}</p>
               <Link href={m.href} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
