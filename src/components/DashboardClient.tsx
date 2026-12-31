@@ -56,6 +56,11 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
     ...roles.filter((r) => (roleDone[r.slug] ?? 0) > 0).map((r) => ({ ...r, done: roleDone[r.slug], href: `/roles/${r.slug}/` })),
   ].sort((a, b) => b.done / b.total - a.done / a.total), [companies, roles, companyDone, roleDone]);
   const recent = [...attempts].slice(-8).reverse();
+  const trend = attempts.slice(-12);
+  const byTrack = attempts.reduce<Record<string, number[]>>((m, a) => { (m[a.track] ??= []).push(a.score); return m; }, {});
+  const trackAvgs = Object.entries(byTrack).map(([track, scores]) => ({ track, avg: scores.reduce((x, y) => x + y, 0) / scores.length, n: scores.length })).sort((a, b) => a.avg - b.avg);
+  const weakest = trackAvgs[0];
+  const strongest = trackAvgs[trackAvgs.length - 1];
 
   const cards = [
     { icon: Flame, label: "Day streak", value: `${streak}`, sub: streak ? "Keep it alive today" : "Do one mock to start" },
@@ -130,6 +135,35 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
           </Link>
         </section>
       </div>
+      <section aria-labelledby="dash-trend" className="mt-6 rounded-3xl border border-border bg-surface p-6 shadow-soft">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 id="dash-trend" className="text-xl font-semibold text-ink">Score trend</h2>
+          <p className="text-xs text-ink-muted">Your last {trend.length || 0} voice mocks · real data from this device only</p>
+        </div>
+        {trend.length === 0 ? (
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">No scores yet — your trend appears here after your first mock. Nothing is estimated or filled in.</p>
+        ) : (
+          <>
+            <div className="mt-5 flex h-32 items-end gap-2" role="img" aria-label={`Scores: ${trend.map((a) => a.score.toFixed(1)).join(", ")} out of 10`}>
+              {trend.map((a, i) => (
+                <div key={a.at + i} className="flex flex-1 flex-col items-center gap-1.5">
+                  <span className="font-mono text-[11px] font-semibold text-[#d8b36a]">{a.score.toFixed(1)}</span>
+                  <div className="pp-trend-bar w-full max-w-10 rounded-t-lg bg-gradient-to-t from-brand-800 to-brand-500" style={{ height: `${Math.max(6, a.score * 10)}%` }} />
+                  <span className="text-[10px] capitalize text-ink-subtle">{a.track.replace(/-/g, " ").slice(0, 10)}</span>
+                </div>
+              ))}
+            </div>
+            {weakest && strongest && (
+              <p className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-ink-muted">
+                Strongest: <strong className="capitalize text-ink">{strongest.track.replace(/-/g, " ")}</strong> ({strongest.avg.toFixed(1)}/10 avg).
+                Next step: practise <strong className="capitalize text-ink">{weakest.track.replace(/-/g, " ")}</strong> ({weakest.avg.toFixed(1)}/10 avg) —{" "}
+                <Link href="/mock-interview/" className="font-bold text-brand-300 hover:underline">start a mock</Link>
+                {weakest.track !== "Daily Quiz" && <> or open its <Link href={`/tracks/${weakest.track}/`} className="font-bold text-brand-300 hover:underline">track page</Link></>}.
+              </p>
+            )}
+          </>
+        )}
+      </section>
       <div className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-soft">
         <p className="text-sm font-bold text-ink">Back up your progress</p>
         <p className="mt-1 text-xs leading-relaxed text-ink-subtle">Progress lives only in this browser — private by design, no account needed. Export a backup file before switching phones or clearing browser data, then import it on the new device.</p>

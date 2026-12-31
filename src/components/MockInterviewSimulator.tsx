@@ -871,7 +871,7 @@ export function MockInterviewSimulator({
       : question.adaptiveFollowUp;
 
   return (
-    <div className="room-panel rounded-3xl p-5 sm:p-8">
+    <div className="room-panel pp-simulator rounded-3xl p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-200">
