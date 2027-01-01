@@ -1,7 +1,12 @@
 node_modules/
-.next/
-out/
-.env*.local
+dist/
+.env
+.env.*
+!.env.example
+!.env.staging.example
+!.env.production.example
+coverage/
+*.log
 .DS_Store
-*.tsbuildinfo
-next-env.d.ts
+.turbo/
+.vite/
