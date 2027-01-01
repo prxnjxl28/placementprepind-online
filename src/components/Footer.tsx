@@ -20,13 +20,15 @@ export function Footer() {
                   PlacementPrep <span className="italic text-brand-200">India</span>
                 </span>
                 <span className="text-[11px] text-emerald-200/60">
-                  Free voice AI mocks
+                  Free voice mocks
                 </span>
               </span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-emerald-100/70">
-              Free, browser-based voice AI mock interviews with adaptive resume-aware follow-ups and a
-              transparent 0–10 rubric built for Indian campus placements.
+              Free, browser-based voice mock interviews with a transparent 0–10 rubric built for
+              Indian campus placements. AI scoring and transcription run only when the AI service
+              is configured and available; otherwise clearly labelled keyword-based practice
+              feedback runs in your browser.
             </p>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-emerald-100/90">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />

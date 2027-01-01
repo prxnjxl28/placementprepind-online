@@ -289,11 +289,11 @@ export default function IntroExperience() {
         Skip Intro
       </button>
       <div className="intro-corner intro-corner-tl" aria-hidden="true">EST. FOR INDIA</div>
-      <div className="intro-corner intro-corner-bl" aria-hidden="true">VOICE · AI · PLACEMENT</div>
+      <div className="intro-corner intro-corner-bl" aria-hidden="true">VOICE · PLACEMENT</div>
       <div className="intro-corner intro-corner-br" aria-hidden="true">31 COMPANIES · 12 ROLES</div>
 
       <div className="intro-content">
-        <p className="intro-eyebrow">Free voice AI mock interviews</p>
+        <p className="intro-eyebrow">Free voice mock interviews</p>
         <h1 className="intro-title" aria-label="PlacementPrep India">
           <span className="intro-line">
             <Chars text="PlacementPrep" baseDelay={0.1} step={0.035} />
@@ -307,7 +307,7 @@ export default function IntroExperience() {
             <span key={i} style={{ height: h, animationDelay: `${i * 0.09}s` }} />
           ))}
         </div>
-        <p className="intro-subtitle">An intelligent experience, designed around you.</p>
+        <p className="intro-subtitle">An intelligent experience, designed around you. AI scoring runs when the AI service is available; otherwise labelled keyword-based practice feedback runs in your browser.</p>
         <div className="intro-enter-wrap">
           <button
             ref={btnRef}

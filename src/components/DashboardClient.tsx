@@ -40,8 +40,10 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const data = JSON.parse(await file.text()) as Record<string, string>;
-      Object.entries(data).forEach(([k, v]) => { if (k.startsWith("pp-") || k.startsWith("placementprep")) localStorage.setItem(k, v); });
+      const data = JSON.parse(await file.text()) as Record<string, unknown>;
+      const entries = Object.entries(data).filter(([k, v]) => (k.startsWith("pp-") || k.startsWith("placementprep")) && typeof v === "string");
+      if (!entries.length) { setBackupNote("That file is not a valid backup."); return; }
+      entries.forEach(([k, v]) => localStorage.setItem(k, v as string));
       setBackupNote("Imported — reloading…");
       setTimeout(() => window.location.reload(), 600);
     } catch { setBackupNote("That file is not a valid backup."); }
@@ -166,7 +168,7 @@ export default function DashboardClient({ companies, roles }: { companies: DashC
       </section>
       <div className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-soft">
         <p className="text-sm font-bold text-ink">Back up your progress</p>
-        <p className="mt-1 text-xs leading-relaxed text-ink-subtle">Progress lives only in this browser — private by design, no account needed. Export a backup file before switching phones or clearing browser data, then import it on the new device.</p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-subtle">Progress lives only in this browser on this device — there is no account and no cloud sync, so it will not follow you to another phone or browser, and clearing site data or using private browsing can erase it. Export a backup file before switching devices or clearing browser data, then import it on the new device. Importing overwrites matching progress already saved in this browser.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={exportProgress} className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand-600">
             <Download className="h-4 w-4" aria-hidden="true" /> Export backup

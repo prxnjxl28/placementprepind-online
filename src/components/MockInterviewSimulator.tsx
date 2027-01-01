@@ -920,7 +920,13 @@ export function MockInterviewSimulator({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <ol className="pp-steps mt-5" aria-label="Interview steps">
+        {["Track", "Difficulty", "Resume skill", "Answer", "Evaluate"].map((label, i) => (
+          <li key={label} className="pp-step"><span>{i + 1}</span>{label}</li>
+        ))}
+      </ol>
+
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div>
           <label
             htmlFor="sim-track"
@@ -943,12 +949,29 @@ export function MockInterviewSimulator({
           </select>
         </div>
 
-        <div>
+
+      <div>
+        <DifficultySelect
+          label="2. Choose difficulty"
+          value={difficulty}
+          counts={difficultyCounts}
+          onChange={(d) => {
+            stopListening();
+            setDifficulty(d);
+            setQuestionIndex(0);
+            setAnswer("");
+            setEvaluation(null);
+            setShowFollowUp(false);
+          }}
+        />
+      </div>
+
+        <div className="lg:col-span-2">
           <label
             htmlFor="sim-resume"
             className="block text-xs font-bold text-ink-subtle"
           >
-            3. Resume Skill Context (Optional)
+            3. Add optional resume skill context
           </label>
 
           <div className="relative mt-1.5">
@@ -969,21 +992,6 @@ export function MockInterviewSimulator({
         </div>
       </div>
 
-      <div className="mt-5">
-        <DifficultySelect
-          label="2. Choose difficulty before you start"
-          value={difficulty}
-          counts={difficultyCounts}
-          onChange={(d) => {
-            stopListening();
-            setDifficulty(d);
-            setQuestionIndex(0);
-            setAnswer("");
-            setEvaluation(null);
-            setShowFollowUp(false);
-          }}
-        />
-      </div>
 
       <div className="flip mt-5" data-flipped={flipped}>
        <div className="flip-inner">
@@ -1059,7 +1067,7 @@ export function MockInterviewSimulator({
             htmlFor="sim-answer"
             className="text-xs font-bold text-ink-subtle"
           >
-            Your Answer Transcript{" "}
+            4. Answer the question — your transcript{" "}
             {mode === "voice"
               ? "(Record, tap Stop, then edit the transcript before Evaluate)"
               : "(Typed Accessibility Mode)"}
@@ -1145,6 +1153,7 @@ export function MockInterviewSimulator({
             </button>
           )}
 
+          <p className="text-xs font-bold text-ink-subtle">5. Evaluate your answer</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -1167,9 +1176,12 @@ export function MockInterviewSimulator({
           </button>
           </div>
           <p className="max-w-xl text-center text-xs leading-relaxed text-ink-subtle">
-            When you record, your audio is sent through our server to our AI provider for
-            transcription and is not stored by us; when you evaluate, your question and answer
-            transcript are sent for scoring. See the <Link href="/privacy/" className="font-bold underline">privacy page</Link>.
+            AI scoring and transcription run only when the AI service is configured and
+            available: then your audio and answer transcript are sent through our server to our
+            AI provider, and audio is not stored by us. Otherwise your browser&apos;s speech
+            recognition may be used and clearly labelled keyword-based practice feedback runs in
+            your browser — it is not AI evaluation and is never presented as AI-generated. See
+            the <Link href="/privacy/" className="font-bold underline">privacy page</Link>.
           </p>
         </div>
       </div>
@@ -1185,7 +1197,7 @@ export function MockInterviewSimulator({
               <p className="text-xs text-ink-subtle">
                 {evaluation.scoringMode === "ai"
                   ? `AI scoring (${evaluation.wordCount} words).`
-                  : `Keyword fallback scoring (${evaluation.wordCount} words) — AI scoring was unavailable, so this estimate was calculated in your browser.`}{" "}
+                  : `Keyword-based practice feedback (${evaluation.wordCount} words) — AI scoring was unavailable, so this estimate was calculated in your browser. It is not AI evaluation.`}{" "}
                 Formative coaching only. Use it to spot gaps, then re-answer aloud.
               </p>
             </div>
