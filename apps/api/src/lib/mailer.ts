@@ -4,7 +4,7 @@
 // EMAIL_API_KEY and EMAIL_FROM in the host environment, the mailer is
 // honestly not configured and callers must surface that.
 export type MailMessage = { to: string; subject: string; text: string };
-export type MailResult = { sent: boolean; reason?: "not_configured" | "provider_error" };
+export type MailResult = { sent: boolean; reason?: "not_configured" | "provider_error"; providerStatus?: number };
 export interface Mailer {
   readonly configured: boolean;
   send(message: MailMessage): Promise<MailResult>;
@@ -34,6 +34,7 @@ class ResendMailer implements Mailer {
           authorization: `Bearer ${this.apiKey}`,
           "content-type": "application/json",
         },
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({
           from: this.from,
           to: [message.to],
@@ -41,10 +42,26 @@ class ResendMailer implements Mailer {
           text: message.text,
         }),
       });
-      // Never log the key, recipient, subject, body, or provider response:
-      // verification/reset links inside the body are bearer secrets.
-      return response.ok ? { sent: true } : { sent: false, reason: "provider_error" };
-    } catch {
+      // Log only the provider HTTP status and Resend's machine-readable
+      // error name (e.g. validation_error when onboarding@resend.dev is
+      // used for a non-owner recipient). Never log the key, recipient,
+      // subject, body, or free-text provider message: verification/reset
+      // links inside the body are bearer secrets. Without this, a provider
+      // rejection was indistinguishable from "no such account" — both
+      // surfaced as a generic 202 with silent logs and no Resend log entry.
+      if (response.ok) {
+        console.log(`[mailer] resend accepted status=${response.status}`);
+        return { sent: true, providerStatus: response.status };
+      }
+      let errorName = "unknown";
+      try {
+        const data: any = await response.json();
+        if (typeof data?.name === "string" && /^[a-z0-9_]+$/i.test(data.name)) errorName = data.name;
+      } catch { /* non-JSON provider error body */ }
+      console.error(`[mailer] resend rejected status=${response.status} error=${errorName}`);
+      return { sent: false, reason: "provider_error", providerStatus: response.status };
+    } catch (err: any) {
+      console.error(`[mailer] resend request failed error=${err?.name ?? "unknown"}`);
       return { sent: false, reason: "provider_error" };
     }
   }
