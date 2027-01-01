@@ -9,8 +9,9 @@ export async function connectDb(uri: string = env.MONGODB_URI, retries = 3): Pro
     try {
       await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000, connectTimeoutMS: 5000, maxPoolSize: 10 });
       state = "connected"; return state;
-    } catch {
+    } catch (err) {
       state = "disconnected";
+      console.error("MongoDB connect failed:", err instanceof Error ? err.message.replace(/mongodb(\+srv)?:\/\/[^@\s]+@/g, "mongodb$1://***@") : "unknown error");
       if (attempt < retries) await new Promise(r => setTimeout(r, 250 * attempt));
     }
   }
