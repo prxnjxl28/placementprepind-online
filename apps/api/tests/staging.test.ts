@@ -1,0 +1,48 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import type { Server } from "node:http";
+import { createApp } from "../src/app.js";
+import { assertEnvironmentIsolation, databaseNameFromUri } from "../src/lib/env-guard.js";
+import { createMailer } from "../src/lib/mailer.js";
+
+let server: Server, base = "";
+before(async () => {
+  server = createApp().listen(0);
+  await new Promise(r => server.once("listening", r));
+  base = `http://127.0.0.1:${(server.address() as any).port}/api/v1`;
+});
+after(() => server.close());
+
+test("env guard: staging refuses production database", () => {
+  assert.throws(() => assertEnvironmentIsolation("staging", "mongodb+srv://u:p@h/placementprep-production"));
+  assert.throws(() => assertEnvironmentIsolation("staging", "mongodb+srv://u:p@h/placementprep"));
+  assert.doesNotThrow(() => assertEnvironmentIsolation("staging", "mongodb+srv://u:p@h/placementprep-staging"));
+});
+test("env guard: production refuses staging database, empty URI is fallback", () => {
+  assert.throws(() => assertEnvironmentIsolation("production", "mongodb+srv://u:p@h/placementprep-staging"));
+  assert.doesNotThrow(() => assertEnvironmentIsolation("production", "mongodb+srv://u:p@h/placementprep-production"));
+  assert.doesNotThrow(() => assertEnvironmentIsolation("staging", ""));
+  assert.equal(databaseNameFromUri("mongodb+srv://u:p@h/db-name?x=1"), "db-name");
+});
+test("mailer is honestly not configured (no fake email)", async () => {
+  const m = createMailer({});
+  assert.equal(m.configured, false);
+  assert.deepEqual(await m.send({ to: "a@example.com", subject: "s", text: "t" }), { sent: false, reason: "not_configured" });
+});
+test("CORS rejects non-allowlisted origin, allows configured origin", async () => {
+  const bad = await fetch(`${base}/health`, { headers: { origin: "https://evil.example.com" } });
+  assert.notEqual(bad.headers.get("access-control-allow-origin"), "https://evil.example.com");
+  const good = await fetch(`${base}/health`, { headers: { origin: "http://localhost:5173" } });
+  assert.equal(good.headers.get("access-control-allow-origin"), "http://localhost:5173");
+  assert.equal(good.headers.get("access-control-allow-credentials"), "true");
+});
+test("security headers present, no x-powered-by", async () => {
+  const r = await fetch(`${base}/health`);
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(r.headers.get("x-powered-by"), null);
+});
+test("health reports environment and database state without secrets", async () => {
+  const j: any = await (await fetch(`${base}/health`)).json();
+  assert.ok(["connected", "fallback", "disconnected"].includes(j.database));
+  assert.ok(!JSON.stringify(j).toLowerCase().includes("mongodb"));
+});
