@@ -8,7 +8,7 @@ import {
 import { JsonLd } from "@/components/JsonLd";
 
 export const metadata = buildPageMetadata({
-  title: "Compare AI Mock Interview Platforms in India: PlacementPrep vs Alternatives",
+  title: "Compare Mock Interview Platforms in India: PlacementPrep vs Alternatives",
   description:
     "Side-by-side comparison of PlacementPrep India against LeetCode, Pramp, Interviewing.io, Exponent, Final Round AI, Yoodli, and ChatGPT across cost, rubric, voice, and resume awareness.",
   path: "/compare/",
@@ -72,7 +72,9 @@ export default function ComparePage() {
             The gap is not that AI mock interviews do not exist — it is that there is no free,
             rubric-driven, domain-specific spoken interview platform built specifically for Indian
             campus-placement preparation that works on mobile browsers and returns a transparent,
-            transcript-linked diagnostic report.
+            transcript-linked diagnostic report. On PlacementPrep, AI scoring and transcription
+            run only when the AI service is configured and available; otherwise clearly labelled
+            keyword-based practice feedback runs in your browser.
           </p>
         </div>
       </section>
