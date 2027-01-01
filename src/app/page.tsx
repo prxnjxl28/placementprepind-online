@@ -7,6 +7,7 @@ import ProgressStrip from "@/components/ProgressStrip";
 import ModePicker from "@/components/ModePicker";
 import TrackGrid from "@/components/TrackGrid";
 import { APTITUDE_BANK } from "@/data/aptitude";
+import { TOTAL_QUESTION_COUNT_LABEL } from "@/lib/question-count";
 import Reveal from "@/components/Reveal";
 
 export const metadata = buildPageMetadata({
@@ -23,7 +24,7 @@ export const metadata = buildPageMetadata({
 });
 
 const KEY_STATS = [
-  { value: "1,550", label: "Company questions, 31 companies" },
+  { value: TOTAL_QUESTION_COUNT_LABEL, label: "Questions across 31 companies, roles & tracks" },
   { value: "31 + 12", label: "Company + role modes" },
   { value: "0–10", label: "Accuracy · Depth · Clarity score" },
   { value: "₹0 Free", label: "Free, no signup" },
@@ -189,7 +190,7 @@ export default function HomePage() {
         <div className="rounded-3xl px-6 py-12 text-center text-[#F7FAF8] sm:px-12" style={{ background: "#084C38" }}>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 font-mono text-xs font-semibold">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            1,550 COMPANY QUESTIONS • 31 COMPANIES • FREE
+            {TOTAL_QUESTION_COUNT_LABEL} QUESTIONS • 31 COMPANIES • FREE
           </span>
           <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
             Ready to Practice Your Next Placement Interview Aloud?
