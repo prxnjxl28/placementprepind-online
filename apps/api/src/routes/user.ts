@@ -80,7 +80,14 @@ function requireMailer() {
 userRouter.post("/auth/verify-email/request", requireDb, emailLimit, validateBody(EmailRequestSchema), wrap(async (req: any, res: any) => {
   requireMailer();
   const user: any = await User.findOne({ email: req.body.email });
-  if (user && !user.emailVerifiedAt) await issueEmailToken(user, "email_verification");
+  // Internal log only (response stays generic): distinguishes no-account /
+  // already-verified (no send attempted, by design) from a provider failure.
+  if (user && !user.emailVerifiedAt) {
+    const mail = await issueEmailToken(user, "email_verification");
+    console.log(`[email] verify-email request account=found sent=${mail.sent}${mail.providerStatus ? ` providerStatus=${mail.providerStatus}` : ""}`);
+  } else {
+    console.log(`[email] verify-email request account=${user ? "already_verified" : "not_found"} sent=false`);
+  }
   res.status(202).json(GENERIC_EMAIL_RESPONSE);
 }));
 userRouter.post("/auth/verify-email/confirm", requireDb, authLimit, validateBody(TokenConfirmSchema), wrap(async (req: any, res: any) => {
@@ -92,7 +99,12 @@ userRouter.post("/auth/verify-email/confirm", requireDb, authLimit, validateBody
 userRouter.post("/auth/password-reset/request", requireDb, emailLimit, validateBody(EmailRequestSchema), wrap(async (req: any, res: any) => {
   requireMailer();
   const user: any = await User.findOne({ email: req.body.email });
-  if (user) await issueEmailToken(user, "password_reset");
+  if (user) {
+    const mail = await issueEmailToken(user, "password_reset");
+    console.log(`[email] password-reset request account=found sent=${mail.sent}${mail.providerStatus ? ` providerStatus=${mail.providerStatus}` : ""}`);
+  } else {
+    console.log("[email] password-reset request account=not_found sent=false");
+  }
   res.status(202).json(GENERIC_EMAIL_RESPONSE);
 }));
 userRouter.post("/auth/password-reset/confirm", requireDb, authLimit, validateBody(PasswordResetConfirmSchema), wrap(async (req: any, res: any) => {
