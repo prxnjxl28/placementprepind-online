@@ -82,13 +82,13 @@ export default function PrivacyPage() {
           <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft">
             <div className="flex items-center gap-2 text-brand-300">
               <Lock className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-lg font-semibold text-ink">Security Controls (NFR3)</h2>
+              <h2 className="text-lg font-semibold text-ink">Security Controls</h2>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-              <li>• Passwords hashed with bcrypt and unique salts.</li>
-              <li>• Authenticated sessions via JWT in HttpOnly cookies with silent refresh fallback.</li>
-              <li>• Atomic OTP verification on registration, rate limiting, CSRF guard, and Helmet security headers.</li>
-              <li>• Reviewed against the OWASP Top 10 security checklist.</li>
+              <li>• No account or signup: there are no passwords, sessions, or registration codes to protect.</li>
+              <li>• Progress is stored only in your browser; nothing is synced to a server account.</li>
+              <li>• AI scoring and transcription endpoints are rate-limited and same-origin checked when the AI service is configured.</li>
+              <li>• Security headers are set on every response, including HSTS, nosniff, and a microphone permission policy limited to this site.</li>
             </ul>
           </div>
 
@@ -98,10 +98,10 @@ export default function PrivacyPage() {
               <h2 className="text-lg font-semibold text-ink">Ethical AI Safeguards</h2>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-              <li>• Explicit consent screen before a student&apos;s first authenticated session.</li>
+              <li>• No account is created; recording starts only when you tap the microphone button.</li>
               <li>• Clear statement that all rubric scores are formative coaching feedback — never automated hiring decisions.</li>
               <li>• Scoring prompts grade strictly on answer content and communication rubric — never name, gender, or accent.</li>
-              <li>• When you record a voice answer, your audio (up to 2 minutes) is sent through our server to our AI provider for transcription; we do not store the audio, and the provider processes it under its own policy. If server transcription is unavailable, your browser&apos;s built-in speech recognition may be used instead, which may send audio to the browser vendor&apos;s speech service. When you tap Evaluate, your question and answer transcript are sent through our server to our AI provider to produce accuracy, depth and clarity scores, feedback, and a follow-up question. Do not include personal or confidential information in an answer. If AI scoring is unavailable, labelled keyword scoring runs in your browser instead.</li>
+              <li>• When AI transcription is available and you record a voice answer, your audio (up to 2 minutes) is sent through our server to our AI provider for transcription; we do not store the audio, and the provider processes it under its own policy. If server transcription is unavailable, your browser&apos;s built-in speech recognition may be used instead, which may send audio to the browser vendor&apos;s speech service, and the transcript source is labelled in the simulator. When you tap Evaluate and AI scoring is available, your question and answer transcript are sent through our server to our AI provider to produce accuracy, depth and clarity scores, feedback, and a follow-up question. If AI scoring is unavailable, clearly labelled keyword-based practice feedback runs in your browser instead, no transcript is sent for scoring, and that feedback is not AI evaluation and is never presented as AI-generated. Do not include personal or confidential information in an answer.</li>
               <li>• Focus-event telemetry (tab switch, window blur, paste) is summarized strictly as informational self-awareness, not punitive proctoring.</li>
             </ul>
           </div>
