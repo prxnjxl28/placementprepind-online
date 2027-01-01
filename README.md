@@ -89,3 +89,11 @@ Without `LLM_API_KEY`, `/api/score` returns 503 ("AI scoring is not configured."
 | Pranjal Kumar | Requirements and research lead, presentation coordinator |
 
 Capstone roadmap: Milestone 1 (Oct 2026, submitted), Milestone 2 (Dec 2026, in progress)
+
+## MERN migration (in progress, not production)
+
+The live site above remains the production experience. A MERN migration
+(React + Vite, Express, MongoDB/Mongoose, `/api/v1`, SEO prerendering) is being built
+incrementally on branches and is not deployed. Phase 3 adds authentication and
+persistent user data; see `docs/mern-migration/04-phase3-auth-persistence.md` for the
+architecture, API, MongoDB setup and local development instructions.

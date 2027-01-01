@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env*.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# MERN foundation build output
+apps/*/dist/
+packages/*/dist/
+.env.local
+.env.staging
+.env.production
