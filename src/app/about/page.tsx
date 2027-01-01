@@ -50,10 +50,11 @@ export default function AboutPage() {
             About PlacementPrep India
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
-            PlacementPrep India is the public search-optimized platform:
-            an autonomous voice-based AI mock interview and diagnostic assessment platform designed to
-            make realistic spoken technical and HR practice free, transparent, and accessible across
-            Indian campuses.
+            PlacementPrep India is a voice-based mock interview and diagnostic assessment
+            platform designed to make realistic spoken technical and HR practice free, transparent,
+            and accessible across Indian campuses. AI scoring and transcription run only when the
+            AI service is configured and available; otherwise clearly labelled keyword-based
+            practice feedback runs in your browser and is never presented as AI evaluation.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
