@@ -1,0 +1,158 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
+
+const input = "mt-1 w-full rounded-lg border px-3 py-2";
+const button = "w-full rounded-full bg-pine px-6 py-3 text-white disabled:opacity-60";
+const shell = "mx-auto max-w-md px-6 py-16";
+const heading = "text-3xl font-semibold text-pine";
+
+function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [displayName, setDisplayName] = useState("");
+  const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [notice, setNotice] = useState("");
+  const { setUser, sessionExpired } = useAuth(); const navigate = useNavigate(); const location = useLocation();
+  const next = (location.state as any)?.from ?? "/dashboard/";
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError("");
+    try {
+      if (mode === "register") {
+        const r = await api.register({ email, password, displayName });
+        setUser(r.user);
+        if (r.emailVerification === "sent") {
+          setNotice("Account created. We sent a verification link to your email — it expires in 24 hours.");
+          return;
+        }
+        navigate(next, { replace: true });
+      } else {
+        const r = await api.login({ email, password });
+        setUser(r.user); navigate(next, { replace: true });
+      }
+    } catch (err: any) { setError(err?.message ?? "Something went wrong. Please try again."); }
+    finally { setBusy(false); }
+  }
+  return <main className={shell}>
+    <h1 className={heading}>{mode === "register" ? "Create your account" : "Welcome back"}</h1>
+    <p className="mt-2 text-sm opacity-80">Your interview history, scores and progress stay saved to your account.</p>
+    {sessionExpired && mode === "login" && <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm">Your session expired. Please sign in again.</p>}
+    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+    {notice && <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+      <p>{notice}</p>
+      <p className="mt-2"><Link className="underline" to="/dashboard/">Continue to your dashboard</Link></p>
+    </div>}
+    <form onSubmit={submit} className="mt-6 space-y-4">
+      {mode === "register" && <label className="block text-sm">Name<input className={input} value={displayName} onChange={e=>setDisplayName(e.target.value)} required maxLength={80} autoComplete="name" /></label>}
+      <label className="block text-sm">Email<input className={input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
+      <label className="block text-sm">Password<input className={input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={mode==="register"?10:1} autoComplete={mode==="register"?"new-password":"current-password"} /></label>
+      {mode === "register" && <p className="text-xs opacity-70">At least 10 characters.</p>}
+      <button disabled={busy} className={button}>{busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}</button>
+    </form>
+    {mode === "login" && <p className="mt-4 text-sm"><Link className="underline" to="/forgot-password/">Forgot your password?</Link></p>}
+    <p className="mt-4 text-sm">{mode === "register" ? <>Already have an account? <Link className="underline" to="/login/">Sign in</Link></> : <>New here? <Link className="underline" to="/register/">Create an account</Link></>}</p>
+  </main>;
+}
+export const Login = () => <AuthForm mode="login" />;
+export const Register = () => <AuthForm mode="register" />;
+
+// The token is read once, then removed from the address bar so it does not
+// linger in browser history or get shared by accident.
+function useTokenFromUrl(): string {
+  const [params, setParams] = useSearchParams();
+  const [token] = useState(() => params.get("token") ?? "");
+  useEffect(() => { if (params.has("token")) setParams({}, { replace: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return token;
+}
+
+export function VerifyEmail() {
+  const token = useTokenFromUrl();
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+  const [email, setEmail] = useState(""); const [resent, setResent] = useState("");
+  // Confirm on an explicit click, not on page load: mail scanners that
+  // pre-open links must not burn the single-use token.
+  async function confirm() {
+    setState("busy"); setError("");
+    try { await api.confirmVerification(token); setState("done"); }
+    catch (err: any) { setState("error"); setError(err?.message ?? "This link could not be verified."); }
+  }
+  async function resend(e: FormEvent) {
+    e.preventDefault();
+    try { const r = await api.requestVerification(email); setResent(r.message); }
+    catch (err: any) { setResent(err?.message ?? "Could not send a new link right now."); }
+  }
+  return <main className={shell}>
+    <h1 className={heading}>Verify your email</h1>
+    {state === "done"
+      ? <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          <p>Your email is verified.</p>
+          <p className="mt-2"><Link className="underline" to="/dashboard/">Go to your dashboard</Link></p>
+        </div>
+      : <>
+          <p className="mt-2 text-sm opacity-80">Confirm this email address for your PlacementPrep India account.</p>
+          {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+          {token
+            ? <button disabled={state === "busy"} onClick={confirm} className={`${button} mt-6`}>{state === "busy" ? "Please wait…" : "Verify my email"}</button>
+            : <p className="mt-4 text-sm">This page needs the link from your verification email.</p>}
+          <form onSubmit={resend} className="mt-8 space-y-3">
+            <label className="block text-sm">Need a new link? Enter your email
+              <input className={input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
+            <button className={button}>Send a new verification link</button>
+            {resent && <p className="text-sm opacity-80">{resent}</p>}
+          </form>
+        </>}
+  </main>;
+}
+
+export function ForgotPassword() {
+  const [email, setEmail] = useState(""); const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(""); const [error, setError] = useState("");
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try { const r = await api.requestPasswordReset(email); setMessage(r.message); }
+    catch (err: any) { setError(err?.message ?? "Could not send a reset link right now."); }
+    finally { setBusy(false); }
+  }
+  return <main className={shell}>
+    <h1 className={heading}>Reset your password</h1>
+    <p className="mt-2 text-sm opacity-80">Enter your account email and we will send a reset link. It expires in 1 hour.</p>
+    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+    {message && <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{message}</p>}
+    <form onSubmit={submit} className="mt-6 space-y-4">
+      <label className="block text-sm">Email<input className={input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
+      <button disabled={busy} className={button}>{busy ? "Please wait…" : "Send reset link"}</button>
+    </form>
+    <p className="mt-4 text-sm"><Link className="underline" to="/login/">Back to sign in</Link></p>
+  </main>;
+}
+
+export function ResetPassword() {
+  const token = useTokenFromUrl();
+  const [password, setPassword] = useState(""); const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false); const [error, setError] = useState("");
+  const { setUser } = useAuth();
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError("");
+    try { await api.confirmPasswordReset(token, password); setUser(null); setDone(true); }
+    catch (err: any) { setError(err?.message ?? "This link could not be used."); }
+    finally { setBusy(false); }
+  }
+  return <main className={shell}>
+    <h1 className={heading}>Choose a new password</h1>
+    {done
+      ? <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          <p>Your password has been reset and other sessions were signed out.</p>
+          <p className="mt-2"><Link className="underline" to="/login/">Sign in with your new password</Link></p>
+        </div>
+      : <>
+          {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+          {token
+            ? <form onSubmit={submit} className="mt-6 space-y-4">
+                <label className="block text-sm">New password
+                  <input className={input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={10} autoComplete="new-password" /></label>
+                <p className="text-xs opacity-70">At least 10 characters.</p>
+                <button disabled={busy} className={button}>{busy ? "Please wait…" : "Reset password"}</button>
+              </form>
+            : <p className="mt-4 text-sm">This page needs the link from your password-reset email. <Link className="underline" to="/forgot-password/">Request a new link</Link></p>}
+        </>}
+  </main>;
+}
