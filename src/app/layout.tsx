@@ -65,7 +65,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: "PlacementPrep India — Free Voice AI Mock Interviews",
+    default: "PlacementPrep India — Free Voice Mock Interviews",
     template: "%s | PlacementPrep India",
   },
   description: SITE_CONFIG.description,
@@ -93,20 +93,20 @@ export const metadata: Metadata = {
     locale: SITE_CONFIG.locale,
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.fullBrand,
-    title: "PlacementPrep India — Free Voice AI Mock Interviews",
+    title: "PlacementPrep India — Free Voice Mock Interviews",
     description: SITE_CONFIG.description,
     images: [
       {
         url: "/og-image.svg",
         width: 1200,
         height: 630,
-        alt: "PlacementPrep India — Voice-Based AI Mock Interview Platform",
+        alt: "PlacementPrep India — Voice Mock Interview Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PlacementPrep India — Free Voice AI Mock Interviews",
+    title: "PlacementPrep India — Free Voice Mock Interviews",
     description: SITE_CONFIG.description,
     images: ["/og-image.svg"],
   },
@@ -126,7 +126,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(location.pathname==='/'&&!sessionStorage.getItem('pp-intro-seen'))document.documentElement.dataset.intro='show'}catch(e){}",
+              "try{var q=new URLSearchParams(location.search);if(location.pathname!=='/'){sessionStorage.setItem('pp-intro-seen','1')}else if(q.get('intro')==='1'||!sessionStorage.getItem('pp-intro-seen')){document.documentElement.dataset.intro='show'}}catch(e){}",
           }}
         />
 

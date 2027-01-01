@@ -396,3 +396,27 @@ body{overflow-x:clip}
 /* Discovery grids: consistent premium cards + pills */
 .tile-lift{border-radius:var(--pp-radius)}
 button.rounded-full,button.rounded-lg{min-height:40px}
+
+/* ---- Live refinement (feature/live-refinement) ---- */
+.pp-steps{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;margin:0;padding:0}
+.pp-step{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--pp-line);border-radius:999px;padding:.35rem .8rem .35rem .4rem;font-size:.78rem;font-weight:600;color:#33524a;background:rgba(247,250,248,.7);transition:transform .25s var(--pp-ease),border-color .25s ease}
+.pp-step span{display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--pp-emerald);color:#F7FAF8;font-size:.72rem;font-weight:700}
+.pp-step:hover{transform:translateY(-1px);border-color:rgba(8,76,56,.4)}
+.room-card,.tile-lift{transition:transform .35s var(--pp-ease),box-shadow .35s ease}
+.room-card:hover,.tile-lift:hover{transform:translateY(-4px)}
+.pp-simulator button{transition:transform .2s var(--pp-ease),background-color .2s ease,box-shadow .2s ease}
+.pp-simulator button:active{transform:scale(.97)}
+.pp-simulator button:focus-visible,a:focus-visible{outline:2px solid var(--pp-mint);outline-offset:2px}
+.wave[data-live="false"] span{animation:pp-wave-idle 2.2s ease-in-out infinite alternate}
+.wave[data-live="false"] span:nth-child(3n){animation-delay:.3s}
+.wave[data-live="false"] span:nth-child(3n+1){animation-delay:.6s}
+@keyframes pp-wave-idle{from{height:4px;opacity:.5}to{height:12px;opacity:.9}}
+@keyframes pp-score-pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.pp-simulator [aria-label="Scores"]>div{animation:pp-score-pop .6s var(--pp-ease) both}
+.pp-simulator [aria-label="Scores"]>div:nth-child(2){animation-delay:.1s}
+.pp-simulator [aria-label="Scores"]>div:nth-child(3){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){
+  .pp-step,.room-card,.tile-lift,.pp-simulator button{transition:none}
+  .room-card:hover,.tile-lift:hover,.pp-step:hover{transform:none}
+  .wave[data-live="false"] span,.pp-simulator [aria-label="Scores"]>div{animation:none}
+}

@@ -4,16 +4,15 @@ import { buildPageMetadata, getSoftwareApplicationJsonLd } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { MockInterviewSimulator } from "@/components/MockInterviewSimulator";
 import ProgressStrip from "@/components/ProgressStrip";
-import CompanyRing from "@/components/CompanyRing";
 import ModePicker from "@/components/ModePicker";
 import TrackGrid from "@/components/TrackGrid";
 import { APTITUDE_BANK } from "@/data/aptitude";
 import Reveal from "@/components/Reveal";
 
 export const metadata = buildPageMetadata({
-  title: "Free Voice AI Mock Interviews for Indian Campus Placements",
+  title: "Free Voice Mock Interviews for Indian Campus Placements",
   description:
-    "Crack Indian campus placements with free spoken AI mock interviews on PlacementPrep India. 9 CS & HR tracks, resume-aware follow-ups, and a transparent 0–10 rubric.",
+    "Crack Indian campus placements with free spoken mock interviews on PlacementPrep India. 9 CS & HR tracks and a transparent 0–10 rubric. AI scoring runs when the AI service is available; otherwise clearly labelled keyword-based practice feedback runs in your browser.",
   path: "/",
   keywords: [
     "free AI mock interview India",
@@ -31,16 +30,6 @@ const KEY_STATS = [
 ];
 
 const MODES = [
-  {
-    title: "Company Modes — 31 big companies hiring in India",
-    body: "TCS, Infosys, Amazon, Microsoft, Flipkart, Goldman Sachs and more: interview rounds, focus areas and a practice question bank with hints for each company.",
-    href: "/companies/", cta: "Pick your company",
-  },
-  {
-    title: "Role Modes — practice by job role",
-    body: "SDE, frontend, backend, data analyst, QA/SDET, DevOps, APM and more: what each role actually tests, how its rounds run, and a question bank with hints.",
-    href: "/roles/", cta: "Pick your role",
-  },
   {
     title: "Aptitude — Quant, Logical & Verbal for the OA round",
     body: `TCS NQT, Infosys, Wipro and Accenture filter on aptitude first. ${APTITUDE_BANK.length} original questions with explanations, a formula cheat-sheet, and an OA timed mode with a sectional countdown.`,
@@ -73,6 +62,9 @@ export default function HomePage() {
               Speak your answer, get a clear 0–10 score on accuracy, depth and clarity —
               free in your browser, no signup.
             </p>
+            <p className="pp-rise pp-rise-2 mx-auto mt-3 max-w-xl text-sm lg:mx-0 leading-relaxed opacity-75">
+              AI scoring and transcription run only when the AI service is configured and available. Otherwise you get clearly labelled keyword-based practice feedback in your browser — never presented as AI evaluation.
+            </p>
             <div className="pp-rise pp-rise-3 mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <Link href="/mock-interview/"
                 className="room-action pp-cta inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold">
@@ -89,7 +81,7 @@ export default function HomePage() {
           </div>
           <div className="pp-rise pp-rise-3 pp-hero-visual mx-auto w-full max-w-md p-6 sm:p-7" role="img" aria-label="Sample score report: accuracy, depth and clarity rings with a live voice waveform">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold">Your answer, scored live</p>
+              <p className="text-sm font-semibold">Sample score report</p>
               <span className="room-chip">Sample</span>
             </div>
             <div className="pp-hero-wave mt-6" aria-hidden="true">
@@ -113,7 +105,7 @@ export default function HomePage() {
               })}
             </div>
             <p className="mt-5 border-t border-white/15 pt-4 text-sm leading-relaxed opacity-85">
-              “Strong structure. Add one concrete example to lift depth.” — the kind of feedback you get after every answer.
+              “Strong structure. Add one concrete example to lift depth.” — sample feedback wording; your report is labelled AI scoring or keyword-based practice feedback, whichever actually ran.
             </p>
           </div>
           </div>
@@ -138,7 +130,7 @@ export default function HomePage() {
               Try one question right here
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed opacity-75">
-              This is the real simulator, embedded. Pick a track, answer out loud or type, and see your score.
+              This is the real simulator, embedded. Pick a track, answer out loud or type, and see your score. AI scoring and transcription run only when the AI service is configured and available. Otherwise you get clearly labelled keyword-based practice feedback in your browser — never presented as AI evaluation.
             </p>
           </div>
           <Link href="/mock-interview/" className="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">
@@ -157,7 +149,6 @@ export default function HomePage() {
           Company Modes and Role Modes in one place — search, tap, practise.
         </p>
         <Reveal><div className="mt-6"><ModePicker /></div></Reveal>
-        <CompanyRing />
       </section>
 
       {/* Tracks below the demo */}
