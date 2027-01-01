@@ -9,8 +9,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
   useEffect(() => {
-    api.me().then(r => setUser(r.user)).catch((e) => { if (e instanceof ApiError && e.status === 401) setSessionExpired(true); }).finally(() => setLoading(false));
+    // A 401 on first load just means "not signed in" — only call it
+    // expired if this browser previously had a session.
+    const hadSession = (() => { try { return localStorage.getItem("pp_had_session") === "1"; } catch { return false; } })();
+    api.me().then(r => setUser(r.user)).catch((e) => { if (hadSession && e instanceof ApiError && e.status === 401) setSessionExpired(true); }).finally(() => setLoading(false));
   }, []);
-  const logout = async () => { try { await api.logout(); } finally { setUser(null); } };
-  return <Ctx.Provider value={{ user, loading, sessionExpired, setUser, logout }}>{children}</Ctx.Provider>;
+  const setUserAndFlag = (u: PublicUser | null) => { try { u ? localStorage.setItem("pp_had_session", "1") : localStorage.removeItem("pp_had_session"); } catch {} setUser(u); if (u) setSessionExpired(false); };
+  const logout = async () => { try { await api.logout(); } finally { setUserAndFlag(null); setSessionExpired(false); } };
+  return <Ctx.Provider value={{ user, loading, sessionExpired, setUser: setUserAndFlag, logout }}>{children}</Ctx.Provider>;
 }
