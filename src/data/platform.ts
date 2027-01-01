@@ -33,7 +33,7 @@ export const COMPARISON_ROWS = [
     expert: "Manual",
     consumerAi: "Often",
     generalAi: "Manual paste",
-    placementprep: "PDF, DOCX & OCR image parsing",
+    placementprep: "Optional skill context you type in",
   },
   {
     dimension: "Technical domain tracks",
@@ -126,57 +126,47 @@ export const RUBRIC_DIMENSIONS = [
 
 export const TECH_STACK = [
   {
-    layer: "Public SEO Website (placementprepind.online)",
-    choice: "Next.js 15 Static Site Generation (SSG)",
-    why: "Pre-renders semantic HTML, per-page metadata, sitemap.xml, and JSON-LD structured data for full Googlebot crawlability and high Core Web Vitals — solving the SPA SEO trade-off noted in Milestone-1.",
+    layer: "Website and simulator",
+    choice: "Next.js 15 + React 19",
+    why: "Pre-rendered pages with per-page metadata and JSON-LD, plus the interactive voice simulator running in your browser. No account or signup.",
   },
   {
-    layer: "Live Interview App",
-    choice: "React 19 + Vite SPA",
-    why: "Fast builds and reactive single-page architecture tailored to continuous live voice capture, audio playback, and interactive diagnostic reports.",
+    layer: "Progress storage",
+    choice: "Browser local storage only",
+    why: "Practice progress stays on your device. There is no server account, database, or cloud sync; the dashboard offers backup export and import.",
   },
   {
-    layer: "Application Backend",
-    choice: "Node.js + Express 5",
-    why: "Unified JavaScript/TypeScript stack with non-blocking I/O for concurrent LLM and TTS calls, protected by bcrypt, JWT HttpOnly cookies, CSRF guard, Helmet, and rate limits.",
-  },
-  {
-    layer: "Database",
-    choice: "MongoDB + Mongoose",
-    why: "Fits nested interview documents (questions, answers, rubric sub-scores, transcripts, focus events) naturally, enforced via strict Mongoose schema validation.",
-  },
-  {
-    layer: "LLM Inference",
+    layer: "AI scoring (when configured)",
     choice: "Hosted LLM API via a Next.js server route",
-    why: "The question and answer transcript are sent server-side to the configured AI provider for accuracy, depth, clarity, feedback, and a follow-up. The API key stays in server environment variables; keyword scoring is the labelled fallback.",
+    why: "AI scoring runs only when the AI service is configured and available: then the question and answer transcript are sent server-side to the configured AI provider. Otherwise clearly labelled keyword-based practice feedback runs in your browser and is never presented as AI evaluation.",
   },
   {
-    layer: "Voice Synthesis & Capture",
-    choice: "MediaRecorder + server speech-to-text, browser recognition as fallback",
-    why: "Answers are recorded in the browser (including iPhone) and transcribed by a server-side speech-to-text model; audio is never stored by PlacementPrep. Browser speech recognition (en-IN) is the fallback.",
+    layer: "Voice capture and transcription",
+    choice: "MediaRecorder + server speech-to-text when configured, browser recognition as fallback",
+    why: "Answers are recorded in the browser. Server transcription runs only when configured and available; otherwise browser speech recognition (en-IN) may be used and is labelled. Audio is never stored by PlacementPrep.",
   },
   {
-    layer: "Resume Parsing & OCR",
-    choice: "pdf-parse, mammoth, Tesseract.js",
-    why: "Parses PDF, DOCX, and scanned image resumes directly in backend memory without per-document cloud AI fees or writing raw files to disk.",
+    layer: "Resume skill context",
+    choice: "Optional text you type in",
+    why: "You can type a skill from your resume to shape a follow-up question. No resume file is uploaded or parsed.",
   },
 ] as const;
 
 export const DATA_FLOW_TABLE = [
   {
     data: "Microphone audio",
-    whereItGoes: "Recorded in your browser, then sent through our server to our AI provider for transcription (max 2 minutes). If that is unavailable, browser speech recognition may send audio to the browser vendor's speech service",
+    whereItGoes: "Recorded in your browser. Sent through our server to our AI provider for transcription (max 2 minutes) only when AI transcription is configured and available; otherwise browser speech recognition may send audio to the browser vendor's speech service",
     storedByUs: "No — zero audio is ever stored by PlacementPrep",
   },
   {
     data: "Transcript text",
-    whereItGoes: "When you tap Evaluate, the question and answer transcript are sent through our server to our AI provider for scoring. If AI scoring is unavailable, keyword scoring runs in your browser instead.",
+    whereItGoes: "When you tap Evaluate, the question and answer transcript are sent through our server to our AI provider for scoring only when AI scoring is configured and available. Otherwise clearly labelled keyword-based practice feedback runs in your browser and no transcript is sent for scoring.",
     storedByUs: "Not stored by PlacementPrep; the AI provider processes it under its own policy. Practice progress stays in your browser",
   },
   {
-    data: "Resume files",
-    whereItGoes: "Parsed in backend server memory; extracted text sent to LLM to generate project-specific questions",
-    storedByUs: "Raw file is never written to disk; extracted text (max 20,000 chars) & skills profile stored in user account",
+    data: "Resume skill context",
+    whereItGoes: "Optional skill text you type into the simulator, used in your browser to shape a follow-up question. No resume file is uploaded or parsed",
+    storedByUs: "Not stored in any account; there is no account",
   },
   {
     data: "Webcam preview",
