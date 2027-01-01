@@ -1,0 +1,15 @@
+{
+  "totalQuestions": 1850,
+  "distinctQuestions": 1842,
+  "companies": 31,
+  "roles": 12,
+  "breakdown": {
+    "company": 1240,
+    "role": 180,
+    "track": 29,
+    "aptitude": 174,
+    "mcqBank": 17,
+    "mcqPools": 210
+  },
+  "note": "Verified in Phase 1 audit (docs/mern-migration/01-architecture-audit.md). Counts are derived from this manifest or the database at runtime; never hardcode stale 1,550 / 2,327 claims."
+}
