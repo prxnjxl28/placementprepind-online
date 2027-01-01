@@ -9,9 +9,9 @@ import { MockInterviewSimulator } from "@/components/MockInterviewSimulator";
 import MicSupportNotice from "@/components/MicSupportNotice";
 
 export const metadata = buildPageMetadata({
-  title: "Free Online Voice & Text AI Mock Interview Simulator",
+  title: "Free Online Voice & Text Mock Interview Simulator",
   description:
-    "Run a free browser-based spoken or typed mock interview right now on PlacementPrep India. Supports Indian English (en-IN) speech recognition, live audio prompts, and instant 0–10 rubric feedback.",
+    "Run a free browser-based spoken or typed mock interview right now on PlacementPrep India, with instant 0–10 rubric feedback. AI scoring and transcription run only when the AI service is configured and available; otherwise clearly labelled keyword-based practice feedback runs in your browser.",
   path: "/mock-interview/",
   keywords: [
     "free online mock interview simulator",
