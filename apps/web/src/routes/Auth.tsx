@@ -9,12 +9,19 @@ const shell = "mx-auto max-w-md px-6 py-16";
 const heading = "text-3xl font-semibold text-pine";
 
 function AuthForm({ mode }: { mode: "login" | "register" }) {
-  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [displayName, setDisplayName] = useState("");
+  const [emailState, setEmail] = useState(""); const [passwordState, setPassword] = useState(""); const [displayNameState, setDisplayName] = useState("");
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [notice, setNotice] = useState("");
   const { setUser, sessionExpired } = useAuth(); const navigate = useNavigate(); const location = useLocation();
   const next = (location.state as any)?.from ?? "/dashboard/";
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
+    // Autofill/password managers can fill inputs without firing React
+    // onChange, leaving state empty and the submit silently blocked.
+    // Read the actual form values as the source of truth.
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const email = String(fd.get("email") ?? emailState).trim();
+    const password = String(fd.get("password") ?? passwordState);
+    const displayName = String(fd.get("displayName") ?? displayNameState).trim();
     try {
       if (mode === "register") {
         const r = await api.register({ email, password, displayName });
@@ -41,9 +48,9 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
       <p className="mt-2"><Link className="underline" to="/dashboard/">Continue to your dashboard</Link></p>
     </div>}
     <form onSubmit={submit} className="mt-6 space-y-4">
-      {mode === "register" && <label className="block text-sm">Name<input className={input} value={displayName} onChange={e=>setDisplayName(e.target.value)} required maxLength={80} autoComplete="name" /></label>}
-      <label className="block text-sm">Email<input className={input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
-      <label className="block text-sm">Password<input className={input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={mode==="register"?10:1} autoComplete={mode==="register"?"new-password":"current-password"} /></label>
+      {mode === "register" && <label className="block text-sm">Name<input className={input} value={displayNameState} name="displayName" onChange={e=>setDisplayName(e.target.value)} required maxLength={80} autoComplete="name" /></label>}
+      <label className="block text-sm">Email<input className={input} type="email" value={emailState} name="email" onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
+      <label className="block text-sm">Password<input className={input} type="password" value={passwordState} name="password" onChange={e=>setPassword(e.target.value)} required minLength={mode==="register"?10:1} autoComplete={mode==="register"?"new-password":"current-password"} /></label>
       {mode === "register" && <p className="text-xs opacity-70">At least 10 characters.</p>}
       <button disabled={busy} className={button}>{busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}</button>
     </form>
@@ -104,10 +111,11 @@ export function VerifyEmail() {
 }
 
 export function ForgotPassword() {
-  const [email, setEmail] = useState(""); const [busy, setBusy] = useState(false);
+  const [emailState, setEmail] = useState(""); const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(""); const [error, setError] = useState("");
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    const email = String(new FormData(e.currentTarget as HTMLFormElement).get("email") ?? emailState).trim();
     try { const r = await api.requestPasswordReset(email); setMessage(r.message); }
     catch (err: any) { setError(err?.message ?? "Could not send a reset link right now."); }
     finally { setBusy(false); }
@@ -118,7 +126,7 @@ export function ForgotPassword() {
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
     {message && <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{message}</p>}
     <form onSubmit={submit} className="mt-6 space-y-4">
-      <label className="block text-sm">Email<input className={input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
+      <label className="block text-sm">Email<input className={input} type="email" value={emailState} name="email" onChange={e=>setEmail(e.target.value)} required autoComplete="email" /></label>
       <button disabled={busy} className={button}>{busy ? "Please wait…" : "Send reset link"}</button>
     </form>
     <p className="mt-4 text-sm"><Link className="underline" to="/login/">Back to sign in</Link></p>
@@ -127,11 +135,12 @@ export function ForgotPassword() {
 
 export function ResetPassword() {
   const token = useTokenFromUrl();
-  const [password, setPassword] = useState(""); const [busy, setBusy] = useState(false);
+  const [passwordState, setPassword] = useState(""); const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false); const [error, setError] = useState("");
   const { setUser } = useAuth();
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
+    const password = String(new FormData(e.currentTarget as HTMLFormElement).get("password") ?? passwordState);
     try { await api.confirmPasswordReset(token, password); setUser(null); setDone(true); }
     catch (err: any) { setError(err?.message ?? "This link could not be used."); }
     finally { setBusy(false); }
@@ -148,7 +157,7 @@ export function ResetPassword() {
           {token
             ? <form onSubmit={submit} className="mt-6 space-y-4">
                 <label className="block text-sm">New password
-                  <input className={input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={10} autoComplete="new-password" /></label>
+                  <input className={input} type="password" value={passwordState} name="password" onChange={e=>setPassword(e.target.value)} required minLength={10} autoComplete="new-password" /></label>
                 <p className="text-xs opacity-70">At least 10 characters.</p>
                 <button disabled={busy} className={button}>{busy ? "Please wait…" : "Reset password"}</button>
               </form>
