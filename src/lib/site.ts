@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   name: "PlacementPrep India",
   fullBrand: "PlacementPrep India",
   tagline:
-    "Free Autonomous Voice-Based AI Mock Interviews for Indian Campus Placements",
+    "Free Voice Mock Interviews for Indian Campus Placements",
 
   url: (
     process.env.NEXT_PUBLIC_SITE_URL ||
@@ -24,7 +24,7 @@ export const SITE_CONFIG = {
   language: "en-IN",
 
   description:
-    "Practice spoken technical and HR mock interviews free on PlacementPrep India. Adaptive resume-aware AI follow-ups, 9 CS & HR tracks, and a transparent 0–10 scoring rubric built for Indian campus placements.",
+    "Practice spoken technical and HR mock interviews free on PlacementPrep India. 9 CS & HR tracks and a transparent 0–10 scoring rubric. AI scoring and transcription run only when the AI service is configured and available; otherwise clearly labelled keyword-based practice feedback runs in your browser.",
 
   keywords: [
     "placement preparation India",
@@ -133,7 +133,7 @@ export function buildPageMetadata({
           url: `${SITE_CONFIG.url}/og-image.svg`,
           width: 1200,
           height: 630,
-          alt: `${SITE_CONFIG.name} — Voice-Based AI Mock Interview Platform`,
+          alt: `${SITE_CONFIG.name} — Voice Mock Interview Platform`,
         },
       ],
     },
@@ -174,7 +174,7 @@ export function getSiteJsonLd() {
         name: "PlacementPrep India",
         url: siteUrl,
         description:
-          "PlacementPrep India is a project focused on AI-powered mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements.",
+          "PlacementPrep India is a project focused on spoken mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements. AI scoring runs only when the AI service is configured and available; otherwise clearly labelled keyword-based practice feedback runs in the browser.",
         brand: [
           {
             "@type": "Brand",
@@ -196,7 +196,7 @@ export function getSiteJsonLd() {
         },
         inLanguage: SITE_CONFIG.language,
         description:
-          "Free AI-powered voice mock interviews for Indian campus placements, with adaptive follow-ups and CS and HR preparation tracks.",
+          "Free voice mock interviews for Indian campus placements, with CS and HR preparation tracks. AI scoring runs only when the AI service is configured and available; otherwise clearly labelled keyword-based practice feedback runs in the browser.",
       },
     ],
   };
@@ -215,7 +215,7 @@ export function getOrganizationJsonLd() {
     name: "PlacementPrep India",
     url: siteUrl,
     description:
-      "PlacementPrep India is a project focused on AI-powered mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements.",
+      "PlacementPrep India is a project focused on spoken mock interviews, adaptive interview preparation, CS and HR tracks, and interview scoring for Indian campus placements. AI scoring runs only when the AI service is configured and available; otherwise clearly labelled keyword-based practice feedback runs in the browser.",
     brand: [
       {
         "@type": "Brand",
@@ -246,7 +246,7 @@ export function getWebsiteJsonLd() {
     },
     inLanguage: SITE_CONFIG.language,
     description:
-      "Free AI-powered voice mock interviews for Indian campus placements, with adaptive follow-ups and CS and HR preparation tracks.",
+      "Free voice mock interviews for Indian campus placements, with CS and HR preparation tracks. AI scoring runs only when the AI service is configured and available; otherwise clearly labelled keyword-based practice feedback runs in the browser.",
   };
 }
 
@@ -266,9 +266,9 @@ export function getSoftwareApplicationJsonLd() {
       priceCurrency: "INR",
     },
     featureList: [
-      "Autonomous voice-based AI mock interviews using Browser Web Speech API",
+      "Voice mock interviews in the browser; AI scoring and transcription only when the AI service is configured and available, otherwise labelled keyword-based practice feedback",
       "9 built-in technical and HR placement tracks (DSA, OS, Networks, DBMS, Web Dev, React, JavaScript, Cybersecurity, HR)",
-      "Resume-aware adaptive follow-up questions with PDF, DOCX, and OCR image parsing",
+      "Optional resume skill context you type in, used to shape follow-up questions",
       "Transparent 0-10 rubric scoring on Accuracy, Depth, and Communication Structure",
       "Typed-answer accessibility fallback mode (WCAG 2.1 Level AA target)",
       "Privacy-first architecture aligned with India's DPDP Act 2023",
