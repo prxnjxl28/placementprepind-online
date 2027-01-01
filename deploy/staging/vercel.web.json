@@ -1,0 +1,17 @@
+{
+  "$comment": "Template for the SEPARATE Vercel project placementprep-staging. Dashboard settings: Root Directory = apps/web, Install Command = cd ../.. && npm ci, Build Command = cd ../.. && npm run build -w @placementprep/shared && npm run build -w @placementprep/web, Output Directory = dist. Env (public only): VITE_API_BASE_URL=https://api-staging.placementprepind.online/api/v1, VITE_SITE_URL=https://staging.placementprepind.online. Place this file as apps/web/vercel.json when connecting the staging project. NOT applied to production; do not deploy without explicit approval.",
+  "framework": "vite",
+  "buildCommand": "cd ../.. && npm run build -w @placementprep/shared && npm run build -w @placementprep/web",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+    ] }
+  ]
+}

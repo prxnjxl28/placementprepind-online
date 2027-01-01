@@ -1,0 +1,41 @@
+# Template for the staging API host (Render). NOT deployed.
+# Create the service manually after explicit approval; paste secrets into
+# the Render dashboard only — never into this file, chat, or the repo.
+# Build runs from the REPO ROOT because @placementprep/api depends on the
+# @placementprep/shared workspace package, which must build first.
+services:
+  - type: web
+    name: placementprep-api-staging
+    runtime: node
+    repo: https://github.com/prxnjxl28/placementprepind-online
+    branch: staging/placementprep
+    rootDir: .
+    buildCommand: npm ci && npm run build -w @placementprep/shared && npm run build -w @placementprep/api
+    startCommand: npm run start -w @placementprep/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: staging
+      # Render injects PORT; the API reads it. Do not hardcode a port.
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://staging.placementprepind.online
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: COOKIE_DOMAIN
+        value: .placementprepind.online
+      - key: SESSION_TTL_DAYS
+        value: "7"
+      - key: WEB_APP_URL
+        value: https://staging.placementprepind.online
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
