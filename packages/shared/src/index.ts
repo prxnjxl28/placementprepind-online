@@ -2,7 +2,7 @@
 import { z } from "zod";
 export const ApiErrorSchema = z.object({ error: z.object({ code: z.string(), message: z.string(), requestId: z.string().optional() }) });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
-export const HealthSchema = z.object({ status: z.literal("ok"), service: z.string(), version: z.string(), database: z.enum(["connected","fallback","disconnected"]), environment: z.string() });
+export const HealthSchema = z.object({ status: z.literal("ok"), service: z.string(), version: z.string(), database: z.enum(["connected","fallback","disconnected"]), environment: z.string(), email: z.enum(["configured","not_configured"]).optional() });
 export type Health = z.infer<typeof HealthSchema>;
 export const ContentStatsSchema = z.object({ totalQuestions: z.number().int().nonnegative(), distinctQuestions: z.number().int().nonnegative(), companies: z.number().int().nonnegative(), roles: z.number().int().nonnegative(), source: z.enum(["database","seed-manifest"]) });
 export type ContentStats = z.infer<typeof ContentStatsSchema>;
