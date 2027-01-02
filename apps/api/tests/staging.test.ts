@@ -67,8 +67,8 @@ test("phase9: seed question bank is non-empty, filterable, key stripped", async 
   assert.ok(s.total >= 1);
 });
 test("phase9: answer check is server-side, unknown question 404", async () => {
-  const ok = await fetch(`${base}/questions/q1/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answerIndex: 1 }) });
+  const ok = await fetch(`${base}/questions/q1/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ selectedIndex: 1 }) });
   const j: any = await ok.json(); assert.equal(j.correct, true); assert.ok(j.explain.length > 0);
-  const bad = await fetch(`${base}/questions/nope/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answerIndex: 0 }) });
+  const bad = await fetch(`${base}/questions/nope/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ selectedIndex: 0 }) });
   assert.equal(bad.status, 404);
 });
