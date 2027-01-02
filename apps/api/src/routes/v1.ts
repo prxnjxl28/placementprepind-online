@@ -1,11 +1,12 @@
 
 import { Router } from "express";
-import { AnswerSubmitSchema, ContentStatsSchema, HealthSchema, QuestionQuerySchema, ScoreRequestSchema } from "@placementprep/shared";
+import { AnswerSubmitSchema, ContentStatsSchema, HealthSchema, MockQuestionsQuerySchema, MockScoreSchema, QuestionQuerySchema, ScoreRequestSchema } from "@placementprep/shared";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 // Verified counts live in packages/content/manifest.json (Phase 1 audit).
 const manifest = JSON.parse(readFileSync(path.resolve(process.cwd(), "../../packages/content/manifest.json"), "utf8"));
-const seed = JSON.parse(readFileSync(path.resolve(process.cwd(), "../../packages/content/seed-questions.json"), "utf8")).items;
+import { seed } from "../lib/seed.js";
+import { MOCK_QUESTION_COUNT, MOCK_ROLE_LABELS, findMockQuestion, keywordScore, mockSet } from "../lib/mock-questions.js";
 const publicQ = (i:any)=>({ stableId:i.stableId, kind:i.kind, prompt:i.prompt, topic:i.topic, level:i.level, options:i.options, companySlug:i.companySlug, source:i.source, basis:i.basis });
 const seedFilter = (q:any)=>seed.filter((i:any)=>(!q.kind||i.kind===q.kind)&&(!q.company||i.companySlug===q.company)&&(!q.topic||i.topic===q.topic)&&(!q.level||i.level===q.level)&&(!q.q||i.prompt.toLowerCase().includes(q.q.toLowerCase())));
 import { dbState } from "../lib/db.js";
@@ -47,5 +48,29 @@ v1.post("/questions/:stableId/answer", validateBody(AnswerSubmitSchema), async (
   if (!item || typeof item.answerIndex!=="number") return next(new HttpError(404,"question_not_found","Question not found."));
   res.json({ correct: selectedIndex===item.answerIndex, correctIndex:item.answerIndex, explain:item.explain??"" });
 }catch(e){ next(e); } });
+// Phase 9.2: mock sets differ by role AND difficulty. Prompts only —
+// scoring keys stay server-side. If a set ever has too few questions we
+// say so honestly instead of padding with another difficulty.
+v1.get("/mock/questions", validateQuery(MockQuestionsQuerySchema), (req,res)=>{
+  const { role, difficulty }=(req as any).validatedQuery;
+  const set=mockSet(role,difficulty);
+  res.json({ role, roleLabel:MOCK_ROLE_LABELS[role as keyof typeof MOCK_ROLE_LABELS], difficulty,
+    available:set.length, required:MOCK_QUESTION_COUNT,
+    sufficient:set.length>=MOCK_QUESTION_COUNT,
+    note:set.length>=MOCK_QUESTION_COUNT?undefined:`Only ${set.length} ${difficulty} questions are available for this role right now — not enough for a full mock. Try another difficulty.`,
+    scoringMode:"keyword-fallback",
+    items:set.slice(0,MOCK_QUESTION_COUNT).map(({id,prompt,topic})=>({id,prompt,topic,level:difficulty})) });
+});
+// Keyword scoring for guest/provisional results. Keys stay server-side;
+// authenticated saves recompute again in POST /interviews.
+v1.post("/mock/score", validateBody(MockScoreSchema), (req,res,next)=>{
+  const answers=(req as any).validatedBody?.answers ?? req.body.answers;
+  const scored=[];
+  for (const a of answers) { const found=findMockQuestion(a.questionId);
+    if(!found) return next(new HttpError(400,"unknown_question","Unknown mock question."));
+    const r=keywordScore(a.answer??"",found.keys);
+    scored.push({questionId:a.questionId,question:found.prompt,answer:a.answer??"",score:r.score,feedback:r.feedback}); }
+  res.json({ scoringMode:"keyword-fallback", overallScore:Math.round(scored.reduce((t,a)=>t+a.score,0)/scored.length*10)/10, answers:scored });
+});
 // Honesty contract: no LLM key -> clean 503, never fake AI scoring. Keyword fallback runs in the browser, labelled.
 v1.post("/ai/score", validateBody(ScoreRequestSchema), (_req,_res,next)=>{ if(!env.LLM_API_KEY) return next(new HttpError(503,"ai_not_configured","AI scoring is not configured.")); next(new HttpError(501,"not_implemented","AI scoring arrives in Phase 6.")); });

@@ -1,7 +1,9 @@
 import { Router } from "express";
 import mongoose from "mongoose";
-import { EmailRequestSchema, InterviewCreateSchema, LoginSchema, PaginationSchema, PasswordResetConfirmSchema, ProfileUpdateSchema, ProgressUpdateSchema, RegisterSchema, TokenConfirmSchema } from "@placementprep/shared";
-import { InterviewAnswer, InterviewSession, Session, User, UserPreferences, UserProfile, UserProgress } from "../models/index.js";
+import { BookmarkUpdateSchema, EmailRequestSchema, InterviewCreateSchema, LoginSchema, PaginationSchema, PasswordResetConfirmSchema, ProfileUpdateSchema, ProgressUpdateSchema, QuestionProgressRecordSchema, QuestionStateSyncSchema, RegisterSchema, StableIdSchema, TokenConfirmSchema } from "@placementprep/shared";
+import { Bookmark, InterviewAnswer, InterviewSession, QuestionProgress, Session, User, UserPreferences, UserProfile, UserProgress } from "../models/index.js";
+import { existingQuestionIds, questionExists } from "../lib/seed.js";
+import { findMockQuestion, keywordScore } from "../lib/mock-questions.js";
 import { HttpError, rateLimit, requireAuth, requireCsrf, requireDb, validateBody, validateQuery } from "../middleware/index.js";
 import { DUMMY_HASH, clearSessionCookies, createSession, hashPassword, parseCookies, publicUser, SESSION_COOKIE, hashToken, verifyPassword } from "../lib/auth.js";
 import { consumeEmailToken, issueEmailToken } from "../lib/email-tokens.js";
@@ -125,7 +127,25 @@ userRouter.put("/users/profile", requireDb, requireAuth, requireCsrf, validateBo
 
 // --- Interviews (history, answers, scores; duplicate-safe) ---
 userRouter.post("/interviews", requireDb, requireAuth, requireCsrf, validateBody(InterviewCreateSchema), wrap(async (req: any, res: any) => {
-  const { answers, ...sessionFields } = req.body;
+  let { answers, ...sessionFields } = req.body;
+  // Phase 9.2: when answers carry mock questionIds, scores are recomputed
+  // server-side from the keyword keys — client-supplied scores/feedback
+  // are ignored, and the mode is always honestly keyword-fallback.
+  if (answers.every((a: any) => a.questionId)) {
+    const scored = answers.map((a: any) => {
+      const found = findMockQuestion(a.questionId);
+      if (!found) throw new HttpError(400, "unknown_question", "Unknown mock question.");
+      if (sessionFields.roleSlug && found.role !== sessionFields.roleSlug) throw new HttpError(400, "question_mismatch", "Question does not belong to the selected role.");
+      if (found.difficulty !== sessionFields.difficulty) throw new HttpError(400, "question_mismatch", "Question does not belong to the selected difficulty.");
+      const r = keywordScore(a.answer ?? "", found.keys);
+      return { questionId: a.questionId, question: found.prompt, answer: a.answer ?? "", score: r.score, feedback: r.feedback };
+    });
+    answers = scored;
+    sessionFields = { ...sessionFields, scoringMode: "keyword-fallback",
+      overallScore: Math.round(scored.reduce((t: number, a: any) => t + a.score, 0) / scored.length * 10) / 10,
+      completedAt: sessionFields.completedAt ? new Date(sessionFields.completedAt) : new Date(),
+      startedAt: sessionFields.startedAt ? new Date(sessionFields.startedAt) : undefined };
+  }
   const existing: any = await InterviewSession.findOne({ userId: req.user._id, clientSubmissionId: sessionFields.clientSubmissionId }).lean();
   if (existing) return res.json({ interview: existing, duplicate: true });
   let session: any;
@@ -184,10 +204,81 @@ userRouter.put("/progress", requireDb, requireAuth, requireCsrf, validateBody(Pr
   res.json({ progress: progressPayload(await UserProgress.findOne({ userId: req.user._id }).lean()) });
 }));
 
+// --- Phase 9.2: question progress + bookmark sync ---
+// Ownership: every query is scoped to req.user._id; there is no way to
+// read or write another user's state. stableIds must exist in the
+// reachable bank (seed or published DB rows) — junk ids are rejected.
+async function questionStatePayload(userId: any) {
+  const [progress, bookmarks] = await Promise.all([
+    QuestionProgress.find({ userId }).sort({ stableId: 1 }).lean(),
+    Bookmark.find({ userId }).sort({ stableId: 1 }).lean(),
+  ]);
+  return {
+    progress: progress.map((p: any) => ({ stableId: p.stableId, correct: p.correct, selectedIndex: p.selectedIndex ?? null, attempts: p.attempts, lastAnsweredAt: p.lastAnsweredAt })),
+    bookmarks: bookmarks.map((b: any) => b.stableId),
+    counts: { completed: progress.length, correct: progress.filter((p: any) => p.correct).length, bookmarked: bookmarks.length },
+  };
+}
+userRouter.get("/users/question-state", requireDb, requireAuth, wrap(async (req: any, res: any) => {
+  res.json(await questionStatePayload(req.user._id));
+}));
+userRouter.put("/users/question-state/progress/:stableId", requireDb, requireAuth, requireCsrf, validateBody(QuestionProgressRecordSchema.omit({ stableId: true })), wrap(async (req: any, res: any) => {
+  const stableId = StableIdSchema.parse(req.params.stableId);
+  if (!(await questionExists(stableId))) throw new HttpError(404, "question_not_found", "Question not found.");
+  const now = new Date();
+  await QuestionProgress.updateOne(
+    { userId: req.user._id, stableId },
+    { $set: { correct: req.body.correct, selectedIndex: req.body.selectedIndex, lastAnsweredAt: now },
+      $inc: { attempts: 1 }, $setOnInsert: { firstAnsweredAt: now } },
+    { upsert: true });
+  res.json(await questionStatePayload(req.user._id));
+}));
+userRouter.put("/users/question-state/bookmarks/:stableId", requireDb, requireAuth, requireCsrf, validateBody(BookmarkUpdateSchema), wrap(async (req: any, res: any) => {
+  const stableId = StableIdSchema.parse(req.params.stableId);
+  if (req.body.bookmarked) {
+    if (!(await questionExists(stableId))) throw new HttpError(404, "question_not_found", "Question not found.");
+    await Bookmark.updateOne({ userId: req.user._id, stableId }, { $setOnInsert: { userId: req.user._id, stableId } }, { upsert: true });
+  } else {
+    await Bookmark.deleteOne({ userId: req.user._id, stableId });
+  }
+  res.json(await questionStatePayload(req.user._id));
+}));
+// Local-storage migration / cross-device merge. Union semantics only:
+// server records are never deleted or overwritten by local data (empty
+// local state cannot wipe the account), bookmarks union, progress
+// unions with the server record winning on conflict. Idempotent —
+// syncing the same payload twice changes nothing the second time.
+userRouter.post("/users/question-state/sync", requireDb, requireAuth, requireCsrf, validateBody(QuestionStateSyncSchema), wrap(async (req: any, res: any) => {
+  const progressIn: any[] = req.body.progress ?? [];
+  const bookmarksIn: string[] = [...new Set<string>(req.body.bookmarks ?? [])];
+  const known = await existingQuestionIds([...new Set([...progressIn.map(p => p.stableId), ...bookmarksIn])]);
+  const [existingProgress, existingBookmarks] = await Promise.all([
+    QuestionProgress.find({ userId: req.user._id }).select("stableId").lean(),
+    Bookmark.find({ userId: req.user._id }).select("stableId").lean(),
+  ]);
+  const haveProgress = new Set(existingProgress.map((p: any) => p.stableId));
+  const haveBookmarks = new Set(existingBookmarks.map((b: any) => b.stableId));
+  const now = new Date();
+  const newProgress = progressIn.filter(p => known.has(p.stableId) && !haveProgress.has(p.stableId));
+  // Dedupe within the payload itself, first record wins.
+  const seen = new Set<string>();
+  const deduped = newProgress.filter(p => (seen.has(p.stableId) ? false : (seen.add(p.stableId), true)));
+  if (deduped.length) await QuestionProgress.insertMany(
+    deduped.map(p => ({ userId: req.user._id, stableId: p.stableId, correct: p.correct, selectedIndex: p.selectedIndex, attempts: 1, firstAnsweredAt: now, lastAnsweredAt: now })),
+    { ordered: false }).catch((e: any) => { if (e?.code !== 11000 && !e?.writeErrors) throw e; });
+  const newBookmarks = bookmarksIn.filter(id => known.has(id) && !haveBookmarks.has(id));
+  if (newBookmarks.length) await Bookmark.insertMany(
+    newBookmarks.map(stableId => ({ userId: req.user._id, stableId })), { ordered: false })
+    .catch((e: any) => { if (e?.code !== 11000 && !e?.writeErrors) throw e; });
+  const state = await questionStatePayload(req.user._id);
+  res.json({ ...state, migrated: { progress: deduped.length, bookmarks: newBookmarks.length },
+    ignored: { progress: progressIn.length - deduped.length, bookmarks: bookmarksIn.length - newBookmarks.length } });
+}));
+
 // --- Dashboard aggregate ---
 userRouter.get("/dashboard", requireDb, requireAuth, wrap(async (req: any, res: any) => {
   await ensureUserDocs(String(req.user._id));
-  const [profile, progress, recent, totals] = await Promise.all([
+  const [profile, progress, recent, totals, questionState] = await Promise.all([
     profilePayload(req.user),
     UserProgress.findOne({ userId: req.user._id }).lean(),
     InterviewSession.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(5).lean(),
@@ -195,7 +286,8 @@ userRouter.get("/dashboard", requireDb, requireAuth, wrap(async (req: any, res: 
       { $match: { userId: req.user._id } },
       { $group: { _id: null, count: { $sum: 1 }, averageScore: { $avg: "$overallScore" }, bestScore: { $max: "$overallScore" } } },
     ]),
+    questionStatePayload(req.user._id),
   ]);
   const t = totals[0] ?? { count: 0, averageScore: null, bestScore: null };
-  res.json({ ...profile, progress: progressPayload(progress), interviews: { total: t.count, averageScore: t.averageScore, bestScore: t.bestScore, recent } });
+  res.json({ ...profile, progress: progressPayload(progress), questionProgress: questionState.counts, interviews: { total: t.count, averageScore: t.averageScore, bestScore: t.bestScore, recent } });
 }));
