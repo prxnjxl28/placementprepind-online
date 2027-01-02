@@ -7,8 +7,8 @@ import { MCQ_BANK, MCQ_POOLS } from "@/data/mcq-bank";
 /**
  * Canonical question-bank count, derived from the actual data sources so
  * user-facing copy can never go stale against a hardcoded figure.
- * Breakdown (Phase 1 audit, 2027-01-01): company 1,240 + role 180 +
- * track 29 + aptitude 174 + MCQ bank 17 + MCQ pools 210 = 1,850 entries.
+ * Breakdown (updated 2027-01-02): company 1,240 + role 180 +
+ * track 29 + aptitude 228 + MCQ bank 17 + MCQ pools 270 = 1,964 entries.
  */
 export const QUESTION_BANK_BREAKDOWN = {
   company: COMPANIES.reduce((sum, c) => sum + c.questions.length, 0),
