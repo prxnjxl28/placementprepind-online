@@ -17,7 +17,7 @@ export const RegisterSchema = z.object({ email: z.string().trim().toLowerCase().
 export type RegisterInput = z.infer<typeof RegisterSchema>;
 export const LoginSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1).max(128) });
 export type LoginInput = z.infer<typeof LoginSchema>;
-export const PublicUserSchema = z.object({ id: z.string(), email: z.string(), displayName: z.string(), role: z.enum(["user","admin"]), emailVerified: z.boolean().default(false), createdAt: z.string().optional() });
+export const PublicUserSchema = z.object({ id: z.string(), email: z.string().nullable().default(null), displayName: z.string(), role: z.enum(["user","admin"]), emailVerified: z.boolean().default(false), createdAt: z.string().optional() });
 export type PublicUser = z.infer<typeof PublicUserSchema>;
 export const ProfileUpdateSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(), headline: z.string().trim().max(160).optional(),
@@ -47,3 +47,19 @@ export const TokenConfirmSchema = z.object({ token: z.string().trim().min(20).ma
 export type TokenConfirm = z.infer<typeof TokenConfirmSchema>;
 export const PasswordResetConfirmSchema = z.object({ token: z.string().trim().min(20).max(200), password: z.string().min(10).max(128) });
 export type PasswordResetConfirm = z.infer<typeof PasswordResetConfirmSchema>;
+
+// Google + email-OTP login contracts
+export const AuthProvidersSchema = z.object({
+  email: z.boolean(),
+  google: z.object({ configured: z.boolean() }),
+  emailOtp: z.object({ configured: z.boolean() }),
+});
+export type AuthProviders = z.infer<typeof AuthProvidersSchema>;
+export const EmailOtpRequestSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
+export type EmailOtpRequest = z.infer<typeof EmailOtpRequestSchema>;
+export const EmailOtpVerifySchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code."),
+  displayName: z.string().trim().min(1).max(80).optional(),
+});
+export type EmailOtpVerify = z.infer<typeof EmailOtpVerifySchema>;
