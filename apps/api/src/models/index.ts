@@ -1,9 +1,12 @@
 import mongoose, { Schema } from "mongoose";
 const oid = (ref: string) => ({ type: Schema.Types.ObjectId, ref, required: true, index: true });
 const UserSchema = new Schema({
-  email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true, maxlength: 254 },
-  passwordHash: { type: String, required: true, select: false },
-  googleId: { type: String, index: true, sparse: true },
+  // Password is optional: Google / email-OTP accounts may have none.
+  // Email is sparse-unique so a Google account without a verified email
+  // can still exist without colliding with other email-less accounts.
+  email: { type: String, unique: true, sparse: true, lowercase: true, trim: true, index: true, maxlength: 254 },
+  passwordHash: { type: String, select: false },
+  googleId: { type: String, unique: true, index: true, sparse: true },
   displayName: { type: String, required: true, trim: true, maxlength: 80 },
   role: { type: String, enum: ["user","admin"], default: "user" },
   emailVerifiedAt: Date,
@@ -70,6 +73,16 @@ const AuthTokenSchema = new Schema({
 }, { timestamps: true });
 AuthTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 AuthTokenSchema.index({ userId: 1, purpose: 1, usedAt: 1 });
+const EmailOtpSchema = new Schema({
+  email: { type: String, required: true, index: true, lowercase: true, trim: true, maxlength: 254 },
+  // SHA-256 of "<email>:<code>"; the raw 6-digit code is never stored.
+  codeHash: { type: String, required: true, select: false },
+  attempts: { type: Number, default: 0, min: 0 },
+  expiresAt: { type: Date, required: true },
+  consumedAt: Date,
+}, { timestamps: true });
+EmailOtpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+EmailOtpSchema.index({ email: 1, consumedAt: 1, createdAt: -1 });
 const model = (name: string, schema: Schema) => mongoose.models[name] ?? mongoose.model(name, schema);
 export const User = model("User", UserSchema);
 export const UserProfile = model("UserProfile", UserProfileSchema);
@@ -82,3 +95,4 @@ export const Question = model("Question", QuestionSchema);
 export const Attempt = model("Attempt", AttemptSchema);
 export const DailyQuizResult = model("DailyQuizResult", DailyQuizResultSchema);
 export const AuthToken = model("AuthToken", AuthTokenSchema);
+export const EmailOtp = model("EmailOtp", EmailOtpSchema);
