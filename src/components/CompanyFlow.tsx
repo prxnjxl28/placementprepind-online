@@ -4,8 +4,11 @@ import {
   ArrowLeft, BookOpen, Check, ChevronDown, Eye, ListChecks,
   PenLine, Shuffle, Timer, Trophy, X, Zap,
 } from "lucide-react";
-import { toDifficulty } from "@/components/DifficultySelect";
 import { MCQ_BANK, MCQ_POOLS } from "@/data/mcq-bank";
+import {
+  classifyQuestion, pickFromSelection, selectByKindAndDifficulty, toDifficulty,
+  type KindCandidate,
+} from "@/lib/test-pool";
 
 /**
  * CompanyFlow — two-mode company page body.
@@ -63,30 +66,6 @@ interface AnswerState {
 }
 
 const emptyAnswer = (): AnswerState => ({ selected: null, text: "", hintShown: false, rating: null });
-
-/** Inline copy of SolveWorkspace.detectSolveMode's logic, mapped to test kinds:
- *  explicit coding/SQL/implement/write-query → code, explicit MCQ → mcq,
- *  everything else (explain/viva/HR/essay) → interview. */
-function classify(q: FlowQuestion): TestKind {
-  const text = `${q.topic} ${q.q}`.toLowerCase();
-  const prompt = q.q.toLowerCase();
-  const topic = q.topic.toLowerCase();
-  // Writing/viva is spoken/typed, never code — even on coding topics.
-  if (/essay|written english|email writing|letter writing|pr[ée]cis|paragraph writing|story writing|write (an? )?(essay|email|letter|paragraph|story)|\bviva\b/.test(text)) return "interview";
-  // Explicit coding / SQL prompts.
-  if (/^(coding|advanced coding|machine coding|live coding|coderpad|sql|rapid sql)\b/.test(prompt)) return "code";
-  if (/^write (sql|a query|the query|a program|code)\b|write (the |a )?query (to|for)|implement (a|an|the)\b|design an? (lru|rate limiter|url shortener|autocomplete)/.test(prompt)) return "code";
-  // Explicit MCQ only.
-  if (/\bmcq\b|multiple choice|choose the correct|which of the following/.test(text)) return "mcq";
-  // Explain/describe/why questions are interview answers, whatever the topic.
-  if (/^(explain|describe|what|why|how|when|difference|compare|walk me|tell me|discuss)\b/.test(prompt)) return "interview";
-  // DSA-topic imperative problems are coding problems.
-  if (
-    /\b(dsa|arrays?|strings?|linked list|trees?|graphs?|dp|dynamic programming|sliding window|two pointers|binary search|heap|stack|queue|recursion|greedy|sorting|hashmap|hashset|bit manipulation|matrix|backtracking|intervals?)\b/.test(topic) &&
-    /^(find|given|design|detect|reverse|count|print|check|merge|sort|return|compute|implement|write|given an?)\b/.test(prompt)
-  ) return "code";
-  return "interview";
-}
 
 const POOL_KEYS = ["it-services", "product-saas", "fintech", "consulting-banks", "general"] as const;
 
@@ -148,33 +127,55 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
   }, [view]);
 
   const classified = useMemo(
-    () => questions.map((q) => ({ q, kind: classify(q) })),
+    () => questions.map((q) => ({ q, kind: classifyQuestion(q) })),
     [questions],
   );
 
-  /** Full eligible pool for the current setup selection (pre-shuffle). */
-  const pool = useMemo<TestItem[]>(() => {
+  /** Pool for the current setup — exact difficulty first, nearest-level
+   *  top-up (or nearest mode) instead of ever dead-ending. */
+  const selection = useMemo(() => {
+    const candidates: KindCandidate<TestItem>[] = [];
     if (kind === "mcq") {
       const fromPool: McqQ[] = MCQ_POOLS[categoryKey(category)] ?? [];
       const seen = new Set<string>();
-      const merged: McqQ[] = [];
       const bank: McqQ[] = MCQ_BANK.map((m) => ({ stem: m.stem, options: [...m.options], answer: m.answer, explain: m.explain }));
-      for (const m of [...fromPool, ...bank]) {
-        if (seen.has(m.stem)) continue;
-        seen.add(m.stem);
-        // MCQ_BANK items carry no level — they stay eligible at any difficulty.
-        if (difficulty !== "All" && m.level && m.level !== difficulty) continue;
-        merged.push(m);
+      for (const mcq of [...fromPool, ...bank]) {
+        if (seen.has(mcq.stem)) continue;
+        seen.add(mcq.stem);
+        // MCQ_BANK items carry no level — eligible at any difficulty.
+        candidates.push({
+          item: { kind: "mcq" as const, mcq },
+          kind: "mcq",
+          difficulty: mcq.level ? toDifficulty(mcq.level) : null,
+        });
       }
-      return merged.map((mcq) => ({ kind: "mcq" as const, mcq }));
+    } else {
+      for (const c of classified) {
+        candidates.push({
+          item: { kind: c.kind, q: c.q } as TestItem,
+          kind: c.kind,
+          difficulty: toDifficulty(c.q.level),
+        });
+      }
     }
-    return classified
-      .filter((c) => c.kind === kind && (difficulty === "All" || toDifficulty(c.q.level) === difficulty))
-      .map((c) => ({ kind, q: c.q }));
-  }, [kind, difficulty, category, classified]);
+    return selectByKindAndDifficulty(candidates, kind, difficulty, count);
+  }, [kind, difficulty, count, category, classified]);
+
+  /** Exact-difficulty counts per difficulty for the selected mode. */
+  const difficultyCounts = useMemo<Record<Difficulty, number>>(() => {
+    if (kind === "mcq") {
+      const fromPool: McqQ[] = MCQ_POOLS[categoryKey(category)] ?? [];
+      const n = (d: Difficulty) =>
+        fromPool.filter((m) => d === "All" || !m.level || toDifficulty(m.level) === d).length + MCQ_BANK.length;
+      return { All: n("All"), Easy: n("Easy"), Medium: n("Medium"), Hard: n("Hard") };
+    }
+    const mine = classified.filter((c) => c.kind === kind);
+    const n = (d: Difficulty) => mine.filter((c) => d === "All" || toDifficulty(c.q.level) === d).length;
+    return { All: n("All"), Easy: n("Easy"), Medium: n("Medium"), Hard: n("Hard") };
+  }, [kind, category, classified]);
 
   const startTest = () => {
-    const picked = shuffle(pool).slice(0, count);
+    const picked = pickFromSelection(selection, count, shuffle);
     if (!picked.length) return;
     setItems(picked);
     setAnswers(picked.map(emptyAnswer));
@@ -379,7 +380,9 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
           <p className="mt-5 text-xs font-bold text-ink-subtle">Difficulty</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {(["All", "Easy", "Medium", "Hard"] as Difficulty[]).map((d) => (
-              <button key={d} onClick={() => setDifficulty(d)} className={seg(difficulty === d)}>{d}</button>
+              <button key={d} onClick={() => setDifficulty(d)} className={seg(difficulty === d)}>
+                {d} <span className="opacity-70">· {difficultyCounts[d]}</span>
+              </button>
             ))}
           </div>
 
@@ -393,17 +396,16 @@ export default function CompanyFlow({ slug, name, category, rounds, tip, focus, 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               onClick={startTest}
-              disabled={pool.length === 0}
+              disabled={selection.available === 0}
               className="rounded-lg bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Start test
             </button>
             <p className="text-sm text-ink-muted">
-              {pool.length === 0
-                ? "No questions match this combination — try All difficulty."
-                : pool.length < count
-                  ? `Only ${pool.length} available for this combination — you'll get all of them.`
-                  : `${pool.length} in the bank for this combination.`}
+              {selection.available === 0
+                ? "This bank is empty — pick another company or role."
+                : selection.note ??
+                  `${selection.exact.length} in the bank for this combination.`}
             </p>
           </div>
         </section>

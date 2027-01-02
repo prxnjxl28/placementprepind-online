@@ -35,6 +35,14 @@ export default function ModePicker() {
       </div>
       <p className="mt-2 text-xs opacity-70" role="status">
         {companies.length} companies · {roles.length} roles
+        {q && companies.length === 0 && roles.length === 0 && (
+          <>
+            {" — nothing matches. "}
+            <button type="button" onClick={() => setQuery("")} className="font-bold underline underline-offset-2">
+              Clear search
+            </button>
+          </>
+        )}
       </p>
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         <div>

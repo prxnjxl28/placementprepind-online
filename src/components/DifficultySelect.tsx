@@ -1,15 +1,10 @@
 "use client";
 
-export type Difficulty = "All" | "Easy" | "Medium" | "Hard";
-export const DIFFICULTIES: Difficulty[] = ["All", "Easy", "Medium", "Hard"];
+import { toDifficulty, type Difficulty } from "@/lib/test-pool";
 
-/** Role/track data uses Beginner/Intermediate/Advanced — show one language everywhere. */
-export const toDifficulty = (level: string): Exclude<Difficulty, "All"> =>
-  level === "Beginner" || level === "Easy"
-    ? "Easy"
-    : level === "Advanced" || level === "Hard"
-      ? "Hard"
-      : "Medium";
+export { toDifficulty };
+export type { Difficulty };
+export const DIFFICULTIES: Difficulty[] = ["All", "Easy", "Medium", "Hard"];
 
 const hint: Record<Difficulty, string> = {
   All: "Mixed set",
