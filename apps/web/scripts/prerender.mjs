@@ -11,6 +11,7 @@ const ROUTES=[
  ["/roles/","Role-wise Placement Preparation — PlacementPrep India","Prepare by job role for Indian campus placements.",true],
  ["/tracks/","Interview Tracks — PlacementPrep India","Technical and HR interview tracks with practice questions.",true],
  ["/guides/","Placement Guides — PlacementPrep India","Guides for Indian campus placement preparation.",true],
+ ["/questions/","Question Bank — PlacementPrep India","Search and filter placement practice questions by topic and difficulty.",true],
  ["/mock-interview/","Voice & Text Mock Interview Simulator — PlacementPrep India","Practise mock interviews out loud with labelled keyword-based practice feedback when AI is unavailable.",true],
  ["/login/","Sign in — PlacementPrep India","Sign in to your account.",false],
  ["/register/","Create account — PlacementPrep India","Create your account.",false],
