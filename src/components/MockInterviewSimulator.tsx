@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Mic,
@@ -16,11 +16,13 @@ import {
   Square,
   Eye,
   FileText,
+  Shuffle,
 } from "lucide-react";
 import { INTERVIEW_TRACKS, type TrackQuestion } from "@/data/tracks";
 import { trackEvent } from "@/lib/analytics";
 import DifficultySelect, { toDifficulty, type Difficulty } from "@/components/DifficultySelect";
 import { recordAttempt } from "@/lib/progress";
+import { buildDemoPool, pickNextDemoEntry, shouldAutoRotate, DEMO_ROTATE_MS } from "@/lib/demo-rotation";
 
 interface EvaluationResult {
   accuracy: number;
@@ -245,9 +247,12 @@ function evaluateAnswer(
 export function MockInterviewSimulator({
   initialTrackSlug = "dsa",
   compact = false,
+  rotateDemo = false,
 }: {
   initialTrackSlug?: string;
   compact?: boolean;
+  /** Homepage demo: rotate through real questions across tracks until touched. */
+  rotateDemo?: boolean;
 }) {
   const [selectedSlug, setSelectedSlug] = useState(initialTrackSlug);
   const [difficulty, setDifficulty] = useState<Difficulty>("All");
@@ -272,6 +277,13 @@ export function MockInterviewSimulator({
   });
 
   const [flipped, setFlipped] = useState(false);
+  const [demoHovered, setDemoHovered] = useState(false);
+  const [demoInteracted, setDemoInteracted] = useState(false);
+  const [demoOutgoing, setDemoOutgoing] = useState<{ id: string; text: string; meta: string } | null>(null);
+  const [demoHeight, setDemoHeight] = useState<number | undefined>(undefined);
+  const [shuffleSpin, setShuffleSpin] = useState(0);
+  const demoInnerRef = useRef<HTMLDivElement | null>(null);
+  const demoPrevRef = useRef<{ id: string; text: string; meta: string } | null>(null);
   const [levels, setLevels] = useState<number[]>(() => Array(24).fill(0));
   const [shown, setShown] = useState({ accuracy: 0, depth: 0, clarity: 0 });
   const waveRafRef = useRef(0);
@@ -314,6 +326,79 @@ export function MockInterviewSimulator({
   };
 
   const question = pool[questionIndex % pool.length];
+
+  // Dynamic homepage demo: rotate real questions across all tracks/topics
+  // until the visitor interacts. Never rotates mid-answer or on hover/focus.
+  const demoPool = useMemo(() => buildDemoPool(INTERVIEW_TRACKS), []);
+  const applyDemoEntry = (entry: ReturnType<typeof pickNextDemoEntry>) => {
+    if (!entry) return;
+    setDifficulty("All");
+    setSelectedSlug(entry.trackSlug);
+    setQuestionIndex(entry.questionIndexInTrack);
+    setFlipped(false);
+  };
+  const shuffleDemoQuestion = () => {
+    setShuffleSpin((n) => n + 1);
+    stopListening();
+    setAnswer("");
+    setEvaluation(null);
+    setShowFollowUp(false);
+    applyDemoEntry(pickNextDemoEntry(demoPool, question.id));
+  };
+  // First paint: jump to a random question so repeat visits differ.
+  useEffect(() => {
+    if (!rotateDemo) return;
+    try { if (sessionStorage.getItem("pp-sim-answer")) { setDemoInteracted(true); return; } } catch { /* private mode */ }
+    applyDemoEntry(pickNextDemoEntry(demoPool, question.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!rotateDemo) return;
+    const timer = setInterval(() => {
+      const canRotate = shouldAutoRotate({
+        enabled: rotateDemo,
+        hoveredOrFocused: demoHovered,
+        interacted: demoInteracted,
+        hasAnswer: answer.trim().length > 0 || interimText.trim().length > 0,
+        busy: isListening || isProcessing || isTranscribing || isSpeaking || flipped,
+        hasEvaluation: evaluation !== null,
+        documentVisible: document.visibilityState === "visible",
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      });
+      if (canRotate) applyDemoEntry(pickNextDemoEntry(demoPool, question.id));
+    }, DEMO_ROTATE_MS);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rotateDemo, demoHovered, demoInteracted, answer, interimText, isListening, isProcessing, isTranscribing, isSpeaking, flipped, evaluation, question.id, demoPool]);
+
+  // Smooth crossfade: keep the outgoing question mounted briefly while the
+  // incoming one fades/slides in, and animate the container height to the
+  // new content so nothing below jumps. Reduced motion: instant swap.
+  const demoMeta = rotateDemo && track.targetCompanies.length > 0
+    ? `Relevant for ${track.targetCompanies.slice(0, 3).join(" · ")}${!demoInteracted ? " · new question every few seconds — tap Shuffle or start answering" : ""}`
+    : "";
+  useLayoutEffect(() => {
+    if (!rotateDemo) return;
+    const prev = demoPrevRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prev && prev.id !== question.id && !reduced) {
+      setDemoOutgoing(prev);
+      const t = setTimeout(() => setDemoOutgoing(null), 600);
+      demoPrevRef.current = { id: question.id, text: question.question, meta: demoMeta };
+      return () => clearTimeout(t);
+    }
+    demoPrevRef.current = { id: question.id, text: question.question, meta: demoMeta };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [question.id, rotateDemo]);
+  useLayoutEffect(() => {
+    if (!rotateDemo || !demoInnerRef.current) return;
+    const el = demoInnerRef.current;
+    const measure = () => setDemoHeight(el.scrollHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [question.id, demoMeta, rotateDemo]);
 
   // Answer persistence: survive an accidental reload within the tab session.
   useEffect(() => {
@@ -871,7 +956,15 @@ export function MockInterviewSimulator({
       : question.adaptiveFollowUp;
 
   return (
-    <div className="room-panel pp-simulator rounded-3xl p-5 sm:p-8">
+    <div
+      className="room-panel pp-simulator rounded-3xl p-5 sm:p-8"
+      onMouseEnter={() => setDemoHovered(true)}
+      onMouseLeave={() => setDemoHovered(false)}
+      onFocus={() => setDemoHovered(true)}
+      onBlur={() => setDemoHovered(false)}
+      onPointerDownCapture={() => { if (rotateDemo) setDemoInteracted(true); }}
+      onKeyDownCapture={() => { if (rotateDemo) setDemoInteracted(true); }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-200">
@@ -1030,6 +1123,17 @@ export function MockInterviewSimulator({
               )}
             </button>
 
+            {rotateDemo && (
+              <button
+                type="button"
+                onClick={shuffleDemoQuestion}
+                aria-label="Shuffle to a random question from another track"
+                className="pp-shuffle-btn inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
+              >
+                <Shuffle key={shuffleSpin} className={`h-3.5 w-3.5 ${shuffleSpin ? "pp-shuffle-spin" : ""}`} aria-hidden="true" />
+                Shuffle
+              </button>
+            )}
             <button
               type="button"
               onClick={handleNextQuestion}
@@ -1041,9 +1145,24 @@ export function MockInterviewSimulator({
           </div>
         </div>
 
-        <p className="mt-4 text-2xl font-semibold leading-snug sm:text-4xl">
-          &ldquo;{question.question}&rdquo;
-        </p>
+        <div
+          className="pp-demo-question mt-4"
+          style={rotateDemo && demoHeight ? { height: demoHeight } : undefined}
+          aria-live={rotateDemo && !demoInteracted ? "off" : "polite"}
+        >
+          {demoOutgoing && (
+            <div className="pp-demo-layer pp-demo-out" aria-hidden="true">
+              <p className="text-2xl font-semibold leading-snug sm:text-4xl">&ldquo;{demoOutgoing.text}&rdquo;</p>
+              {demoOutgoing.meta && <p className="mt-3 text-xs font-semibold opacity-75">{demoOutgoing.meta}</p>}
+            </div>
+          )}
+          <div ref={demoInnerRef} key={question.id} className={rotateDemo ? "pp-demo-layer pp-demo-in" : undefined}>
+            <p className="text-2xl font-semibold leading-snug sm:text-4xl">
+              &ldquo;{question.question}&rdquo;
+            </p>
+            {demoMeta && <p className="mt-3 text-xs font-semibold opacity-75">{demoMeta}</p>}
+          </div>
+        </div>
         <button type="button" onClick={() => setFlipped(true)} aria-expanded={flipped}
           className="mt-4 rounded-full border border-white/40 px-4 py-1.5 text-xs font-bold">
           Flip for a hint
