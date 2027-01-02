@@ -6,11 +6,23 @@ function csrfToken(): string {
   const match = document.cookie.split(";").map(s => s.trim()).find(s => s.startsWith("pp_csrf="));
   return match ? decodeURIComponent(match.slice("pp_csrf=".length)) : "";
 }
+// A stalled connection must never leave a button on "Please wait…"
+// forever (Phase 7B: a valid verification link hung the UI while the
+// server had already consumed the token). Every request times out.
+export const REQUEST_TIMEOUT_MS = 20000;
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = init.method ?? "GET";
   const headers: Record<string,string> = { ...(init.body ? { "content-type": "application/json" } : {}) };
   if (!["GET","HEAD"].includes(method)) headers["x-csrf-token"] = csrfToken();
-  const r = await fetch(`${BASE}${path}`, { ...init, method, headers, credentials: "include" });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let r: Response;
+  try {
+    r = await fetch(`${BASE}${path}`, { ...init, method, headers, credentials: "include", signal: controller.signal });
+  } catch (err: any) {
+    if (err?.name === "AbortError") throw new ApiError(0, "The request timed out. Check your connection and try again.");
+    throw new ApiError(0, "Could not reach the server. Check your connection and try again.");
+  } finally { clearTimeout(timer); }
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError(r.status, body?.error?.message ?? `Request failed (${r.status}).`);
   return body as T;
