@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { api } from "../lib/api";
+import { api, API_BASE } from "../lib/api";
+import type { AuthProviders } from "@placementprep/shared";
 import { useAuth } from "../lib/auth";
 
 const input = "mt-1 w-full rounded-lg border px-3 py-2";
@@ -13,6 +14,7 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [notice, setNotice] = useState("");
   const { setUser, sessionExpired } = useAuth(); const navigate = useNavigate(); const location = useLocation();
   const next = (location.state as any)?.from ?? "/dashboard/";
+  const oauthError = new URLSearchParams(location.search).get("error") === "google_failed";
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
     // Autofill/password managers can fill inputs without firing React
@@ -41,6 +43,7 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
   return <main className={shell}>
     <h1 className={heading}>{mode === "register" ? "Create your account" : "Welcome back"}</h1>
     <p className="mt-2 text-sm opacity-80">Your interview history, scores and progress stay saved to your account.</p>
+    {oauthError && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Google sign-in did not complete. Please try again.</p>}
     {sessionExpired && mode === "login" && <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm">Your session expired. Please sign in again.</p>}
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
     {notice && <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
@@ -56,8 +59,79 @@ function AuthForm({ mode }: { mode: "login" | "register" }) {
     </form>
     {mode === "login" && <p className="mt-4 text-sm"><Link className="underline" to="/forgot-password/">Forgot your password?</Link></p>}
     <p className="mt-4 text-sm">{mode === "register" ? <>Already have an account? <Link className="underline" to="/login/">Sign in</Link></> : <>New here? <Link className="underline" to="/register/">Create an account</Link></>}</p>
+    <SocialLogin mode={mode} />
   </main>;
 }
+
+const socialButton = "w-full rounded-full border px-6 py-3 disabled:cursor-not-allowed disabled:opacity-50";
+
+// "Continue with Google" + email-OTP sign-in. Options are only enabled
+// when the API says that provider is configured; otherwise they stay
+// visible but disabled with an honest note (never a fake login).
+function SocialLogin({ mode }: { mode: "login" | "register" }) {
+  const [providers, setProviders] = useState<AuthProviders | null>(null);
+  const [showOtp, setShowOtp] = useState(false);
+  const [otpEmail, setOtpEmail] = useState(""); const [otpCode, setOtpCode] = useState("");
+  const [otpName, setOtpName] = useState(""); const [otpSent, setOtpSent] = useState(false);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  const { setUser } = useAuth(); const navigate = useNavigate();
+  useEffect(() => { api.providers().then(setProviders).catch(() => setProviders(null)); }, []);
+  const googleOn = providers?.google.configured === true;
+  const otpOn = providers?.emailOtp.configured === true;
+  async function sendOtp(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setNotice("");
+    const email = String(new FormData(e.currentTarget as HTMLFormElement).get("otpEmail") ?? otpEmail).trim();
+    try { const r = await api.requestEmailOtp(email); setOtpEmail(email); setOtpSent(true); setNotice(r.message); }
+    catch (err: any) { setError(err?.message ?? "Could not send the code right now."); }
+    finally { setBusy(false); }
+  }
+  async function verifyOtp(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError("");
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const code = String(fd.get("otpCode") ?? otpCode).trim();
+    const displayName = String(fd.get("otpName") ?? otpName).trim();
+    try {
+      const r = await api.verifyEmailOtp(otpEmail, code, displayName || undefined);
+      setUser(r.user); navigate("/dashboard/", { replace: true });
+    } catch (err: any) { setError(err?.message ?? "That code could not be verified."); }
+    finally { setBusy(false); }
+  }
+  return <div className="mt-8">
+    <div className="flex items-center gap-3 text-xs uppercase tracking-wide opacity-60">
+      <span className="h-px flex-1 bg-current opacity-30" />or<span className="h-px flex-1 bg-current opacity-30" />
+    </div>
+    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+    {notice && <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{notice}</p>}
+    <div className="mt-4 space-y-3">
+      <button type="button" disabled={!googleOn} className={socialButton}
+        onClick={() => { window.location.href = `${API_BASE}/auth/google`; }}>
+        Continue with Google
+      </button>
+      {!googleOn && <p className="text-xs opacity-70">Google sign-in is not switched on yet.</p>}
+      <button type="button" disabled={!otpOn} className={socialButton} onClick={() => setShowOtp(v => !v)}>
+        {mode === "register" ? "Sign up with an email code" : "Sign in with an email code"}
+      </button>
+      {!otpOn && <p className="text-xs opacity-70">Email-code sign-in is not switched on yet.</p>}
+    </div>
+    {showOtp && otpOn && (!otpSent
+      ? <form onSubmit={sendOtp} className="mt-4 space-y-3">
+          <label className="block text-sm">Email
+            <input className={input} type="email" name="otpEmail" value={otpEmail} onChange={e=>setOtpEmail(e.target.value)} required autoComplete="email" /></label>
+          <button disabled={busy} className={button}>{busy ? "Please wait…" : "Email me a 6-digit code"}</button>
+        </form>
+      : <form onSubmit={verifyOtp} className="mt-4 space-y-3">
+          <label className="block text-sm">6-digit code sent to {otpEmail}
+            <input className={input} name="otpCode" value={otpCode} onChange={e=>setOtpCode(e.target.value)} required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} /></label>
+          <label className="block text-sm">Name (only if this is your first sign-in)
+            <input className={input} name="otpName" value={otpName} onChange={e=>setOtpName(e.target.value)} maxLength={80} autoComplete="name" /></label>
+          <button disabled={busy} className={button}>{busy ? "Please wait…" : "Verify code and sign in"}</button>
+          <button type="button" className="text-sm underline" onClick={() => { setOtpSent(false); setOtpCode(""); setNotice(""); }}>
+            Use a different email or resend
+          </button>
+        </form>)}
+  </div>;
+}
+
 export const Login = () => <AuthForm mode="login" />;
 export const Register = () => <AuthForm mode="register" />;
 
