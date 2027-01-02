@@ -46,3 +46,14 @@ test("health reports environment and database state without secrets", async () =
   assert.ok(["connected", "fallback", "disconnected"].includes(j.database));
   assert.ok(!JSON.stringify(j).toLowerCase().includes("mongodb"));
 });
+test("CORS rejection is 403, not 500", async () => {
+  const r = await fetch(`${base}/health`, { headers: { origin: "https://evil.example.com" } });
+  assert.equal(r.status, 403);
+});
+test("questions never expose answer key; empty bank is honest", async () => {
+  const r = await fetch(`${base}/questions?limit=3`);
+  const j: any = await r.json();
+  assert.equal(r.status, 200);
+  for (const item of j.items) { assert.equal(item.answerIndex, undefined); assert.equal(item.explain, undefined); }
+  if (j.total === 0) assert.match(j.note ?? "", /seeding/i);
+});

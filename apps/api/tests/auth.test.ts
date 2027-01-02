@@ -110,3 +110,8 @@ test("logout revokes session", async () => {
 test("health reports connected database", async () => {
   const r = await call("/health"); assert.equal(r.body.database, "connected");
 });
+test("progress rejects correct greater than attempted", async () => {
+  const login = await post("/auth/login", { email: "alice@example.com", password: "correct horse battery" });
+  const r = await call("/progress", { method: "PUT", body: JSON.stringify({ aptitude: { attemptedDelta: 2, correctDelta: 5 } }) }, login.client);
+  assert.equal(r.status, 400);
+});
