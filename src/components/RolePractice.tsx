@@ -65,9 +65,15 @@ export default function RolePractice({ slug, questions }: { slug: string; questi
             </article>
         ))}
         {shown.length === 0 && (
-          <p className="rounded-2xl border border-border bg-surface p-5 text-sm text-ink-muted">
-            No {difficulty} questions under this topic — pick another topic or difficulty.
-          </p>
+          <div className="rounded-2xl border border-border bg-surface p-5 text-sm text-ink-muted">
+            <p>No {difficulty} questions under this topic.</p>
+            <button
+              onClick={() => { setFilter("All"); setDifficulty("All"); setOpen(null); }}
+              className="mt-3 rounded-lg bg-brand-700 px-3.5 py-2 font-semibold text-white hover:bg-brand-800"
+            >
+              Clear filters — show all {questions.length} questions
+            </button>
+          </div>
         )}
       </div>
     </div>

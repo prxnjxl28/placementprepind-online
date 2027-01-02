@@ -8,6 +8,7 @@ import {
   APTITUDE_BANK, APTITUDE_SECTIONS,
   type AptitudeItem, type AptitudeLevel, type AptitudeSection,
 } from "@/data/aptitude";
+import { pickFromSelection, selectByDifficulty } from "@/lib/test-pool";
 
 /**
  * AptitudeFlow — Quant / Logical / Verbal test runner.
@@ -70,15 +71,25 @@ export default function AptitudeFlow() {
     } catch { /* private mode */ }
   }, []);
 
-  const pool = useMemo(
-    () =>
-      APTITUDE_BANK.filter(
-        (q) =>
-          (section === "mixed" || q.section === section) &&
-          (difficulty === "All" || q.level === difficulty),
-      ),
-    [section, difficulty],
+  const sectionItems = useMemo(
+    () => APTITUDE_BANK.filter((q) => section === "mixed" || q.section === section),
+    [section],
   );
+  /** Exact difficulty first, nearest-level top-up — never a dead end. */
+  const selection = useMemo(
+    () =>
+      selectByDifficulty(
+        sectionItems.map((q) => ({ item: q, difficulty: q.level })),
+        difficulty,
+        count,
+        section === "mixed" ? "aptitude questions" : `${SECTION_LABEL[section]} questions`,
+      ),
+    [sectionItems, difficulty, count, section],
+  );
+  const difficultyCounts = useMemo<Record<Difficulty, number>>(() => {
+    const n = (d: Difficulty) => sectionItems.filter((q) => d === "All" || q.level === d).length;
+    return { All: n("All"), Easy: n("Easy"), Medium: n("Medium"), Hard: n("Hard") };
+  }, [sectionItems]);
 
   const totalSec = items.length * 60; // OA budget: 60s per question
   const remaining = Math.max(0, totalSec - elapsed);
@@ -107,16 +118,30 @@ export default function AptitudeFlow() {
 
   const startTest = () => {
     // Mixed OA pulls evenly from the three sections, then shuffles.
+    // Exact difficulty first in every section; nearest level tops up.
     let picked: AptitudeItem[];
     if (section === "mixed") {
       const per = Math.ceil(count / 3);
       picked = shuffle(
-        (["quant", "logical", "verbal"] as AptitudeSection[]).flatMap((s) =>
-          shuffle(pool.filter((q) => q.section === s)).slice(0, per),
+        (["quant", "logical", "verbal"] as AptitudeSection[]).flatMap((sec) =>
+          pickFromSelection(
+            selectByDifficulty(
+              APTITUDE_BANK.filter((q) => q.section === sec).map((q) => ({ item: q, difficulty: q.level })),
+              difficulty,
+              per,
+              "aptitude questions",
+            ),
+            per,
+            shuffle,
+          ),
         ),
       ).slice(0, count);
+      if (picked.length < count) {
+        const rest = pickFromSelection(selection, count, shuffle).filter((q) => !picked.includes(q));
+        picked = [...picked, ...rest].slice(0, count);
+      }
     } else {
-      picked = shuffle(pool).slice(0, count);
+      picked = pickFromSelection(selection, count, shuffle);
     }
     if (!picked.length) return;
     setItems(picked);
@@ -200,7 +225,9 @@ export default function AptitudeFlow() {
             <p className="text-xs font-bold text-ink-subtle">Difficulty</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {(["All", "Easy", "Medium", "Hard"] as Difficulty[]).map((d) => (
-                <button key={d} onClick={() => setDifficulty(d)} className={seg(difficulty === d)}>{d}</button>
+                <button key={d} onClick={() => setDifficulty(d)} className={seg(difficulty === d)}>
+                  {d} <span className="opacity-70">· {difficultyCounts[d]}</span>
+                </button>
               ))}
             </div>
           </div>
@@ -217,17 +244,16 @@ export default function AptitudeFlow() {
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             onClick={startTest}
-            disabled={pool.length === 0}
+            disabled={selection.available === 0}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Zap size={15} /> Start test
           </button>
           <p className="text-sm text-ink-muted">
-            {pool.length === 0
-              ? "No questions match this combination — try All difficulty."
-              : pool.length < count
-                ? `Only ${pool.length} available for this combination — you'll get all of them.`
-                : `${pool.length} in the bank for this combination${mode === "oa" ? ` · ${count} minutes on the clock` : ""}.`}
+            {selection.available === 0
+              ? "This section is empty — pick another section."
+              : selection.note ??
+                `${selection.exact.length} in the bank for this combination${mode === "oa" ? ` · ${count} minutes on the clock` : ""}.`}
           </p>
         </div>
       </section>
