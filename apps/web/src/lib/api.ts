@@ -49,5 +49,6 @@ export const api = {
   interviews: (page = 1) => request<any>(`/interviews?page=${page}&limit=10`),
   saveInterview: (data: unknown) => post<any>("/interviews", data),
   questions: (qs = "") => request<any>(`/questions${qs}`),
-  answerQuestion: (id: string, answerIndex: number) => post<any>(`/questions/${id}/answer`, { answerIndex }),
+  answerQuestion: (id: string, selectedIndex: number) => post<{correct:boolean;correctIndex:number;explain:string}>(`/questions/${id}/answer`, { selectedIndex }),
+  questionPage: (p: {q?:string;topic?:string;level?:string;company?:string;limit:number;offset:number}) => { const s=new URLSearchParams(); Object.entries(p).forEach(([k,v])=>{ if(v!==undefined&&v!=="") s.set(k,String(v)); }); return request<{items:any[];total:number;source:string;note?:string}>(`/questions?${s}`); },
 };
