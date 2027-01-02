@@ -47,4 +47,7 @@ export const api = {
   updateProfile: (data: unknown) => request<any>("/users/profile", { method: "PUT", body: JSON.stringify(data) }),
   dashboard: () => request<any>("/dashboard"),
   interviews: (page = 1) => request<any>(`/interviews?page=${page}&limit=10`),
+  saveInterview: (data: unknown) => post<any>("/interviews", data),
+  questions: (qs = "") => request<any>(`/questions${qs}`),
+  answerQuestion: (id: string, answerIndex: number) => post<any>(`/questions/${id}/answer`, { answerIndex }),
 };
