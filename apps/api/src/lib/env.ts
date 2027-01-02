@@ -14,6 +14,12 @@ const EnvSchema = z.object({
   WEB_APP_URL: z.string().url().default("http://localhost:5173"),
   COOKIE_DOMAIN: z.string().optional().default(""),
   COOKIE_SAMESITE: z.enum(["lax","strict","none"]).default("lax"),
+  // Google login. All three required together; otherwise Google sign-in
+  // honestly reports not_configured (503). Email OTP reuses the Resend
+  // mailer above, so it needs no extra credentials.
+  GOOGLE_CLIENT_ID: z.string().optional().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+  GOOGLE_REDIRECT_URI: z.string().optional().default(""),
 });
 export const env = EnvSchema.parse(process.env);
 assertEnvironmentIsolation(env.NODE_ENV, env.MONGODB_URI);

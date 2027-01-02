@@ -11,9 +11,9 @@ export const verifyPassword = (p: string, h: string) => bcrypt.compare(p, h);
 // Compared against when the email does not exist, so login timing does not reveal accounts.
 export const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", 12);
 export function publicUser(u: any) {
-  return { id: String(u._id), email: u.email, displayName: u.displayName, role: u.role, emailVerified: Boolean(u.emailVerifiedAt), createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : undefined };
+  return { id: String(u._id), email: u.email ?? null, displayName: u.displayName, role: u.role, emailVerified: Boolean(u.emailVerifiedAt), createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : undefined };
 }
-function cookieOpts(httpOnly: boolean, maxAgeMs: number) {
+export function cookieOpts(httpOnly: boolean, maxAgeMs: number) {
   return { httpOnly, secure: cookieSecure, sameSite: env.COOKIE_SAMESITE, path: "/", maxAge: maxAgeMs, ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}) };
 }
 export async function createSession(res: Response, userId: string) {
