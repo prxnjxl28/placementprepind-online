@@ -1,5 +1,6 @@
-import type { ContentStats, Health, PublicUser } from "@placementprep/shared";
-const BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
+import type { AuthProviders, ContentStats, Health, PublicUser } from "@placementprep/shared";
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
+const BASE = API_BASE;
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 function csrfToken(): string {
   const match = document.cookie.split(";").map(s => s.trim()).find(s => s.startsWith("pp_csrf="));
@@ -26,6 +27,10 @@ export const api = {
   confirmVerification: (token: string) => post<{ ok: boolean; emailVerified: boolean }>("/auth/verify-email/confirm", { token }),
   requestPasswordReset: (email: string) => post<{ ok: boolean; message: string }>("/auth/password-reset/request", { email }),
   confirmPasswordReset: (token: string, password: string) => post<{ ok: boolean }>("/auth/password-reset/confirm", { token, password }),
+  providers: () => request<AuthProviders>("/auth/providers"),
+  requestEmailOtp: (email: string) => post<{ ok: boolean; message: string }>("/auth/email-otp/request", { email }),
+  verifyEmailOtp: (email: string, code: string, displayName?: string) =>
+    post<{ user: PublicUser }>("/auth/email-otp/verify", { email, code, ...(displayName ? { displayName } : {}) }),
   profile: () => request<any>("/users/profile"),
   updateProfile: (data: unknown) => request<any>("/users/profile", { method: "PUT", body: JSON.stringify(data) }),
   dashboard: () => request<any>("/dashboard"),
