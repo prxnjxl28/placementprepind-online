@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Home from "./routes/Home";
-import Dashboard from "./routes/Dashboard";
+import Dashboard, { InterviewDetail } from "./routes/Dashboard";
 import Profile from "./routes/Profile";
 import { ForgotPassword, Login, Register, ResetPassword, VerifyEmail } from "./routes/Auth";
 import { useAuth } from "./lib/auth";
@@ -13,20 +13,35 @@ function Protected({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 export default function App() {
-  const { user, loading, logout } = useAuth(); const navigate = useNavigate();
+  const { user, loading, logout } = useAuth(); const navigate = useNavigate(); const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenuOpen(false); menuBtn.current?.focus(); } };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+  const links = <>
+    <NavLink to="/companies/">Companies</NavLink>
+    <NavLink to="/questions/">Questions</NavLink>
+    <NavLink to="/mock-interview/">Mock Interview</NavLink>
+    <NavLink to="/dashboard/">Dashboard</NavLink>
+  </>;
+  const account = !loading && (user
+    ? <><Link to="/profile/">{user.displayName}</Link><button className="btn nav-cta" onClick={async () => { await logout(); navigate("/"); }}>Sign out</button></>
+    : <><Link to="/login/">Sign in</Link><Link to="/register/" className="btn primary nav-cta">Create account</Link></>);
   return <>
     <header className="nav"><nav className="wrap nav-in" aria-label="Main">
-      <Link to="/" className="logo" style={{color:"var(--text)",fontSize:18}}>Placement<b>Prep</b> India</Link>
-      <NavLink to="/companies/">Companies</NavLink>
-      <NavLink to="/questions/">Questions</NavLink>
-      <NavLink to="/mock-interview/">Mock Interview</NavLink>
-      <NavLink to="/dashboard/">Dashboard</NavLink>
-      <span style={{marginLeft:"auto",display:"flex",gap:14,alignItems:"center",flexWrap:"wrap"}}>
-        {!loading && (user
-          ? <><Link to="/profile/">{user.displayName}</Link><button className="btn" style={{padding:"7px 14px"}} onClick={async () => { await logout(); navigate("/"); }}>Sign out</button></>
-          : <><Link to="/login/">Sign in</Link><Link to="/register/" className="btn primary" style={{padding:"8px 16px"}}>Create account</Link></>)}
-      </span>
-    </nav></header>
+      <Link to="/" className="logo nav-logo">Placement<b>Prep</b> India</Link>
+      <span className="nav-links">{links}</span>
+      <span className="nav-account">{account}</span>
+      <button ref={menuBtn} className="btn nav-menu-btn" aria-expanded={menuOpen} aria-controls="mobile-menu"
+        aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(o => !o)}>{menuOpen ? "✕" : "☰"}</button>
+    </nav>
+    {menuOpen && <div id="mobile-menu" className="mobile-menu"><nav aria-label="Mobile">{links}{account}</nav></div>}
+    </header>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login/" element={<Login />} />
@@ -35,6 +50,7 @@ export default function App() {
       <Route path="/forgot-password/" element={<ForgotPassword />} />
       <Route path="/reset-password/" element={<ResetPassword />} />
       <Route path="/dashboard/" element={<Protected><Dashboard /></Protected>} />
+      <Route path="/dashboard/interviews/:id/" element={<Protected><InterviewDetail /></Protected>} />
       <Route path="/profile/" element={<Protected><Profile /></Protected>} />
       <Route path="/companies/" element={<P.Companies />} />
       <Route path="/companies/:slug/" element={<P.CompanyDetail />} />
@@ -44,7 +60,7 @@ export default function App() {
       <Route path="/tracks/" element={<P.Simple title="Interview tracks" body={["Structured tracks across DSA, DBMS, OS, networks, aptitude and HR — practise topic by topic in the question bank."]} />} />
       <Route path="/guides/" element={<P.Simple title="Placement guides" body={["Practical guidance: how campus drives work, how to structure answers with STAR, and how to plan the last 30 days before placements."]} />} />
       <Route path="/about/" element={<P.Simple title="About PlacementPrep India" body={["PlacementPrep India is a free placement-preparation platform built for Indian campus placements: company-wise preparation, a large verified question bank and mock interviews with honest feedback labelling.","We never invent user counts, success rates or placement claims, and keyword-based feedback is never presented as AI evaluation."]} />} />
-      <Route path="/privacy/" element={<P.Simple title="Privacy" body={["Your account, progress and interview history are visible only to you. Practice bookmarks and progress on the question bank page are stored on your own device.","We do not sell personal data."]} />} />
+      <Route path="/privacy/" element={<P.Simple title="Privacy" body={["Your account, progress, bookmarks and interview history are visible only to you. Signed-in progress and bookmarks sync to your account; guest practice is stored on your own device.","We do not sell personal data."]} />} />
       <Route path="*" element={<main className="wrap state"><h2>Page not found</h2><p>That page does not exist.</p><Link className="btn primary" to="/">Go home</Link></main>} />
     </Routes>
     <footer><div className="wrap" style={{display:"flex",gap:28,flexWrap:"wrap",justifyContent:"space-between"}}>
