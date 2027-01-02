@@ -420,3 +420,26 @@ button.rounded-full,button.rounded-lg{min-height:40px}
   .room-card:hover,.tile-lift:hover,.pp-step:hover{transform:none}
   .wave[data-live="false"] span,.pp-simulator [aria-label="Scores"]>div{animation:none}
 }
+
+/* Dynamic homepage demo: smooth crossfade + height animation, no jump.
+   Outgoing and incoming questions overlap; container height transitions
+   to the measured incoming height (set inline from React). */
+.pp-demo-question{position:relative;overflow:hidden;min-height:9.5rem;transition:height .55s cubic-bezier(.22,1,.36,1)}
+@media(min-width:640px){.pp-demo-question{min-height:10.5rem}}
+.pp-demo-layer{will-change:opacity,transform}
+.pp-demo-out{position:absolute;inset:0 auto auto 0;width:100%;pointer-events:none;animation:pp-demo-out .55s cubic-bezier(.22,1,.36,1) both}
+.pp-demo-in{animation:pp-demo-in .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes pp-demo-in{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pp-demo-out{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:translateY(-12px) scale(.99);filter:blur(3px)}}
+.pp-shuffle-btn{transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease,color .2s ease}
+.pp-shuffle-btn:hover{transform:translateY(-1px)}
+.pp-shuffle-btn:active{transform:scale(.94)}
+@keyframes pp-shuffle-spin{from{transform:rotate(0) scale(1)}45%{transform:rotate(180deg) scale(1.25)}to{transform:rotate(360deg) scale(1)}}
+.pp-shuffle-spin{animation:pp-shuffle-spin .5s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){
+  .pp-demo-question{transition:none}
+  .pp-demo-in,.pp-demo-out,.pp-shuffle-spin{animation:none}
+  .pp-demo-out{display:none}
+  .pp-shuffle-btn{transition:none}
+  .pp-shuffle-btn:hover,.pp-shuffle-btn:active{transform:none}
+}

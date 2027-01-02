@@ -138,7 +138,7 @@ export default function HomePage() {
             Open full-screen simulator <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
-        <Reveal><MockInterviewSimulator compact /></Reveal>
+        <Reveal><MockInterviewSimulator compact rotateDemo /></Reveal>
       </section>
 
       <ProgressStrip />
