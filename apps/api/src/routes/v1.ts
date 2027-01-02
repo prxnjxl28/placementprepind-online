@@ -1,10 +1,13 @@
 
 import { Router } from "express";
-import { ContentStatsSchema, HealthSchema, QuestionQuerySchema, ScoreRequestSchema } from "@placementprep/shared";
+import { AnswerSubmitSchema, ContentStatsSchema, HealthSchema, QuestionQuerySchema, ScoreRequestSchema } from "@placementprep/shared";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 // Verified counts live in packages/content/manifest.json (Phase 1 audit).
 const manifest = JSON.parse(readFileSync(path.resolve(process.cwd(), "../../packages/content/manifest.json"), "utf8"));
+const seed = JSON.parse(readFileSync(path.resolve(process.cwd(), "../../packages/content/seed-questions.json"), "utf8")).items;
+const publicQ = (i:any)=>({ stableId:i.stableId, kind:i.kind, prompt:i.prompt, topic:i.topic, level:i.level, options:i.options, companySlug:i.companySlug, source:i.source, basis:i.basis });
+const seedFilter = (q:any)=>seed.filter((i:any)=>(!q.kind||i.kind===q.kind)&&(!q.company||i.companySlug===q.company)&&(!q.topic||i.topic===q.topic)&&(!q.level||i.level===q.level)&&(!q.q||i.prompt.toLowerCase().includes(q.q.toLowerCase())));
 import { dbState } from "../lib/db.js";
 import { env } from "../lib/env.js";
 import { Question } from "../models/index.js";
@@ -22,12 +25,25 @@ v1.get("/content/stats", async (_req,res,next)=>{ try{
 }catch(e){ next(e); } });
 v1.get("/questions", validateQuery(QuestionQuerySchema), async (req,res,next)=>{ try{
   const q=(req as any).validatedQuery;
-  if (dbState()!=="connected") return res.json({ items:[], total:0, source:"seed-manifest", note:"Question seeding is a later phase; counts come from the verified manifest." });
-  const filter:any={status:"published"}; if(q.kind)filter.kind=q.kind; if(q.company)filter.companySlug=q.company;
-  // Never ship the answer key to unauthenticated clients.
-  const [items,total]=await Promise.all([Question.find(filter).select("-answerIndex -explain").skip(q.offset).limit(q.limit).lean(), Question.countDocuments(filter)]);
-  if (total===0 && !q.kind && !q.company) return res.json({ items:[], total:0, source:"seed-manifest", note:"Question seeding is a later phase; counts come from the verified manifest." });
-  res.json({ items, total, source:"database" });
+  if (dbState()==="connected") {
+    const filter:any={status:"published"}; if(q.kind)filter.kind=q.kind; if(q.company)filter.companySlug=q.company; if(q.topic)filter.topic=q.topic; if(q.level)filter.level=q.level;
+    if(q.q)filter.prompt={$regex:q.q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),$options:"i"};
+    const [items,total]=await Promise.all([Question.find(filter).select("-answerIndex -explain").skip(q.offset).limit(q.limit).lean(), Question.countDocuments(filter)]);
+    if (total>0) return res.json({ items:items.map(publicQ), total, source:"database" });
+  }
+  // DB empty/unavailable: serve curated seed subset so the bank is never a
+  // dead end. Answer key is stripped here exactly as for DB rows.
+  const all=seedFilter(q);
+  res.json({ items:all.slice(q.offset,q.offset+q.limit).map(publicQ), total:all.length, source:"seed", note:"Curated seed subset; full verified bank is in production data." });
+}catch(e){ next(e); } });
+// Server-side answer check: the key never ships in list responses; it is
+// revealed only after the student submits an answer for that question.
+v1.post("/questions/:stableId/answer", validateBody(AnswerSubmitSchema), async (req,res,next)=>{ try{
+  const { answerIndex }=(req as any).validatedBody ?? req.body;
+  let item:any = seed.find((i:any)=>i.stableId===req.params.stableId);
+  if (!item && dbState()==="connected") item = await Question.findOne({stableId:req.params.stableId,status:"published"}).lean();
+  if (!item || typeof item.answerIndex!=="number") return next(new HttpError(404,"question_not_found","Question not found."));
+  res.json({ correct: answerIndex===item.answerIndex, correctIndex:item.answerIndex, explain:item.explain??"" });
 }catch(e){ next(e); } });
 // Honesty contract: no LLM key -> clean 503, never fake AI scoring. Keyword fallback runs in the browser, labelled.
 v1.post("/ai/score", validateBody(ScoreRequestSchema), (_req,_res,next)=>{ if(!env.LLM_API_KEY) return next(new HttpError(503,"ai_not_configured","AI scoring is not configured.")); next(new HttpError(501,"not_implemented","AI scoring arrives in Phase 6.")); });
