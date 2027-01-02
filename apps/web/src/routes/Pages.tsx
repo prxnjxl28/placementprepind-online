@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { COMPANIES, MCQS, INTERVIEW_QS, STATS, keywordScore, type Company, type MCQ } from "../lib/content";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { COMPANIES, INTERVIEW_QS, MANIFEST_STATS, QUESTION_TOPICS, keywordScore, type Company, type PublicQuestion } from "../lib/content";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
@@ -54,7 +54,14 @@ export function CompanyDetail() {
   const [level, setLevel] = useState("All"); const { user } = useAuth(); const [history, setHistory] = useState<any[]>([]);
   useEffect(() => { if (user) api.dashboard().then(d => setHistory((d.interviews?.recent ?? []).filter((i: any) => i.companySlug === slug))).catch(() => {}); }, [user, slug]);
   if (!c) return <main className="wrap state"><h2>Company not found</h2><Link className="btn primary" to="/companies/">All companies</Link></main>;
-  const qs = MCQS.filter(m => (!m.company || m.company === slug) && (level === "All" || m.level === level)).slice(0, 9);
+  const [qs, setQs] = useState<PublicQuestion[]>([]); const [qsState, setQsState] = useState("loading");
+  useEffect(() => { let live = true; setQsState("loading");
+    api.questionPage({ company: slug, level: level === "All" ? undefined : level, limit: 9, offset: 0 })
+      .then(async r => { if (!live) return;
+        if (r.total > 0) { setQs(r.items); setQsState("company"); }
+        else { const g = await api.questionPage({ level: level === "All" ? undefined : level, limit: 9, offset: 0 }); if (live) { setQs(g.items); setQsState("general"); } } })
+      .catch(() => live && setQsState("error"));
+    return () => { live = false; }; }, [slug, level]);
   return <main className="wrap" style={{ paddingTop: 44 }}>
     <Link to="/companies/" className="muted small">← All companies</Link>
     <div className="company-hero" style={{ ["--glow" as any]: c.color }}>
@@ -73,10 +80,10 @@ export function CompanyDetail() {
       </div>
     </div>
     <div className="grid g3" style={{ margin: "18px 0" }}>
-      {[["DSA & coding", MCQS.filter(m => ["DSA","OOP","React","JavaScript","Web"].includes(m.topic)).length, "Data structures, algorithms and core CS practice."],
-        ["Aptitude & reasoning", MCQS.filter(m => m.topic === "Aptitude").length, "Quant, logical reasoning and speed practice for screening tests."],
-        ["Interview preparation", Object.values(INTERVIEW_QS).flat().length, "Role and HR questions with clearly labelled keyword-based feedback."]].map(([t, n, d]) => (
-        <section key={t as string} className="card cat-card"><p className="stat" style={{ fontSize: 26 }}>{n as number}</p><h3 style={{ margin: "4px 0" }}>{t as string}</h3><p className="muted small" style={{ margin: 0 }}>{d as string}</p></section>))}
+      {[["DSA & coding", "Data structures, algorithms and core CS practice.", "/questions/?topic=DSA"],
+        ["Aptitude & reasoning", "Quant, logical reasoning and speed practice for screening tests.", "/questions/?topic=Aptitude"],
+        ["Interview preparation", "Role and HR questions with clearly labelled keyword-based feedback.", "/mock-interview/"]].map(([t, d, to]) => (
+        <Link key={t} to={to} className="card cat-card" style={{ textDecoration: "none", color: "inherit" }}><h3 style={{ margin: "4px 0" }}>{t}</h3><p className="muted small" style={{ margin: 0 }}>{d}</p><span className="small" style={{ color: "var(--cyan)" }}>Open →</span></Link>))}
     </div>
     <div className="grid g2">
       <section className="card"><h3>Interview rounds</h3><ol>{c.rounds.map(r => <li key={r}>{r}</li>)}</ol><p className="muted small">Rounds vary by drive, campus and year — verify against your drive notice.</p></section>
@@ -91,7 +98,9 @@ export function CompanyDetail() {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }} role="group" aria-label="Difficulty filter">
         {["All", "Easy", "Medium", "Hard"].map(l => <button key={l} className={`btn${level === l ? " primary" : ""}`} onClick={() => setLevel(l)} aria-pressed={level === l}>{l}</button>)}
       </div>
-      {qs.length ? <div className="grid g3">{qs.map(m => <article key={m.id} className="card"><span className="chip">{m.topic}</span><span className="chip">{m.level}</span><p>{m.prompt}</p><Link to="/questions/" className="small" style={{ color: "var(--cyan)" }}>Answer in question bank →</Link></article>)}</div>
+      {qsState === "loading" ? <div className="state card" role="status">Loading practice questions…</div>
+        : qsState === "error" ? <div className="state card">Could not load questions. <button className="btn" onClick={() => setLevel(level)}>Retry</button></div>
+        : qs.length ? <>{qsState === "general" && <p className="muted small">No {c.name}-tagged questions in the reachable set yet — showing general practice instead.</p>}<div className="grid g3">{qs.map(m => <article key={m.stableId} className="card"><span className="chip">{m.topic}</span><span className="chip">{m.level}</span><p>{m.prompt}</p><Link to={`/questions/?q=${encodeURIComponent(m.prompt.slice(0, 40))}`} className="small" style={{ color: "var(--cyan)" }}>Answer in question bank →</Link></article>)}</div></>
         : <div className="state card">No {level} questions in this curated set yet. <button className="btn" onClick={() => setLevel("All")}>Show all</button></div>}
       <p style={{ marginTop: 22 }}><Link className="btn primary" to="/mock-interview/">Start a mock interview</Link></p>
     </section>
@@ -101,33 +110,60 @@ export function CompanyDetail() {
 const load = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k) ?? "") ?? d; } catch { return d; } };
 
 export function Questions() {
-  const [q, setQ] = useState(""); const [topic, setTopic] = useState("All"); const [level, setLevel] = useState("All");
-  const [picked, setPicked] = useState<Record<string, number>>({}); const [marks, setMarks] = useState<string[]>(() => load("pp_bookmarks", []));
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") ?? ""); const [debounced, setDebounced] = useState(q);
+  const [topic, setTopic] = useState(params.get("topic") ?? "All"); const [level, setLevel] = useState(params.get("level") ?? "All");
+  const company = params.get("company") ?? undefined;
+  const [items, setItems] = useState<PublicQuestion[]>([]); const [total, setTotal] = useState(0);
+  const [state, setState] = useState<"loading"|"ready"|"error">("loading"); const [loadingMore, setLoadingMore] = useState(false);
+  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [feedback, setFeedback] = useState<Record<string, { correct: boolean; correctIndex: number; explain: string }>>({});
+  const [marks, setMarks] = useState<string[]>(() => load("pp_bookmarks", []));
   const [done, setDone] = useState<Record<string, boolean>>(() => load("pp_done", {})); const [onlyMarks, setOnlyMarks] = useState(false);
-  const topics = ["All", ...Array.from(new Set(MCQS.map(m => m.topic)))];
-  const list = MCQS.filter(m => (topic === "All" || m.topic === topic) && (level === "All" || m.level === level) && (!onlyMarks || marks.includes(m.id)) && m.prompt.toLowerCase().includes(q.toLowerCase()));
+  const PAGE = 12;
+  useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 350); return () => clearTimeout(t); }, [q]);
+  const fetchPage = async (offset: number) => api.questionPage({ q: debounced || undefined, topic: topic === "All" ? undefined : topic, level: level === "All" ? undefined : level, company, limit: PAGE, offset });
+  useEffect(() => { let live = true; setState("loading");
+    fetchPage(0).then(r => { if (!live) return; setItems(r.items); setTotal(r.total); setState("ready"); })
+      .catch(() => live && setState("error"));
+    return () => { live = false; }; }, [debounced, topic, level, company]); // eslint-disable-line
+  const loadMore = async () => { setLoadingMore(true);
+    try { const r = await fetchPage(items.length); setItems(prev => { const seen = new Set(prev.map(i => i.stableId)); return [...prev, ...r.items.filter(i => !seen.has(i.stableId))]; }); setTotal(r.total); }
+    catch { setState("error"); } finally { setLoadingMore(false); } };
   const toggleMark = (id: string) => { const n = marks.includes(id) ? marks.filter(x => x !== id) : [...marks, id]; setMarks(n); localStorage.setItem("pp_bookmarks", JSON.stringify(n)); };
-  const answer = (m: MCQ, i: number) => { setPicked(p => ({ ...p, [m.id]: i })); const n = { ...done, [m.id]: i === m.answerIndex }; setDone(n); localStorage.setItem("pp_done", JSON.stringify(n)); };
+  const answer = async (m: PublicQuestion, i: number) => { if (feedback[m.stableId]) return; setPicked(p => ({ ...p, [m.stableId]: i }));
+    try { const r = await api.answerQuestion(m.stableId, i); setFeedback(f => ({ ...f, [m.stableId]: r }));
+      const n = { ...done, [m.stableId]: r.correct }; setDone(n); localStorage.setItem("pp_done", JSON.stringify(n)); }
+    catch { setPicked(p => { const n = { ...p }; delete n[m.stableId]; return n; }); } };
   const attempted = Object.keys(done).length, correct = Object.values(done).filter(Boolean).length;
+  const list = onlyMarks ? items.filter(m => marks.includes(m.stableId)) : items;
+  const clear = () => { setQ(""); setTopic("All"); setLevel("All"); setOnlyMarks(false); };
   return <main className="wrap" style={{ paddingTop: 44 }}>
     <h2>Question bank</h2>
-    <p className="muted">Curated practice set shown here; the full verified bank is {STATS.questions.toLocaleString("en-IN")} questions. Progress and bookmarks save on this device.</p>
+    <p className="muted">{state === "ready" ? <><b>{total}</b> questions reachable here right now{company ? ` for this company filter` : ""}. The full verified production bank is {MANIFEST_STATS.questions.toLocaleString("en-IN")} questions — not all of it is seeded on staging yet, so we label the two separately.</> : "Loading the reachable question set…"} Progress and bookmarks save on this device.</p>
     <div className="card" style={{ margin: "18px 0" }}><div style={{ display: "flex", justifyContent: "space-between" }}><span>Your progress</span><span className="muted">{correct}/{attempted} correct · {marks.length} bookmarked</span></div>
       <div className="progress" style={{ marginTop: 10 }} role="progressbar" aria-valuenow={attempted ? Math.round(correct / attempted * 100) : 0} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${attempted ? correct / attempted * 100 : 0}%` }} /></div></div>
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 20 }}>
       <input className="input" style={{ flex: "2 1 220px" }} placeholder="Search questions…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search questions" />
-      <select className="input" style={{ flex: "1 1 150px" }} value={topic} onChange={e => setTopic(e.target.value)} aria-label="Topic">{topics.map(t => <option key={t}>{t}</option>)}</select>
+      <select className="input" style={{ flex: "1 1 150px" }} value={topic} onChange={e => setTopic(e.target.value)} aria-label="Topic">{["All", ...QUESTION_TOPICS].map(t => <option key={t}>{t}</option>)}</select>
       <select className="input" style={{ flex: "1 1 130px" }} value={level} onChange={e => setLevel(e.target.value)} aria-label="Difficulty">{["All", "Easy", "Medium", "Hard"].map(t => <option key={t}>{t}</option>)}</select>
       <button className={`btn${onlyMarks ? " primary" : ""}`} onClick={() => setOnlyMarks(!onlyMarks)} aria-pressed={onlyMarks}>★ Bookmarked</button>
     </div>
-    {list.length ? <div className="grid g2">{list.map(m => { const p = picked[m.id]; return <article key={m.id} className="card">
-      <div style={{ display: "flex", justifyContent: "space-between" }}><span><span className="chip">{m.topic}</span><span className="chip">{m.level}</span></span>
-        <button className="btn" style={{ padding: "4px 12px" }} onClick={() => toggleMark(m.id)} aria-pressed={marks.includes(m.id)} aria-label={`Bookmark question`}>{marks.includes(m.id) ? "★ Saved" : "☆ Save"}</button></div>
-      <p style={{ fontWeight: 600 }}>{m.prompt}</p>
-      {m.options.map((o, i) => <button key={i} className={`opt${p === i ? (i === m.answerIndex ? " right" : " wrong") : p !== undefined && i === m.answerIndex ? " right" : ""}`} onClick={() => answer(m, i)}>{o}</button>)}
-      {p !== undefined && <p className="small" role="status" style={{ marginTop: 12 }}>{p === m.answerIndex ? "✓ Correct. " : "✗ Not quite. "}<span className="muted">{m.explain}</span></p>}
-    </article>; })}</div>
-      : <div className="state card">No questions match these filters.<br /><button className="btn" style={{ marginTop: 12 }} onClick={() => { setQ(""); setTopic("All"); setLevel("All"); setOnlyMarks(false); }}>Clear all filters</button></div>}
+    {state === "loading" ? <div className="state card" role="status">Loading questions…</div>
+      : state === "error" ? <div className="state card" role="alert">Could not load questions from the server.<br /><button className="btn" style={{ marginTop: 12 }} onClick={() => { setState("loading"); fetchPage(0).then(r => { setItems(r.items); setTotal(r.total); setState("ready"); }).catch(() => setState("error")); }}>Retry</button></div>
+      : list.length ? <><div className="grid g2">{list.map(m => { const p = picked[m.stableId]; const f = feedback[m.stableId]; return <article key={m.stableId} className="card">
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span><span className="chip">{m.topic}</span><span className="chip">{m.level}</span></span>
+          <button className="btn" style={{ padding: "4px 12px" }} onClick={() => toggleMark(m.stableId)} aria-pressed={marks.includes(m.stableId)} aria-label="Bookmark question">{marks.includes(m.stableId) ? "★ Saved" : "☆ Save"}</button></div>
+        <p style={{ fontWeight: 600 }}>{m.prompt}</p>
+        {m.options.map((o, i) => <button key={i} disabled={!!f} className={`opt${f && i === f.correctIndex ? " right" : f && p === i ? " wrong" : ""}`} onClick={() => answer(m, i)}>{o}</button>)}
+        {f && <p className="small" role="status" style={{ marginTop: 12 }}>{f.correct ? "✓ Correct. " : "✗ Not quite. "}<span className="muted">{f.explain}</span></p>}
+      </article>; })}</div>
+      <div style={{ textAlign: "center", marginTop: 24 }}>
+        <p className="muted small">Showing {list.length} of {total} matching questions</p>
+        {items.length < total ? <button className="btn primary" onClick={loadMore} disabled={loadingMore}>{loadingMore ? "Loading…" : "Load more questions"}</button>
+          : <p className="muted small">End of list — you have seen every matching question.</p>}
+      </div></>
+      : <div className="state card">{onlyMarks ? "No bookmarked questions among those loaded — load more or clear the bookmark filter." : "No questions match these filters."}<br /><button className="btn" style={{ marginTop: 12 }} onClick={clear}>Clear all filters</button></div>}
   </main>;
 }
 
