@@ -32,9 +32,12 @@ export const InterviewCreateSchema = z.object({
   answers: z.array(z.object({ question: z.string().trim().min(1).max(2000), answer: z.string().max(6000).default(""), score: z.number().min(0).max(10).optional(), feedback: z.string().max(4000).optional() })).min(1).max(50),
 });
 export type InterviewCreate = z.infer<typeof InterviewCreateSchema>;
+const deltaFields = { attemptedDelta: z.number().int().min(0).max(500), correctDelta: z.number().int().min(0).max(500) };
+const correctWithinAttempted = (v: { attemptedDelta: number; correctDelta: number }) => v.correctDelta <= v.attemptedDelta;
+const deltaMessage = { message: "Correct answers cannot exceed attempted answers." };
 export const ProgressUpdateSchema = z.object({
-  aptitude: z.object({ attemptedDelta: z.number().int().min(0).max(500), correctDelta: z.number().int().min(0).max(500) }).optional(),
-  quiz: z.object({ attemptedDelta: z.number().int().min(0).max(500), correctDelta: z.number().int().min(0).max(500), score: z.number().min(0).max(100).optional() }).optional(),
+  aptitude: z.object(deltaFields).refine(correctWithinAttempted, deltaMessage).optional(),
+  quiz: z.object({ ...deltaFields, score: z.number().min(0).max(100).optional() }).refine(correctWithinAttempted, deltaMessage).optional(),
   activity: z.object({ dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), minutesDelta: z.number().int().min(0).max(1440), sessionsDelta: z.number().int().min(0).max(100).default(0) }).optional(),
 }).refine(v=>v.aptitude||v.quiz||v.activity,{message:"Nothing to update."});
 export type ProgressUpdate = z.infer<typeof ProgressUpdateSchema>;
