@@ -50,5 +50,14 @@ export const api = {
   saveInterview: (data: unknown) => post<any>("/interviews", data),
   questions: (qs = "") => request<any>(`/questions${qs}`),
   answerQuestion: (id: string, selectedIndex: number) => post<{correct:boolean;correctIndex:number;explain:string}>(`/questions/${id}/answer`, { selectedIndex }),
+  questionState: () => request<any>("/users/question-state"),
+  syncQuestionState: (data: unknown) => post<any>("/users/question-state/sync", data),
+  setQuestionProgress: (id: string, correct: boolean, selectedIndex?: number) =>
+    request<any>(`/users/question-state/progress/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ correct, selectedIndex }) }),
+  setBookmark: (id: string, bookmarked: boolean) =>
+    request<any>(`/users/question-state/bookmarks/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ bookmarked }) }),
+  mockQuestions: (role: string, difficulty: string) => request<any>(`/mock/questions?role=${encodeURIComponent(role)}&difficulty=${encodeURIComponent(difficulty)}`),
+  mockScore: (answers: unknown) => post<any>("/mock/score", { answers }),
+  interview: (id: string) => request<any>(`/interviews/${encodeURIComponent(id)}`),
   questionPage: (p: {q?:string;topic?:string;level?:string;company?:string;limit:number;offset:number}) => { const s=new URLSearchParams(); Object.entries(p).forEach(([k,v])=>{ if(v!==undefined&&v!=="") s.set(k,String(v)); }); return request<{items:any[];total:number;source:string;note?:string}>(`/questions?${s}`); },
 };

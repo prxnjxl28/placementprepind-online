@@ -20,36 +20,14 @@ export const COMPANIES: Company[] = [
 // GET /questions and reveals feedback via POST /questions/:id/answer.
 export interface PublicQuestion { stableId: string; kind: string; prompt: string; topic: string; level: Level; options: string[]; companySlug: string | null; }
 export const QUESTION_TOPICS = ["DSA","DBMS","OS","Networks","OOP","React","JavaScript","Web","System Design","Aptitude"];
-export const INTERVIEW_QS: Record<string, {q:string; keys:string[]}[]> = {
-  "Software Engineer": [
-    {q:"Explain a project you built end to end. What was hardest?",keys:["built","challenge","result","learned","users"]},
-    {q:"How would you detect a cycle in a singly linked list?",keys:["slow","fast","pointer","meet","cycle"]},
-    {q:"Difference between process and thread?",keys:["memory","shared","overhead","communication"]},
-    {q:"Design a URL shortener at a high level.",keys:["hash","database","redirect","scale","cache"]},
-    {q:"Tell me about a bug you fixed and how you found it.",keys:["debug","logs","root cause","test","fix"]},
-  ],
-  "Data Analyst": [
-    {q:"How do you clean a messy dataset before analysis?",keys:["missing","duplicates","outliers","types","validate"]},
-    {q:"Explain JOIN types in SQL with an example.",keys:["inner","left","rows","matching"]},
-    {q:"A metric dropped 20% overnight. How do you investigate?",keys:["segment","compare","pipeline","external","hypothesis"]},
-    {q:"Mean vs median — when is median better?",keys:["skew","outliers","distribution"]},
-    {q:"How would you present findings to a non-technical manager?",keys:["story","chart","recommendation","impact"]},
-  ],
-  "HR Round": [
-    {q:"Tell me about yourself.",keys:["student","skills","project","goal"]},
-    {q:"Why should we hire you?",keys:["strength","learn","contribute","example"]},
-    {q:"Where do you see yourself in three years?",keys:["grow","skills","responsibility","team"]},
-    {q:"Describe a conflict in a team and how you handled it.",keys:["listen","understand","resolve","result"]},
-    {q:"Are you comfortable relocating for this role?",keys:["yes","flexible","opportunity"]},
-  ],
-};
+// Mock-interview sets + keyword scoring live server-side (Phase 9.2):
+// GET /mock/questions returns prompts only, per role and difficulty.
+export const MOCK_ROLES = [
+  { slug: "software-engineer", label: "Software Engineer" },
+  { slug: "data-analyst", label: "Data Analyst" },
+  { slug: "hr-round", label: "HR Round" },
+] as const;
 // Manifest = full verified production bank. Reachable staging content is
 // whatever GET /questions actually returns (36 curated seed questions);
 // the UI labels the two separately and never conflates them.
 export const MANIFEST_STATS = { questions: 1964, companies: 31, roles: 12, tracks: 9 };
-export function keywordScore(answer: string, keys: string[]): { score: number; feedback: string } {
-  const text = answer.toLowerCase(); const hit = keys.filter(k => text.includes(k));
-  const lengthBonus = Math.min(2, Math.floor(answer.trim().split(/\s+/).filter(Boolean).length / 40));
-  const score = Math.min(10, Math.round((hit.length / keys.length) * 8) + lengthBonus);
-  return { score, feedback: hit.length ? `Covered: ${hit.join(", ")}. Add a concrete example and numbers to strengthen it.` : "Too generic — add specific concepts, an example, and the outcome." };
-}
