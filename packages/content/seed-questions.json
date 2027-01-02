@@ -1,0 +1,689 @@
+{
+ "note": "Curated staging seed subset. Full verified bank (1,964) lives in production data; seed the staging DB from this file with apps/api/scripts/seed-questions.mjs. Public API must strip answerIndex/explain.",
+ "items": [
+  {
+   "stableId": "q1",
+   "kind": "mcq",
+   "prompt": "Time complexity of binary search on a sorted array?",
+   "topic": "DSA",
+   "level": "Easy",
+   "options": [
+    "O(n)",
+    "O(log n)",
+    "O(n log n)",
+    "O(1)"
+   ],
+   "answerIndex": 1,
+   "explain": "Each step halves the search space.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q2",
+   "kind": "mcq",
+   "prompt": "Which structure gives LIFO order?",
+   "topic": "DSA",
+   "level": "Easy",
+   "options": [
+    "Queue",
+    "Stack",
+    "Heap",
+    "Graph"
+   ],
+   "answerIndex": 1,
+   "explain": "Stack is last-in, first-out.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q3",
+   "kind": "mcq",
+   "prompt": "Worst-case time of quicksort with bad pivots?",
+   "topic": "DSA",
+   "level": "Medium",
+   "options": [
+    "O(n log n)",
+    "O(n)",
+    "O(n²)",
+    "O(log n)"
+   ],
+   "answerIndex": 2,
+   "explain": "Unbalanced partitions degrade to O(n²).",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q4",
+   "kind": "mcq",
+   "prompt": "Detect a cycle in a singly linked list with O(1) extra space?",
+   "topic": "DSA",
+   "level": "Medium",
+   "options": [
+    "Hash set",
+    "Floyd tortoise & hare",
+    "Reverse list",
+    "Sort nodes"
+   ],
+   "answerIndex": 1,
+   "explain": "Slow/fast pointers meet inside a cycle.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q5",
+   "kind": "mcq",
+   "prompt": "Which traversal gives sorted order for a BST?",
+   "topic": "DSA",
+   "level": "Easy",
+   "options": [
+    "Preorder",
+    "Inorder",
+    "Postorder",
+    "Level order"
+   ],
+   "answerIndex": 1,
+   "explain": "Inorder visits left, root, right.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q6",
+   "kind": "mcq",
+   "prompt": "Hash table average lookup time?",
+   "topic": "DSA",
+   "level": "Easy",
+   "options": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n log n)"
+   ],
+   "answerIndex": 0,
+   "explain": "Good hashing spreads keys evenly.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q7",
+   "kind": "mcq",
+   "prompt": "SQL: which clause filters after GROUP BY?",
+   "topic": "DBMS",
+   "level": "Easy",
+   "options": [
+    "WHERE",
+    "HAVING",
+    "ORDER BY",
+    "LIMIT"
+   ],
+   "answerIndex": 1,
+   "explain": "HAVING filters grouped rows.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q8",
+   "kind": "mcq",
+   "prompt": "2NF removes which dependency?",
+   "topic": "DBMS",
+   "level": "Medium",
+   "options": [
+    "Transitive",
+    "Partial",
+    "Full",
+    "Multivalued"
+   ],
+   "answerIndex": 1,
+   "explain": "2NF removes partial dependency on a composite key.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q9",
+   "kind": "mcq",
+   "prompt": "ACID 'I' stands for?",
+   "topic": "DBMS",
+   "level": "Easy",
+   "options": [
+    "Integrity",
+    "Isolation",
+    "Indexing",
+    "Inheritance"
+   ],
+   "answerIndex": 1,
+   "explain": "Isolation keeps concurrent transactions separate.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q10",
+   "kind": "mcq",
+   "prompt": "Which index suits range queries best?",
+   "topic": "DBMS",
+   "level": "Hard",
+   "options": [
+    "Hash index",
+    "B+ tree",
+    "Bitmap",
+    "Full-text"
+   ],
+   "answerIndex": 1,
+   "explain": "B+ trees keep keys ordered for ranges.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q11",
+   "kind": "mcq",
+   "prompt": "Deadlock needs all except?",
+   "topic": "OS",
+   "level": "Medium",
+   "options": [
+    "Mutual exclusion",
+    "Hold and wait",
+    "Preemption",
+    "Circular wait"
+   ],
+   "answerIndex": 2,
+   "explain": "No-preemption is required; preemption breaks deadlock.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q12",
+   "kind": "mcq",
+   "prompt": "Which scheduling can starve long jobs?",
+   "topic": "OS",
+   "level": "Medium",
+   "options": [
+    "FCFS",
+    "SJF",
+    "Round robin",
+    "Priority with aging"
+   ],
+   "answerIndex": 1,
+   "explain": "Shortest-job-first keeps postponing long jobs.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q13",
+   "kind": "mcq",
+   "prompt": "Virtual memory page fault means?",
+   "topic": "OS",
+   "level": "Easy",
+   "options": [
+    "Disk error",
+    "Page not in RAM",
+    "CPU halt",
+    "Cache miss only"
+   ],
+   "answerIndex": 1,
+   "explain": "Referenced page must be loaded from disk.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q14",
+   "kind": "mcq",
+   "prompt": "TCP vs UDP: which guarantees delivery?",
+   "topic": "Networks",
+   "level": "Easy",
+   "options": [
+    "UDP",
+    "TCP",
+    "Both",
+    "Neither"
+   ],
+   "answerIndex": 1,
+   "explain": "TCP acknowledges and retransmits.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q15",
+   "kind": "mcq",
+   "prompt": "DNS primarily maps?",
+   "topic": "Networks",
+   "level": "Easy",
+   "options": [
+    "IP to MAC",
+    "Name to IP",
+    "Port to process",
+    "URL to HTML"
+   ],
+   "answerIndex": 1,
+   "explain": "Domain names resolve to IP addresses.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q16",
+   "kind": "mcq",
+   "prompt": "HTTPS default port?",
+   "topic": "Networks",
+   "level": "Easy",
+   "options": [
+    "80",
+    "443",
+    "22",
+    "3306"
+   ],
+   "answerIndex": 1,
+   "explain": "443 is the HTTPS port.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q17",
+   "kind": "mcq",
+   "prompt": "In OOP, hiding internal state is?",
+   "topic": "OOP",
+   "level": "Easy",
+   "options": [
+    "Inheritance",
+    "Encapsulation",
+    "Polymorphism",
+    "Abstraction only"
+   ],
+   "answerIndex": 1,
+   "explain": "Encapsulation bundles data with controlled access.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q18",
+   "kind": "mcq",
+   "prompt": "Method overriding is resolved at?",
+   "topic": "OOP",
+   "level": "Medium",
+   "options": [
+    "Compile time",
+    "Runtime",
+    "Link time",
+    "Load time"
+   ],
+   "answerIndex": 1,
+   "explain": "Dynamic dispatch happens at runtime.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q19",
+   "kind": "mcq",
+   "prompt": "React: which hook runs after render for side effects?",
+   "topic": "React",
+   "level": "Easy",
+   "options": [
+    "useState",
+    "useEffect",
+    "useMemo",
+    "useRef"
+   ],
+   "answerIndex": 1,
+   "explain": "useEffect runs after paint by default.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q20",
+   "kind": "mcq",
+   "prompt": "JS: typeof null returns?",
+   "topic": "JavaScript",
+   "level": "Medium",
+   "options": [
+    "null",
+    "object",
+    "undefined",
+    "symbol"
+   ],
+   "answerIndex": 1,
+   "explain": "A long-standing JavaScript quirk.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q21",
+   "kind": "mcq",
+   "prompt": "JS closure captures?",
+   "topic": "JavaScript",
+   "level": "Medium",
+   "options": [
+    "Only globals",
+    "Lexical scope variables",
+    "DOM nodes",
+    "Prototype chain only"
+   ],
+   "answerIndex": 1,
+   "explain": "Closures retain their lexical environment.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q22",
+   "kind": "mcq",
+   "prompt": "REST: which method is idempotent?",
+   "topic": "Web",
+   "level": "Medium",
+   "options": [
+    "POST",
+    "PUT",
+    "PATCH always",
+    "CONNECT"
+   ],
+   "answerIndex": 1,
+   "explain": "Repeating PUT gives the same state.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q23",
+   "kind": "mcq",
+   "prompt": "A train covers 240 km in 4 hours. Speed?",
+   "topic": "Aptitude",
+   "level": "Easy",
+   "options": [
+    "50 km/h",
+    "60 km/h",
+    "80 km/h",
+    "40 km/h"
+   ],
+   "answerIndex": 1,
+   "explain": "240/4 = 60 km/h.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q24",
+   "kind": "mcq",
+   "prompt": "20% of 450 is?",
+   "topic": "Aptitude",
+   "level": "Easy",
+   "options": [
+    "80",
+    "90",
+    "100",
+    "45"
+   ],
+   "answerIndex": 1,
+   "explain": "0.2 × 450 = 90.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q25",
+   "kind": "mcq",
+   "prompt": "Next in series 2, 6, 12, 20, ?",
+   "topic": "Aptitude",
+   "level": "Medium",
+   "options": [
+    "28",
+    "30",
+    "32",
+    "26"
+   ],
+   "answerIndex": 1,
+   "explain": "Differences 4,6,8,10 → 30.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q26",
+   "kind": "mcq",
+   "prompt": "If A:B = 2:3 and B:C = 4:5, A:C = ?",
+   "topic": "Aptitude",
+   "level": "Medium",
+   "options": [
+    "8:15",
+    "2:5",
+    "3:5",
+    "4:15"
+   ],
+   "answerIndex": 0,
+   "explain": "A:B:C = 8:12:15.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q27",
+   "kind": "mcq",
+   "prompt": "Probability of two heads in two coin tosses?",
+   "topic": "Aptitude",
+   "level": "Easy",
+   "options": [
+    "1/2",
+    "1/4",
+    "3/4",
+    "1/3"
+   ],
+   "answerIndex": 1,
+   "explain": "Only HH of 4 outcomes.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q28",
+   "kind": "mcq",
+   "prompt": "Cache hit ratio improves with?",
+   "topic": "OS",
+   "level": "Hard",
+   "options": [
+    "Smaller cache",
+    "Locality of reference",
+    "More page faults",
+    "Random access"
+   ],
+   "answerIndex": 1,
+   "explain": "Temporal/spatial locality drives hits.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q29",
+   "kind": "mcq",
+   "prompt": "Load balancer mainly improves?",
+   "topic": "System Design",
+   "level": "Medium",
+   "options": [
+    "Code quality",
+    "Availability & scale",
+    "Security only",
+    "DB schema"
+   ],
+   "answerIndex": 1,
+   "explain": "It spreads traffic across servers.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "q30",
+   "kind": "mcq",
+   "prompt": "Eventual consistency means?",
+   "topic": "System Design",
+   "level": "Hard",
+   "options": [
+    "Always stale",
+    "Replicas converge over time",
+    "No writes allowed",
+    "Single server only"
+   ],
+   "answerIndex": 1,
+   "explain": "Reads may lag, then converge.",
+   "companySlug": null,
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "c1",
+   "kind": "company",
+   "prompt": "Google-style: two-sum in O(n) uses?",
+   "topic": "DSA",
+   "level": "Easy",
+   "options": [
+    "Sorting only",
+    "Hash map of complements",
+    "Recursion",
+    "Heap"
+   ],
+   "answerIndex": 1,
+   "explain": "Store seen values, look up target−x.",
+   "companySlug": "google",
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "c2",
+   "kind": "company",
+   "prompt": "Amazon-style: LRU cache needs?",
+   "topic": "DSA",
+   "level": "Hard",
+   "options": [
+    "Array only",
+    "Hash map + doubly linked list",
+    "Stack",
+    "Trie"
+   ],
+   "answerIndex": 1,
+   "explain": "O(1) get/put via map + DLL.",
+   "companySlug": "amazon",
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "c3",
+   "kind": "company",
+   "prompt": "TCS NQT emphasises most?",
+   "topic": "Aptitude",
+   "level": "Easy",
+   "options": [
+    "Only coding",
+    "Aptitude + coding both",
+    "Only HR",
+    "Only essays"
+   ],
+   "answerIndex": 1,
+   "explain": "NQT blends aptitude, reasoning and coding.",
+   "companySlug": "tcs",
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "c4",
+   "kind": "company",
+   "prompt": "Microsoft-style: reverse a linked list iteratively needs?",
+   "topic": "DSA",
+   "level": "Medium",
+   "options": [
+    "Three pointers",
+    "Recursion only",
+    "Stack only",
+    "Sorting"
+   ],
+   "answerIndex": 0,
+   "explain": "Prev/current/next pointer walk.",
+   "companySlug": "microsoft",
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "c5",
+   "kind": "company",
+   "prompt": "Flipkart machine coding judges mainly?",
+   "topic": "System Design",
+   "level": "Medium",
+   "options": [
+    "Slides",
+    "Working extensible code",
+    "Memorised answers",
+    "UI colours"
+   ],
+   "answerIndex": 1,
+   "explain": "Runnable, clean, extensible code.",
+   "companySlug": "flipkart",
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  },
+  {
+   "stableId": "c6",
+   "kind": "company",
+   "prompt": "Infosys pseudocode tests?",
+   "topic": "DSA",
+   "level": "Easy",
+   "options": [
+    "Typing speed",
+    "Logic tracing",
+    "Drawing",
+    "Vocabulary only"
+   ],
+   "answerIndex": 1,
+   "explain": "Tracing logic without a compiler.",
+   "companySlug": "infosys",
+   "source": "curated-practice",
+   "basis": "curated",
+   "status": "published"
+  }
+ ]
+}
