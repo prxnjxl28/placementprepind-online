@@ -57,3 +57,18 @@ test("questions never expose answer key; empty bank is honest", async () => {
   for (const item of j.items) { assert.equal(item.answerIndex, undefined); assert.equal(item.explain, undefined); }
   if (j.total === 0) assert.match(j.note ?? "", /seeding/i);
 });
+test("phase9: seed question bank is non-empty, filterable, key stripped", async () => {
+  const j: any = await (await fetch(`${base}/questions?limit=5`)).json();
+  assert.ok(j.total > 0); assert.ok(j.items.length > 0);
+  for (const i of j.items) { assert.equal(i.answerIndex, undefined); assert.equal(i.explain, undefined); }
+  const f: any = await (await fetch(`${base}/questions?level=Easy&topic=DSA`)).json();
+  assert.ok(f.items.every((i: any) => i.level === "Easy" && i.topic === "DSA"));
+  const s: any = await (await fetch(`${base}/questions?q=binary%20search`)).json();
+  assert.ok(s.total >= 1);
+});
+test("phase9: answer check is server-side, unknown question 404", async () => {
+  const ok = await fetch(`${base}/questions/q1/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answerIndex: 1 }) });
+  const j: any = await ok.json(); assert.equal(j.correct, true); assert.ok(j.explain.length > 0);
+  const bad = await fetch(`${base}/questions/nope/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answerIndex: 0 }) });
+  assert.equal(bad.status, 404);
+});
