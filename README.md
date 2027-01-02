@@ -71,7 +71,7 @@ A full MERN rebuild is being developed on the `staging/placementprep` branch. It
 - **Staging frontend:** https://staging.placementprepind.online — React 19 + Vite + TypeScript + React Router + Tailwind + Framer Motion, with prerendered public routes, deployed on Vercel
 - **Staging API:** https://api-staging.placementprepind.online — Express with a versioned `/api/v1` API, deployed on Render; health check at `/api/v1/health`
 - **Database:** MongoDB Atlas (Mongoose models for users, profiles, preferences, sessions, interview sessions/answers and progress)
-- **Auth:** register/login/logout with bcrypt password hashing, HTTP-only session cookies, CSRF protection and rate limiting
+- **Auth:** register/login/logout with bcrypt password hashing, HTTP-only session cookies, CSRF protection and rate limiting; Google sign-in (OAuth, enabled once credentials are set on the API host) and email-code (OTP) sign-in through Resend are built on the `feature/google-email-otp-login` branch — see `docs/mern-migration/social-login-setup.md`
 - **Email:** verification and password-reset flows with hashed, single-use, expiring tokens, sent through Resend from a verified sending domain (`mail.placementprepind.online`); the API reports honestly when email is not configured instead of pretending a message was sent
 - **Monorepo layout:** `apps/web`, `apps/api`, `packages/shared`, `packages/content`
 - **Tests:** API test suite runs against in-memory MongoDB; web and legacy Next.js regression tests run alongside
