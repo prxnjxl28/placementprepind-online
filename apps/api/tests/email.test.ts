@@ -61,7 +61,7 @@ test("mailer: resend configured only with provider+key+from, provider error is h
     { EMAIL_PROVIDER: "resend", EMAIL_API_KEY: "k", EMAIL_FROM: "a@example.com" },
     (async () => new Response("{}", { status: 500 })) as typeof fetch,
   );
-  assert.deepEqual(await failing.send({ to: "x@example.com", subject: "s", text: "t" }), { sent: false, reason: "provider_error" });
+  assert.deepEqual(await failing.send({ to: "x@example.com", subject: "s", text: "t" }), { sent: false, reason: "provider_error", providerStatus: 500 });
 });
 
 test("register sends verification email; token stored hashed only", async () => {
