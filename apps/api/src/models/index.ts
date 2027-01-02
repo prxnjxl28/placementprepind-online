@@ -37,7 +37,8 @@ SessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 const InterviewSessionSchema = new Schema({
   userId: oid("User"),
   clientSubmissionId: { type: String, required: true },
-  trackSlug: String, companySlug: String, roleSlug: String,
+  trackSlug: String, companySlug: String, roleSlug: String, roleLabel: String,
+  startedAt: Date,
   difficulty: { type: String, enum: ["easy","medium","hard"], default: "medium" },
   scoringMode: { type: String, enum: ["ai","keyword-fallback"], required: true },
   overallScore: { type: Number, min: 0, max: 10 },
@@ -48,6 +49,7 @@ InterviewSessionSchema.index({ userId: 1, clientSubmissionId: 1 }, { unique: tru
 InterviewSessionSchema.index({ userId: 1, createdAt: -1 });
 const InterviewAnswerSchema = new Schema({
   userId: oid("User"), sessionId: oid("InterviewSession"),
+  questionId: { type: String, maxlength: 80 },
   question: { type: String, required: true, maxlength: 2000 },
   answer: { type: String, default: "", maxlength: 6000 },
   score: { type: Number, min: 0, max: 10 }, feedback: { type: String, maxlength: 4000 },
@@ -83,6 +85,24 @@ const EmailOtpSchema = new Schema({
 }, { timestamps: true });
 EmailOtpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 EmailOtpSchema.index({ email: 1, consumedAt: 1, createdAt: -1 });
+// Phase 9.2: per-question progress + bookmarks, one record per user+question
+// (unique index prevents duplicates; ownership is always via userId).
+const QuestionProgressSchema = new Schema({
+  userId: oid("User"),
+  stableId: { type: String, required: true, maxlength: 80 },
+  correct: { type: Boolean, required: true },
+  selectedIndex: { type: Number, min: 0, max: 10 },
+  attempts: { type: Number, default: 1, min: 1 },
+  firstAnsweredAt: { type: Date, default: Date.now },
+  lastAnsweredAt: { type: Date, default: Date.now },
+}, { timestamps: true });
+QuestionProgressSchema.index({ userId: 1, stableId: 1 }, { unique: true });
+const BookmarkSchema = new Schema({
+  userId: oid("User"),
+  stableId: { type: String, required: true, maxlength: 80 },
+}, { timestamps: true });
+BookmarkSchema.index({ userId: 1, stableId: 1 }, { unique: true });
+BookmarkSchema.index({ userId: 1, createdAt: -1 });
 const model = (name: string, schema: Schema) => mongoose.models[name] ?? mongoose.model(name, schema);
 export const User = model("User", UserSchema);
 export const UserProfile = model("UserProfile", UserProfileSchema);
@@ -96,3 +116,5 @@ export const Attempt = model("Attempt", AttemptSchema);
 export const DailyQuizResult = model("DailyQuizResult", DailyQuizResultSchema);
 export const AuthToken = model("AuthToken", AuthTokenSchema);
 export const EmailOtp = model("EmailOtp", EmailOtpSchema);
+export const QuestionProgress = model("QuestionProgress", QuestionProgressSchema);
+export const Bookmark = model("Bookmark", BookmarkSchema);
