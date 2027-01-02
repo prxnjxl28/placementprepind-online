@@ -24,7 +24,9 @@ v1.get("/questions", validateQuery(QuestionQuerySchema), async (req,res,next)=>{
   const q=(req as any).validatedQuery;
   if (dbState()!=="connected") return res.json({ items:[], total:0, source:"seed-manifest", note:"Question seeding is a later phase; counts come from the verified manifest." });
   const filter:any={status:"published"}; if(q.kind)filter.kind=q.kind; if(q.company)filter.companySlug=q.company;
-  const [items,total]=await Promise.all([Question.find(filter).skip(q.offset).limit(q.limit).lean(), Question.countDocuments(filter)]);
+  // Never ship the answer key to unauthenticated clients.
+  const [items,total]=await Promise.all([Question.find(filter).select("-answerIndex -explain").skip(q.offset).limit(q.limit).lean(), Question.countDocuments(filter)]);
+  if (total===0 && !q.kind && !q.company) return res.json({ items:[], total:0, source:"seed-manifest", note:"Question seeding is a later phase; counts come from the verified manifest." });
   res.json({ items, total, source:"database" });
 }catch(e){ next(e); } });
 // Honesty contract: no LLM key -> clean 503, never fake AI scoring. Keyword fallback runs in the browser, labelled.
