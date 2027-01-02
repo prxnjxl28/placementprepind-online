@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/api-guard.test.mjs tests/demo-rotation.test.mjs",
+    "test": "node --test tests/api-guard.test.mjs tests/demo-rotation.test.mjs tests/test-pool.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
