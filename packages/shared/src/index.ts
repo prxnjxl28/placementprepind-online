@@ -29,8 +29,10 @@ export const ProfileUpdateSchema = z.object({
 export type ProfileUpdate = z.infer<typeof ProfileUpdateSchema>;
 export const InterviewCreateSchema = z.object({
   clientSubmissionId: z.string().uuid(), trackSlug: z.string().trim().max(80).optional(), companySlug: z.string().trim().max(80).optional(), roleSlug: z.string().trim().max(80).optional(),
+  roleLabel: z.string().trim().max(80).optional(),
+  startedAt: z.string().datetime().optional(), completedAt: z.string().datetime().optional(),
   difficulty: z.enum(["easy","medium","hard"]).default("medium"), scoringMode: z.enum(["ai","keyword-fallback"]), overallScore: z.number().min(0).max(10).optional(),
-  answers: z.array(z.object({ question: z.string().trim().min(1).max(2000), answer: z.string().max(6000).default(""), score: z.number().min(0).max(10).optional(), feedback: z.string().max(4000).optional() })).min(1).max(50),
+  answers: z.array(z.object({ questionId: z.string().trim().max(80).optional(), question: z.string().trim().min(1).max(2000), answer: z.string().max(6000).default(""), score: z.number().min(0).max(10).optional(), feedback: z.string().max(4000).optional() })).min(1).max(50),
 });
 export type InterviewCreate = z.infer<typeof InterviewCreateSchema>;
 const deltaFields = { attemptedDelta: z.number().int().min(0).max(500), correctDelta: z.number().int().min(0).max(500) };
@@ -67,3 +69,25 @@ export const EmailOtpVerifySchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
 });
 export type EmailOtpVerify = z.infer<typeof EmailOtpVerifySchema>;
+
+// Phase 9.2 — question progress + bookmark sync, mock question sets
+export const StableIdSchema = z.string().trim().regex(/^[A-Za-z0-9_-]{1,80}$/, "Invalid question id.");
+export const QuestionProgressRecordSchema = z.object({
+  stableId: StableIdSchema, correct: z.boolean(),
+  selectedIndex: z.number().int().min(0).max(10).optional(),
+});
+export type QuestionProgressRecord = z.infer<typeof QuestionProgressRecordSchema>;
+export const QuestionStateSyncSchema = z.object({
+  progress: z.array(QuestionProgressRecordSchema).max(500).default([]),
+  bookmarks: z.array(StableIdSchema).max(500).default([]),
+});
+export type QuestionStateSync = z.infer<typeof QuestionStateSyncSchema>;
+export const BookmarkUpdateSchema = z.object({ bookmarked: z.boolean() });
+export const MockQuestionsQuerySchema = z.object({
+  role: z.enum(["software-engineer", "data-analyst", "hr-round"]).default("software-engineer"),
+  difficulty: z.enum(["easy", "medium", "hard"]).default("medium"),
+});
+export type MockQuestionsQuery = z.infer<typeof MockQuestionsQuerySchema>;
+export const MockScoreSchema = z.object({
+  answers: z.array(z.object({ questionId: StableIdSchema, answer: z.string().max(6000).default("") })).min(1).max(50),
+});
