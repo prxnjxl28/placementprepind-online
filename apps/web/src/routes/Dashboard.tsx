@@ -2,27 +2,33 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
-export default function Dashboard() {
-  const { user } = useAuth();
-  const [data, setData] = useState<any>(null); const [error, setError] = useState(""); const [verifyNotice, setVerifyNotice] = useState("");
-  useEffect(() => { api.dashboard().then(setData).catch((e) => setError(e instanceof ApiError && e.status === 401 ? "Your session expired. Please sign in again." : e?.message ?? "Could not load your dashboard.")); }, []);
-  if (error) return <main className="mx-auto max-w-5xl px-6 py-16"><p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p><Link className="mt-4 inline-block underline" to="/login/">Sign in</Link></main>;
-  if (!data) return <main className="mx-auto max-w-5xl px-6 py-16"><p>Loading your dashboard…</p></main>;
-  const card = "rounded-2xl border bg-white p-5";
-  return <main className="mx-auto max-w-5xl px-6 py-16">
-    <h1 className="text-3xl font-semibold text-pine">Hi {user?.displayName ?? data.user.displayName}</h1>
-    {!data.user.emailVerified && data.user.email && <div className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm">Your email is not verified yet. <button className="underline" onClick={async () => { try { const r = await api.requestVerification(data.user.email); setVerifyNotice(r.message); } catch (e: any) { setVerifyNotice(e?.message ?? "Could not send a verification link right now."); } }}>Send a verification link</button>{verifyNotice && <p className="mt-1">{verifyNotice}</p>}</div>}
-    <div className="mt-8 grid gap-4 sm:grid-cols-3">
-      <section className={card}><h2 className="text-sm opacity-70">Interviews completed</h2><p className="mt-1 text-3xl font-semibold">{data.interviews.total}</p></section>
-      <section className={card}><h2 className="text-sm opacity-70">Average score</h2><p className="mt-1 text-3xl font-semibold">{data.interviews.averageScore == null ? "—" : data.interviews.averageScore.toFixed(1)}</p></section>
-      <section className={card}><h2 className="text-sm opacity-70">Daily goal</h2><p className="mt-1 text-3xl font-semibold">{data.preferences.dailyGoalMinutes} min</p></section>
+export default function Dashboard(){
+  const {user}=useAuth(); const [data,setData]=useState<any>(null); const [error,setError]=useState(""); const [notice,setNotice]=useState("");
+  useEffect(()=>{api.dashboard().then(setData).catch(e=>setError(e instanceof ApiError&&e.status===401?"Your session expired. Please sign in again.":e?.message??"Could not load your dashboard."));},[]);
+  if(error)return <main className="wrap" style={{paddingTop:44}}><p role="alert" className="banner err">{error}</p><p><Link className="btn primary" to="/login/">Sign in</Link></p></main>;
+  if(!data)return <main className="wrap" style={{paddingTop:44}} aria-busy="true"><div className="grid g3"><div className="skeleton"/><div className="skeleton"/><div className="skeleton"/></div></main>;
+  const apt=data.progress.aptitude, quiz=data.progress.quiz;
+  const acc=(a:any)=>a.attempted?Math.round(a.correct/a.attempted*100):0;
+  return <main className="wrap" style={{paddingTop:44}}>
+    <p className="eyebrow">Your dashboard</p>
+    <h2 style={{marginTop:14}}>Welcome back, {user?.displayName??data.user.displayName}</h2>
+    <p className="muted">Your real practice data — only visible to you.</p>
+    {!data.user.emailVerified&&data.user.email&&<div className="banner warn" style={{margin:"16px 0"}}>Your email is not verified yet. <button className="btn" style={{padding:"4px 12px"}} onClick={async()=>{try{setNotice((await api.requestVerification(data.user.email)).message);}catch(e:any){setNotice(e?.message??"Could not send a verification link.");}}}>Send a verification link</button>{notice&&<p style={{margin:"8px 0 0"}}>{notice}</p>}</div>}
+    <div className="grid g4" style={{margin:"22px 0"}}>
+      {[["Interviews completed",data.interviews.total],["Average score",data.interviews.averageScore==null?"—":data.interviews.averageScore.toFixed(1)+"/10"],["Best score",data.interviews.bestScore==null?"—":data.interviews.bestScore+"/10"],["Daily goal",data.preferences.dailyGoalMinutes+" min"]].map(([l,n])=>
+      <section key={l as string} className="card"><p className="muted small" style={{margin:0}}>{l}</p><p className="stat">{n}</p></section>)}
     </div>
-    <section className={`${card} mt-4`}>
-      <h2 className="font-semibold">Progress</h2>
-      <p className="mt-2 text-sm">Aptitude: {data.progress.aptitude.correct}/{data.progress.aptitude.attempted} correct · Quiz: {data.progress.quiz.correct}/{data.progress.quiz.attempted} correct, best {data.progress.quiz.bestScore}</p>
-      {data.interviews.total === 0 && <p className="mt-3 text-sm opacity-80">No saved interviews yet. <Link className="underline" to="/mock-interview/">Start a mock interview</Link> and your history will appear here.</p>}
-      {data.interviews.recent.length > 0 && <ul className="mt-3 space-y-2 text-sm">{data.interviews.recent.map((i: any) => <li key={i._id}>{new Date(i.createdAt).toLocaleDateString("en-IN")} — {i.companySlug ?? i.roleSlug ?? i.trackSlug ?? "Mock interview"} · {i.overallScore ?? "—"}/10 · {i.scoringMode === "ai" ? "AI scoring" : "Keyword-based practice feedback"}</li>)}</ul>}
-    </section>
-    <Link className="mt-6 inline-block underline" to="/profile/">Edit profile and preferences</Link>
+    <div className="grid g2">
+      <section className="card"><h3 style={{marginTop:0}}>Skill progress</h3>
+        {[["Aptitude",apt],["Quiz",quiz]].map(([l,a]:any)=><div key={l} style={{marginBottom:16}}><div style={{display:"flex",justifyContent:"space-between"}}><span>{l}</span><span className="muted small">{a.correct}/{a.attempted} correct · {acc(a)}%</span></div><div className="progress" style={{marginTop:6}}><i style={{width:acc(a)+"%"}}/></div></div>)}
+        <p className="muted small">Quiz best score: {quiz.bestScore}</p></section>
+      <section className="card"><h3 style={{marginTop:0}}>Recommended next steps</h3>
+        <p>{data.interviews.total===0?"Start your first mock interview to build a baseline.":"Keep the streak: one mock and ten questions today."}</p>
+        <p style={{display:"flex",gap:10,flexWrap:"wrap"}}><Link className="btn primary" to="/mock-interview/">Mock interview</Link><Link className="btn" to="/questions/">Practice questions</Link><Link className="btn" to="/companies/">Company prep</Link></p></section>
+    </div>
+    <section className="card" style={{marginTop:16}}><h3 style={{marginTop:0}}>Recent activity</h3>
+      {data.interviews.recent.length?<ul>{data.interviews.recent.map((i:any)=><li key={i._id}>{new Date(i.createdAt).toLocaleDateString("en-IN")} — {i.companySlug??i.roleSlug??i.trackSlug??"Mock interview"} · {i.overallScore??"—"}/10 · {i.scoringMode==="ai"?"AI scoring":"Keyword-based practice feedback"}</li>)}</ul>
+      :<p className="muted">No saved interviews yet. <Link to="/mock-interview/" style={{color:"var(--cyan)"}}>Start a mock interview</Link> and your history will appear here.</p>}
+      <p><Link to="/profile/" className="small" style={{color:"var(--cyan)"}}>Edit profile and preferences →</Link></p></section>
   </main>;
 }
