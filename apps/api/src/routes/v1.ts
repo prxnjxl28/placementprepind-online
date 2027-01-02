@@ -10,9 +10,11 @@ import { env } from "../lib/env.js";
 import { Question } from "../models/index.js";
 import { HttpError, validateBody, validateQuery } from "../middleware/index.js";
 import { userRouter } from "./user.js";
+import { socialRouter } from "./social.js";
 import { mailer } from "../lib/mailer.js";
 export const v1 = Router();
 v1.use(userRouter);
+v1.use(socialRouter);
 v1.get("/health", (_req,res)=>{ res.json(HealthSchema.parse({ status:"ok", service:"placementprep-api", version:"v1", database:dbState(), environment:env.NODE_ENV, email: mailer.configured ? "configured" : "not_configured" })); });
 v1.get("/content/stats", async (_req,res,next)=>{ try{
   if (dbState()==="connected") { const total=await Question.countDocuments({status:"published"}); if(total>0) return res.json(ContentStatsSchema.parse({ totalQuestions:total, distinctQuestions:total, companies:manifest.companies, roles:manifest.roles, source:"database" })); }

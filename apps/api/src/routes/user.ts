@@ -6,6 +6,7 @@ import { HttpError, rateLimit, requireAuth, requireCsrf, requireDb, validateBody
 import { DUMMY_HASH, clearSessionCookies, createSession, hashPassword, parseCookies, publicUser, SESSION_COOKIE, hashToken, verifyPassword } from "../lib/auth.js";
 import { consumeEmailToken, issueEmailToken } from "../lib/email-tokens.js";
 import { mailer } from "../lib/mailer.js";
+import { ensureUserDocs } from "../lib/user-docs.js";
 
 export const userRouter = Router();
 const authLimit = rateLimit(20, 15 * 60 * 1000);
@@ -14,13 +15,6 @@ const emailLimit = rateLimit(5, 15 * 60 * 1000);
 const GENERIC_EMAIL_RESPONSE = { ok: true, message: "If an account exists for that email, a message is on its way." };
 const wrap = (fn: any) => (req: any, res: any, next: any) => Promise.resolve(fn(req, res, next)).catch(next);
 
-async function ensureUserDocs(userId: string) {
-  await Promise.all([
-    UserProfile.updateOne({ userId }, { $setOnInsert: { userId } }, { upsert: true }),
-    UserPreferences.updateOne({ userId }, { $setOnInsert: { userId } }, { upsert: true }),
-    UserProgress.updateOne({ userId }, { $setOnInsert: { userId } }, { upsert: true }),
-  ]);
-}
 async function profilePayload(user: any) {
   await ensureUserDocs(String(user._id));
   const [profile, preferences]: any[] = await Promise.all([
@@ -58,6 +52,7 @@ userRouter.post("/auth/login", requireDb, authLimit, validateBody(LoginSchema), 
   const { email, password } = req.body;
   const user: any = await User.findOne({ email }).select("+passwordHash");
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (user && !user.passwordHash) throw new HttpError(401, "invalid_credentials", "Email or password is incorrect.");
   if (!user || !ok) throw new HttpError(401, "invalid_credentials", "Email or password is incorrect.");
   await ensureUserDocs(String(user._id));
   await createSession(res, String(user._id));
