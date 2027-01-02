@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api, API_BASE } from "../lib/api";
 import type { AuthProviders } from "@placementprep/shared";
@@ -149,12 +149,28 @@ export function VerifyEmail() {
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [email, setEmail] = useState(""); const [resent, setResent] = useState("");
+  const inFlight = useRef(false);
   // Confirm on an explicit click, not on page load: mail scanners that
-  // pre-open links must not burn the single-use token.
+  // pre-open links must not burn the single-use token. The ref guard
+  // stops a double click consuming the token twice; the request itself
+  // times out (see lib/api) so "busy" always terminates.
   async function confirm() {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setState("busy"); setError("");
-    try { await api.confirmVerification(token); setState("done"); }
-    catch (err: any) { setState("error"); setError(err?.message ?? "This link could not be verified."); }
+    try {
+      const r = await api.confirmVerification(token);
+      if (!r?.emailVerified) throw new Error("Unexpected response. Please request a new link below.");
+      setState("done");
+    } catch (err: any) {
+      setState("error");
+      // Status 0 = timeout/network: the server may already have consumed
+      // the token and verified the email, so do not tell the user to
+      // blindly retry the same single-use link.
+      setError(err?.status === 0
+        ? "The connection timed out. Your email may already be verified — try signing in, or request a new link below."
+        : err?.message ?? "This link could not be verified.");
+    } finally { inFlight.current = false; }
   }
   async function resend(e: FormEvent) {
     e.preventDefault();
