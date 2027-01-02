@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { COMPANIES, INTERVIEW_QS, MANIFEST_STATS, QUESTION_TOPICS, keywordScore, type Company, type PublicQuestion } from "../lib/content";
+import { COMPANIES, MANIFEST_STATS, MOCK_ROLES, QUESTION_TOPICS, type Company, type PublicQuestion } from "../lib/content";
+import { clearPending, loadDone, loadMarks, loadPending, mergeState, queuePending, saveDone, saveMarks, syncPayload } from "../lib/question-state";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
@@ -107,7 +108,6 @@ export function CompanyDetail() {
   </main>;
 }
 
-const load = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k) ?? "") ?? d; } catch { return d; } };
 
 export function Questions() {
   const [params] = useSearchParams();
@@ -118,8 +118,27 @@ export function Questions() {
   const [state, setState] = useState<"loading"|"ready"|"error">("loading"); const [loadingMore, setLoadingMore] = useState(false);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [feedback, setFeedback] = useState<Record<string, { correct: boolean; correctIndex: number; explain: string }>>({});
-  const [marks, setMarks] = useState<string[]>(() => load("pp_bookmarks", []));
-  const [done, setDone] = useState<Record<string, boolean>>(() => load("pp_done", {})); const [onlyMarks, setOnlyMarks] = useState(false);
+  const [marks, setMarks] = useState<string[]>(() => loadMarks());
+  const [done, setDone] = useState<Record<string, boolean>>(() => loadDone()); const [onlyMarks, setOnlyMarks] = useState(false);
+  const { user } = useAuth();
+  const [syncState, setSyncState] = useState<"guest"|"syncing"|"synced"|"error">("guest");
+  const [syncTick, setSyncTick] = useState(0);
+  // Phase 9.2: on login, merge local progress/bookmarks into the account
+  // (union; server wins on conflict; empty local never wipes server),
+  // flush any queued offline changes, then reflect the merged state.
+  useEffect(() => { if (!user) { setSyncState("guest"); return; } let live = true; setSyncState("syncing");
+    (async () => {
+      for (const op of loadPending()) {
+        if (op.kind === "progress") await api.setQuestionProgress(op.stableId, !!op.correct, op.selectedIndex);
+        else await api.setBookmark(op.stableId, !!op.bookmarked);
+      }
+      clearPending();
+      const merged = await api.syncQuestionState(syncPayload(loadDone(), loadMarks()));
+      if (!live) return;
+      const m = mergeState(loadDone(), loadMarks(), merged);
+      setDone(m.done); saveDone(m.done); setMarks(m.marks); saveMarks(m.marks); setSyncState("synced");
+    })().catch(() => live && setSyncState("error"));
+    return () => { live = false; }; }, [user, syncTick]); // eslint-disable-line
   const PAGE = 12;
   useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 350); return () => clearTimeout(t); }, [q]);
   const fetchPage = async (offset: number) => api.questionPage({ q: debounced || undefined, topic: topic === "All" ? undefined : topic, level: level === "All" ? undefined : level, company, limit: PAGE, offset });
@@ -130,17 +149,22 @@ export function Questions() {
   const loadMore = async () => { setLoadingMore(true);
     try { const r = await fetchPage(items.length); setItems(prev => { const seen = new Set(prev.map(i => i.stableId)); return [...prev, ...r.items.filter(i => !seen.has(i.stableId))]; }); setTotal(r.total); }
     catch { setState("error"); } finally { setLoadingMore(false); } };
-  const toggleMark = (id: string) => { const n = marks.includes(id) ? marks.filter(x => x !== id) : [...marks, id]; setMarks(n); localStorage.setItem("pp_bookmarks", JSON.stringify(n)); };
+  const toggleMark = (id: string) => { const bookmarked = !marks.includes(id);
+    const n = bookmarked ? [...marks, id] : marks.filter(x => x !== id); setMarks(n); saveMarks(n);
+    if (user) api.setBookmark(id, bookmarked).catch(() => { queuePending({ kind: "bookmark", stableId: id, bookmarked }); setSyncState("error"); }); };
   const answer = async (m: PublicQuestion, i: number) => { if (feedback[m.stableId]) return; setPicked(p => ({ ...p, [m.stableId]: i }));
     try { const r = await api.answerQuestion(m.stableId, i); setFeedback(f => ({ ...f, [m.stableId]: r }));
-      const n = { ...done, [m.stableId]: r.correct }; setDone(n); localStorage.setItem("pp_done", JSON.stringify(n)); }
+      const n = { ...done, [m.stableId]: r.correct }; setDone(n); saveDone(n);
+      if (user) api.setQuestionProgress(m.stableId, r.correct, i).catch(() => { queuePending({ kind: "progress", stableId: m.stableId, correct: r.correct, selectedIndex: i }); setSyncState("error"); }); }
     catch { setPicked(p => { const n = { ...p }; delete n[m.stableId]; return n; }); } };
   const attempted = Object.keys(done).length, correct = Object.values(done).filter(Boolean).length;
   const list = onlyMarks ? items.filter(m => marks.includes(m.stableId)) : items;
   const clear = () => { setQ(""); setTopic("All"); setLevel("All"); setOnlyMarks(false); };
   return <main className="wrap" style={{ paddingTop: 44 }}>
     <h2>Question bank</h2>
-    <p className="muted">{state === "ready" ? <><b>{total}</b> questions reachable here right now{company ? ` for this company filter` : ""}. The full verified production bank is {MANIFEST_STATS.questions.toLocaleString("en-IN")} questions — not all of it is seeded on staging yet, so we label the two separately.</> : "Loading the reachable question set…"} Progress and bookmarks save on this device.</p>
+    <p className="muted">{state === "ready" ? <><b>{total}</b> questions reachable here right now{company ? ` for this company filter` : ""}. The full verified production bank is {MANIFEST_STATS.questions.toLocaleString("en-IN")} questions — not all of it is seeded on staging yet, so we label the two separately.</> : "Loading the reachable question set…"} {user ? "Progress and bookmarks sync to your account." : "Progress and bookmarks save on this device — sign in to sync them to your account."}</p>
+    {syncState === "syncing" && <p className="muted small" role="status">Syncing your progress…</p>}
+    {syncState === "error" && <p className="banner warn" role="alert">Could not sync to your account — your changes are saved on this device and will retry. <button className="btn" style={{ padding: "4px 12px" }} onClick={() => setSyncTick(t => t + 1)}>Retry sync</button></p>}
     <div className="card" style={{ margin: "18px 0" }}><div style={{ display: "flex", justifyContent: "space-between" }}><span>Your progress</span><span className="muted">{correct}/{attempted} correct · {marks.length} bookmarked</span></div>
       <div className="progress" style={{ marginTop: 10 }} role="progressbar" aria-valuenow={attempted ? Math.round(correct / attempted * 100) : 0} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${attempted ? correct / attempted * 100 : 0}%` }} /></div></div>
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 20 }}>
@@ -152,7 +176,7 @@ export function Questions() {
     {state === "loading" ? <div className="state card" role="status">Loading questions…</div>
       : state === "error" ? <div className="state card" role="alert">Could not load questions from the server.<br /><button className="btn" style={{ marginTop: 12 }} onClick={() => { setState("loading"); fetchPage(0).then(r => { setItems(r.items); setTotal(r.total); setState("ready"); }).catch(() => setState("error")); }}>Retry</button></div>
       : list.length ? <><div className="grid g2">{list.map(m => { const p = picked[m.stableId]; const f = feedback[m.stableId]; return <article key={m.stableId} className="card">
-        <div style={{ display: "flex", justifyContent: "space-between" }}><span><span className="chip">{m.topic}</span><span className="chip">{m.level}</span></span>
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span><span className="chip">{m.topic}</span><span className="chip">{m.level}</span>{m.stableId in done && <span className="chip">{done[m.stableId] ? "✓ Completed" : "Attempted"}</span>}</span>
           <button className="btn" style={{ padding: "4px 12px" }} onClick={() => toggleMark(m.stableId)} aria-pressed={marks.includes(m.stableId)} aria-label="Bookmark question">{marks.includes(m.stableId) ? "★ Saved" : "☆ Save"}</button></div>
         <p style={{ fontWeight: 600 }}>{m.prompt}</p>
         {m.options.map((o, i) => <button key={i} disabled={!!f} className={`opt${f && i === f.correctIndex ? " right" : f && p === i ? " wrong" : ""}`} onClick={() => answer(m, i)}>{o}</button>)}
@@ -167,39 +191,101 @@ export function Questions() {
   </main>;
 }
 
+interface MockQ { id: string; prompt: string; topic: string; level: string; }
+interface MockResult { clientSubmissionId: string; roleSlug: string; roleLabel: string; difficulty: string;
+  startedAt: string; completedAt: string; overallScore: number;
+  answers: { questionId: string; question: string; answer: string; score: number; feedback: string }[]; savedId?: string; }
+const LAST_MOCK_KEY = "pp_last_mock";
 export function Mock() {
-  const roles = Object.keys(INTERVIEW_QS); const [role, setRole] = useState(roles[0]); const [level, setLevel] = useState("Medium");
+  const [role, setRole] = useState<string>(MOCK_ROLES[0].slug); const [level, setLevel] = useState("medium");
   const [step, setStep] = useState(-1); const [answers, setAnswers] = useState<string[]>([]); const [draft, setDraft] = useState("");
-  const [saved, setSaved] = useState(""); const { user } = useAuth();
-  const qs = INTERVIEW_QS[role];
-  const results = useMemo(() => answers.map((a, i) => keywordScore(a, qs[i].keys)), [answers, qs]);
-  const overall = results.length ? Math.round(results.reduce((s, r) => s + r.score, 0) / results.length * 10) / 10 : 0;
-  useEffect(() => { if (step === qs.length && user && !saved) {
-    api.saveInterview({ clientSubmissionId: crypto.randomUUID(), roleSlug: role.toLowerCase().replace(/\s+/g, "-"), difficulty: level.toLowerCase(), scoringMode: "keyword-fallback", overallScore: overall,
-      answers: answers.map((a, i) => ({ question: qs[i].q, answer: a, score: results[i].score, feedback: results[i].feedback })) })
-      .then(() => setSaved("Saved to your dashboard history.")).catch(() => setSaved("Could not save this session — your results below are still valid."));
-  } }, [step]); // eslint-disable-line
+  const [qs, setQs] = useState<MockQ[]>([]); const [roleLabel, setRoleLabel] = useState("");
+  const [loadState, setLoadState] = useState<"idle"|"loading"|"error"|"insufficient">("idle"); const [loadNote, setLoadNote] = useState("");
+  const [result, setResult] = useState<MockResult | null>(null);
+  const [saveState, setSaveState] = useState<"idle"|"saving"|"saved"|"error"|"guest">("idle");
+  const [history, setHistory] = useState<any[]>([]);
+  const { user } = useAuth();
+  const startedAt = useMemo(() => ({ current: "" }), []);
+  const submissionId = useMemo(() => ({ current: "" }), []);
+  useEffect(() => { if (user) api.interviews(1).then(r => setHistory(r.items ?? [])).catch(() => {}); }, [user, saveState]);
+  // Restore a completed attempt after refresh/navigation instead of
+  // silently losing it. The stable clientSubmissionId makes re-saving
+  // duplicate-safe on the server.
+  useEffect(() => { try { const raw = localStorage.getItem(LAST_MOCK_KEY); if (raw) { const r = JSON.parse(raw); if (r?.answers?.length) { setResult(r); setStep(r.answers.length); setQs(r.answers.map((a: any) => ({ id: a.questionId, prompt: a.question, topic: "", level: r.difficulty }))); setRoleLabel(r.roleLabel); setLevel(r.difficulty); setSaveState(r.savedId ? "saved" : "idle"); } } } catch {} }, []);
+  const persistResult = (r: MockResult) => { try { localStorage.setItem(LAST_MOCK_KEY, JSON.stringify(r)); } catch {} };
+  const saveResult = async (r: MockResult) => {
+    if (!user) { setSaveState("guest"); return; }
+    setSaveState("saving");
+    try {
+      const resp = await api.saveInterview({ clientSubmissionId: r.clientSubmissionId, roleSlug: r.roleSlug, roleLabel: r.roleLabel,
+        difficulty: r.difficulty, scoringMode: "keyword-fallback", overallScore: r.overallScore,
+        startedAt: r.startedAt, completedAt: r.completedAt,
+        answers: r.answers.map(a => ({ questionId: a.questionId, question: a.question, answer: a.answer })) });
+      const saved = { ...r, savedId: resp.interview?._id, overallScore: resp.interview?.overallScore ?? r.overallScore,
+        answers: r.answers };
+      // Server recomputes scores; fetch the stored attempt so what we
+      // show is exactly what was persisted.
+      if (resp.interview?._id) { const detail = await api.interview(resp.interview._id).catch(() => null);
+        if (detail?.answers?.length) saved.answers = detail.answers.map((a: any) => ({ questionId: a.questionId, question: a.question, answer: a.answer, score: a.score ?? 0, feedback: a.feedback ?? "" })); }
+      setResult(saved); persistResult(saved); setSaveState("saved");
+    } catch { setSaveState("error"); }
+  };
+  const start = async () => {
+    setLoadState("loading"); setLoadNote("");
+    try {
+      const r = await api.mockQuestions(role, level);
+      if (!r.sufficient) { setLoadState("insufficient"); setLoadNote(r.note ?? "Not enough questions for this combination yet."); return; }
+      setQs(r.items); setRoleLabel(r.roleLabel); setAnswers([]); setDraft(""); setResult(null); setSaveState("idle");
+      startedAt.current = new Date().toISOString(); submissionId.current = crypto.randomUUID();
+      try { localStorage.removeItem(LAST_MOCK_KEY); } catch {}
+      setLoadState("idle"); setStep(0);
+    } catch (e: any) { setLoadState("error"); setLoadNote(e?.message ?? "Could not load mock questions."); }
+  };
+  const finish = async (finalAnswers: string[]) => {
+    const base: MockResult = { clientSubmissionId: submissionId.current || crypto.randomUUID(),
+      roleSlug: role, roleLabel: roleLabel || MOCK_ROLES.find(x => x.slug === role)?.label || role,
+      difficulty: level, startedAt: startedAt.current || new Date().toISOString(), completedAt: new Date().toISOString(),
+      overallScore: 0, answers: qs.map((item, i) => ({ questionId: item.id, question: item.prompt, answer: finalAnswers[i] ?? "", score: 0, feedback: "" })) };
+    // Persist before scoring so refresh/navigation never loses the attempt.
+    setResult(base); persistResult(base); setStep(qs.length);
+    let r = base;
+    try { const scored = await api.mockScore(base.answers.map(a => ({ questionId: a.questionId, answer: a.answer })));
+      r = { ...base, overallScore: scored.overallScore, answers: scored.answers }; setResult(r); persistResult(r);
+    } catch { /* scores stay blank with an honest note; attempt is kept */ }
+    if (user) saveResult(r); else setSaveState("guest");
+  };
   if (step === -1) return <main className="wrap" style={{ paddingTop: 44, maxWidth: 760 }}>
-    <h2>Mock interview</h2><p className="muted">Five questions, typed answers, instant practice feedback. Feedback is <b>keyword-based practice feedback</b> — not AI evaluation. {user ? "Your result saves to your dashboard." : "Sign in to save your history."}</p>
+    <h2>Mock interview</h2><p className="muted">Five questions for the role and difficulty you pick — Easy, Medium and Hard are different question sets. Typed answers with <b>keyword-based practice feedback</b> — not AI evaluation. {user ? "Your result saves to your dashboard history." : "You are practising as a guest: your session may not persist. Sign in to save your history."}</p>
     <div className="card" style={{ marginTop: 20, display: "grid", gap: 16 }}>
-      <label>Role<select className="input" style={{ marginTop: 6 }} value={role} onChange={e => setRole(e.target.value)}>{roles.map(r => <option key={r}>{r}</option>)}</select></label>
-      <label>Difficulty<select className="input" style={{ marginTop: 6 }} value={level} onChange={e => setLevel(e.target.value)}>{["Easy", "Medium", "Hard"].map(r => <option key={r}>{r}</option>)}</select></label>
-      <button className="btn primary" onClick={() => { setAnswers([]); setSaved(""); setStep(0); }}>Start mock interview</button>
-    </div></main>;
-  if (step >= qs.length) return <main className="wrap" style={{ paddingTop: 44, maxWidth: 820 }}>
-    <h2>Your results</h2><p className="muted">Keyword-based practice feedback — not AI evaluation. {saved}</p>
-    <div className="card" style={{ textAlign: "center", margin: "18px 0" }}><div className="stat">{overall}/10</div><p className="muted">{role} · {level}</p></div>
-    {qs.map((item, i) => <article key={i} className="card" style={{ marginBottom: 12 }}><p style={{ fontWeight: 600 }}>{item.q}</p><p className="muted small">Your answer: {answers[i] || "(skipped)"}</p><p className="small">Score {results[i].score}/10 — {results[i].feedback}</p></article>)}
-    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className="btn primary" onClick={() => setStep(-1)}>Practice again</button><Link className="btn" to="/dashboard/">View dashboard</Link></div>
+      <label>Role<select className="input" style={{ marginTop: 6 }} value={role} onChange={e => setRole(e.target.value)}>{MOCK_ROLES.map(r => <option key={r.slug} value={r.slug}>{r.label}</option>)}</select></label>
+      <label>Difficulty<select className="input" style={{ marginTop: 6 }} value={level} onChange={e => setLevel(e.target.value)}>{[["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+      {loadState === "error" && <p className="banner err" role="alert">{loadNote}</p>}
+      {loadState === "insufficient" && <p className="banner warn" role="alert">{loadNote}</p>}
+      <button className="btn primary" onClick={start} disabled={loadState === "loading"}>{loadState === "loading" ? "Loading questions…" : "Start mock interview"}</button>
+    </div>
+    {user && history.length > 0 && <section className="card" style={{ marginTop: 16 }}><h3 style={{ marginTop: 0 }}>Previous attempts</h3>
+      <ul>{history.map((i: any) => <li key={i._id}><Link to={`/dashboard/interviews/${i._id}/`} style={{ color: "var(--cyan)" }}>{new Date(i.createdAt).toLocaleDateString("en-IN")} — {i.roleLabel ?? i.roleSlug ?? "Mock"} · {i.difficulty} · {i.overallScore ?? "—"}/10</Link></li>)}</ul></section>}
   </main>;
+  if (step >= qs.length && result) return <main className="wrap" style={{ paddingTop: 44, maxWidth: 820 }}>
+    <h2>Your results</h2><p className="muted">Keyword-based practice feedback — not AI evaluation.{" "}
+      {saveState === "saved" ? "Saved to your dashboard history." : saveState === "saving" ? "Saving…"
+        : saveState === "guest" ? "Guest session — this result is kept on this device only and may not persist. Sign in and practise again to save history."
+        : saveState === "error" ? "Could not save to your account yet — your attempt is kept on this device." : ""}</p>
+    {saveState === "error" && user && <p><button className="btn" onClick={() => saveResult(result)}>Retry saving</button></p>}
+    <div className="card" style={{ textAlign: "center", margin: "18px 0" }}><div className="stat">{result.overallScore}/10</div><p className="muted">{result.roleLabel} · {result.difficulty}</p></div>
+    {result.answers.map((a, i) => <article key={i} className="card" style={{ marginBottom: 12 }}><p style={{ fontWeight: 600 }}>{a.question}</p><p className="muted small">Your answer: {a.answer || "(skipped)"}</p><p className="small">Score {a.score}/10 — {a.feedback || "Feedback appears once the attempt is saved."}</p></article>)}
+    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className="btn primary" onClick={() => { setStep(-1); setResult(null); }}>Practice again</button><Link className="btn" to="/dashboard/">View dashboard</Link></div>
+  </main>;
+  const current = qs[step];
+  if (!current) return <main className="wrap state"><p>Loading…</p></main>;
   return <main className="wrap" style={{ paddingTop: 44, maxWidth: 820 }}>
-    <p className="muted small">{role} · {level} · Question {step + 1} of {qs.length}</p>
+    <p className="muted small">{roleLabel} · {level} · Question {step + 1} of {qs.length}{!user && " · Guest session — may not persist"}</p>
     <div className="progress" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={qs.length}><i style={{ width: `${(step + 1) / qs.length * 100}%` }} /></div>
-    <div className="card" style={{ marginTop: 20 }}><h2 style={{ fontSize: 24 }}>{qs[step].q}</h2>
-      <label className="small muted">Your answer<textarea className="input" rows={6} style={{ marginTop: 8 }} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Answer as you would out loud — structure, example, outcome." /></label>
+    <div className="card" style={{ marginTop: 20 }}><span className="chip">{current.topic}</span><h2 style={{ fontSize: 24 }}>{current.prompt}</h2>
+      <label className="small muted">Your answer<textarea className="input" rows={6} style={{ marginTop: 8 }} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Structure, example, outcome." /></label>
       <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-        <button className="btn primary" onClick={() => { setAnswers(a => [...a, draft]); setDraft(""); setStep(step + 1); }}>{step === qs.length - 1 ? "Finish & see results" : "Next question"}</button>
-        <button className="btn" onClick={() => { setAnswers(a => [...a, ""]); setDraft(""); setStep(step + 1); }}>Skip</button>
+        <button className="btn primary" onClick={() => { const next = [...answers, draft]; setAnswers(next); setDraft(""); if (step === qs.length - 1) finish(next); else setStep(step + 1); }}>{step === qs.length - 1 ? "Finish & see results" : "Next question"}</button>
+        <button className="btn" onClick={() => { const next = [...answers, ""]; setAnswers(next); setDraft(""); if (step === qs.length - 1) finish(next); else setStep(step + 1); }}>Skip</button>
       </div></div>
   </main>;
 }
